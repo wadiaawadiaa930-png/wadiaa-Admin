@@ -181,7 +181,7 @@
     }
     .social-contact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); }
-    .social-icons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .social-icons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
     .social-icon-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
       padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
@@ -269,7 +269,7 @@
     .contact-row-icon[data-kind="whatsapp"] { background: #dcfce7; color: #15803d; }
     .contact-row-icon[data-kind="email"] { background: #e0f2fe; color: #0369a1; }
     .contact-owner-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
-    .contact-summary-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .contact-summary-badges { display: none; }
 
     .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     @media (max-width: 520px) { .four-contacts-grid { grid-template-columns: 1fr; } }
@@ -439,8 +439,6 @@
             <span>مكان المنزل</span>
           </a>
         </div>
-        <div id="main-extra-contacts" class="gear-extra-list" style="display:none;"></div>
-        <div id="main-extra-summary" class="contact-summary-badges"></div>
       </section>
 
       <section id="result-card" class="result-card">
@@ -619,8 +617,6 @@
                 <input id="gear-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
               </div>
             </div>
-            <div id="gear-extra-contacts-list" class="gear-extra-list" style="display:none;"></div>
-            <div id="gear-extra-summary" class="contact-summary-badges"></div>
           </div>
 
           <div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff8f8;border:1px solid #fecaca;">
@@ -819,8 +815,6 @@
                 <input id="signup-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
               </div>
             </div>
-            <div id="signup-extra-contacts" class="gear-extra-list" style="display:none;"></div>
-            <div id="signup-extra-summary" class="contact-summary-badges"></div>
           </div>
 
           <button id="parent-signup-submit" class="auth-submit-btn" type="submit">إنشاء الحساب</button>
@@ -1290,27 +1284,6 @@
       });
     });
 
-    function renderFourContactSummary(prefix, targetId) {
-      const box = el(targetId);
-      if (!box) return;
-      const pVal = (el(`${prefix}-phone-input`)?.value || "").trim();
-      const pOwn = el(`${prefix}-phone-owner`)?.value === "mother" ? "الأم" : "الأب";
-      const wVal = (el(`${prefix}-whatsapp-input`)?.value || "").trim();
-      const wOwn = el(`${prefix}-whatsapp-owner`)?.value === "mother" ? "الأم" : "الأب";
-      const eVal = (el(`${prefix}-email-input`)?.value || "").trim();
-      const eOwn = el(`${prefix}-email-owner`)?.value === "mother" ? "الأم" : "الأب";
-      const mVal = (el(`${prefix}-home-maps`)?.value || "").trim();
-      const chips = [];
-      if (pVal) chips.push(`📞 هاتف (${pOwn}): ${pVal}`);
-      if (wVal) chips.push(`💬 واتساب (${wOwn}): ${wVal}`);
-      if (eVal) chips.push(`✉️ إيميل (${eOwn}): ${eVal}`);
-      if (mVal) chips.push(`📍 خريطة: ${mVal}`);
-      const html = chips.map((c) => `<span class="contact-owner-chip">${c}</span>`).join("");
-      box.innerHTML = html;
-      const mainBox = el("main-extra-summary");
-      if (mainBox) mainBox.innerHTML = html;
-    }
-
     async function verifyAccountPassword(password) {
       const user = auth.currentUser;
       if (!user || !user.email) return { ok: false, error: "يجب تسجيل الدخول أولاً." };
@@ -1477,7 +1450,6 @@
 
         applyGearFieldsToMainView({ schoolNum, teacherPin, studentNum: "", student, parents, medical });
         savePrefsLocal({ studentNum: "", guardianEmail: email, contacts4: contacts, homeMaps: contacts.homeMaps });
-        renderFourContactSummary("gear", "gear-extra-summary");
         syncContactLinks();
         showOneTimeWelcomeIfNeeded(cred.user.uid);
         setMsg("تم إنشاء الحساب وإرسال رابط التأكيد إلى الإيميل. سيتم توليد رقم التلميذ تلقائياً بعد تأكيد الحساب.", false);
@@ -1568,7 +1540,6 @@
         contacts4: contacts,
         homeMaps: contacts.homeMaps || ""
       });
-      renderFourContactSummary("gear", "gear-extra-summary");
       renderStudentQrCard();
       syncContactLinks();
       return true;
@@ -1662,7 +1633,6 @@
 
       applyGearFieldsToMainView({ ...g, studentNum });
       savePrefsLocal({ studentNum, guardianEmail: g.email, contacts4: g.contacts4, homeMaps: g.contacts4.homeMaps });
-      renderFourContactSummary("gear", "gear-extra-summary");
       renderStudentQrCard();
       syncContactLinks();
       if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
