@@ -212,7 +212,7 @@
 
     .auth-modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 16px; }
     .auth-modal-backdrop.open { display: flex; }
-    .auth-modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25); max-height: 92vh; overflow-y: auto; }
+    .auth-modal-card { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25); max-height: 92vh; overflow-y: auto; }
     .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
     .auth-close-btn { border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -235,8 +235,47 @@
     .profile-item.full-width { grid-column: 1 / -1; }
     .profile-label { font-size: 11px; font-weight: 700; color: var(--muted); }
     .profile-value { font-size: 13.5px; font-weight: 800; color: var(--navy); }
-    .gear-settings-panel { display: none; margin-top: 10px; padding: 12px; border-radius: 12px; background: #ffffff; border: 1.5px solid var(--border); }
+
+    .gear-settings-panel { display: none; margin-top: 10px; padding: 12px; border-radius: 12px; background: #f8fbfe; border: 1.5px solid var(--border); }
     .gear-settings-panel.open { display: block; }
+
+    /* ترتيب الإعدادات كأقسام مستودع منظمة */
+    .settings-repo-group {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+    }
+    .settings-repo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .settings-repo-tag {
+      font-family: 'Inter', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .settings-repo-group.danger {
+      background: #fff8f8;
+      border-color: #fecaca;
+    }
+    .settings-repo-group.danger .settings-repo-head {
+      color: var(--danger);
+      border-bottom-color: #fecaca;
+    }
+
     .auth-logout-btn { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 9px; background: #b91c1c; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
     #parent-modal-msg.error, #gate-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
@@ -261,17 +300,11 @@
     .signup-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     @media (max-width: 520px) { .signup-grid-3 { grid-template-columns: 1fr; } }
 
-    .gear-extra-section { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
-    .gear-field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
-    .gear-field-head label { font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0; }
-    .gear-extra-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
     .contact-row-icon { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #eef6f4; color: var(--teal); flex-shrink: 0; }
     .contact-row-icon[data-kind="whatsapp"] { background: #dcfce7; color: #15803d; }
     .contact-row-icon[data-kind="email"] { background: #e0f2fe; color: #0369a1; }
-    .contact-owner-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
-    .contact-summary-badges { display: none; }
 
-    .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 520px) { .four-contacts-grid { grid-template-columns: 1fr; } }
     .contact-slot-card { background: #ffffff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 6px rgba(11, 45, 77, 0.04); }
     .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -487,97 +520,103 @@
         </div>
 
         <div id="parent-gear-settings-panel" class="gear-settings-panel open">
-          <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px;">إعدادات الحساب والربط الكاملة</div>
-          <div class="profile-grid" style="margin-bottom:8px;">
-            <div>
-              <label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
-              <input id="parent-school-num" type="text" inputmode="numeric" dir="ltr" placeholder="123456" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+          <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;">إعدادات الحساب والربط</div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">
+              <span>1. الربط والحساب</span>
+              <span class="settings-repo-tag">link / auth</span>
+            </div>
+            <div class="profile-grid" style="margin-bottom:8px;">
+              <div>
+                <label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
+                <input id="parent-school-num" type="text" inputmode="numeric" dir="ltr" placeholder="123456" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+              </div>
+              <div>
+                <label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">PIN المعلم</label>
+                <input id="parent-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
+                <input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="تلقائي" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #6ee7b7;background:#e8f5f2;color:#065f46;font-family:'Inter',monospace;font-weight:800;" />
+              </div>
             </div>
             <div>
-              <label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">PIN المعلم</label>
-              <input id="parent-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
-            </div>
-            <div>
-              <label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ (تلقائي)</label>
-              <input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="تلقائي" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #6ee7b7;background:#e8f5f2;color:#065f46;font-family:'Inter',monospace;font-weight:800;" />
+              <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل ولي الأمر</label>
+              <input id="gear-guardian-email" type="email" dir="ltr" placeholder="parent@example.com" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
             </div>
           </div>
 
-          <div class="profile-grid" style="margin-bottom:8px;">
-            <div>
-              <label for="gear-first-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label>
-              <input id="gear-first-name" type="text" placeholder="الاسم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">
+              <span>2. هوية التلميذ والوالدين</span>
+              <span class="settings-repo-tag">identity / parents</span>
             </div>
-            <div>
-              <label for="gear-last-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label>
-              <input id="gear-last-name" type="text" placeholder="اللقب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+            <div class="profile-grid" style="margin-bottom:8px;">
+              <div>
+                <label for="gear-first-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label>
+                <input id="gear-first-name" type="text" placeholder="الاسم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-last-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label>
+                <input id="gear-last-name" type="text" placeholder="اللقب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
+                <input id="gear-dob" type="date" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
             </div>
-            <div>
-              <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
-              <input id="gear-dob" type="date" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
-            </div>
-          </div>
-
-          <div class="profile-grid" style="margin-bottom:8px;">
-            <div>
-              <label for="gear-birth-place" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الازدياد</label>
-              <input id="gear-birth-place" type="text" placeholder="مكان الازدياد" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
-            </div>
-            <div>
-              <label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأب</label>
-              <input id="gear-father-name" type="text" placeholder="اسم الأب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
-            </div>
-            <div>
-              <label for="gear-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">فصيلة الدم</label>
-              <select id="gear-blood-type" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;">
-                <option value="">—</option>
-                <option value="O+">O+</option><option value="O-">O-</option>
-                <option value="A+">A+</option><option value="A-">A-</option>
-                <option value="B+">B+</option><option value="B-">B-</option>
-                <option value="AB+">AB+</option><option value="AB-">AB-</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="profile-grid" style="margin-bottom:8px;">
-            <div>
-              <label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأم</label>
-              <input id="gear-mother-first" type="text" placeholder="اسم الأم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+            <div class="profile-grid" style="margin-bottom:8px;">
+              <div>
+                <label for="gear-birth-place" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الازدياد</label>
+                <input id="gear-birth-place" type="text" placeholder="مكان الازدياد" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأب</label>
+                <input id="gear-father-name" type="text" placeholder="اسم الأب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأم</label>
+                <input id="gear-mother-first" type="text" placeholder="اسم الأم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
             </div>
             <div>
               <label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">لقب الأم</label>
               <input id="gear-mother-last" type="text" placeholder="لقب الأم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
             </div>
-            <div>
-              <label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">حساسية</label>
-              <input id="gear-allergy" type="text" placeholder="" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">
+              <span>3. الملف الطبي</span>
+              <span class="settings-repo-tag">medical</span>
+            </div>
+            <div class="profile-grid" style="margin-bottom:8px;">
+              <div>
+                <label for="gear-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">فصيلة الدم</label>
+                <select id="gear-blood-type" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;">
+                  <option value="">—</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div>
+                <label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">حساسية</label>
+                <input id="gear-allergy" type="text" placeholder="" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">أمراض</label>
+                <input id="gear-diseases" type="text" placeholder="" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
             </div>
           </div>
 
-          <div style="margin-bottom:8px;">
-            <label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">أمراض</label>
-            <input id="gear-diseases" type="text" placeholder="" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
-          </div>
-
-          <div style="margin-bottom:8px;">
-            <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل ولي الأمر</label>
-            <input id="gear-guardian-email" type="email" dir="ltr" placeholder="parent@example.com" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
-          </div>
-          <div class="profile-grid" style="margin-bottom:8px;">
-            <div class="profile-item full-width" style="padding:0;border:none;background:transparent;">
-              <label for="gear-gh-repo" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مستودع GitHub (المالك/الاسم)</label>
-              <input id="gear-gh-repo" type="text" dir="ltr" value="wadiaawadiaa930-png/wadiaa-apk" placeholder="owner/repo" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
-            </div>
-          </div>
-          <div style="margin-bottom:8px;">
-            <label for="gear-gh-token" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رمز GitHub (اختياري — يُفضّل إرساله عبر خادم/دالة)</label>
-            <input id="gear-gh-token" type="password" dir="ltr" placeholder="ghp_..." style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
-          </div>
-
-          <div class="gear-extra-section" id="gear-extra-contacts-box">
-            <div class="gear-field-head">
-              <label>بيانات التواصل والموقع (4 خانات)</label>
-              <span class="auto-pill">الأب / الأم</span>
+          <div class="settings-repo-group" id="gear-extra-contacts-box">
+            <div class="settings-repo-head">
+              <span>4. التواصل والموقع</span>
+              <span class="settings-repo-tag">contacts / geo</span>
             </div>
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
@@ -619,17 +658,20 @@
             </div>
           </div>
 
-          <div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff8f8;border:1px solid #fecaca;">
-            <label for="gear-confirm-password" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:4px;">تأكيد كلمة مرور الإيميل</label>
-            <div class="password-input-wrap">
+          <div class="settings-repo-group danger">
+            <div class="settings-repo-head">
+              <span>5. تأكيد وحفظ البطاقة</span>
+              <span class="settings-repo-tag">firebase / commit</span>
+            </div>
+            <label for="gear-confirm-password" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:4px;">كلمة مرور الإيميل للتأكيد</label>
+            <div class="password-input-wrap" style="margin-bottom:8px;">
               <input id="gear-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة مرور الإيميل لتأكيد التغيير" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #fca5a5;font-family:'Inter',sans-serif;font-weight:700;" />
               <button type="button" class="toggle-pass-btn" data-target="gear-confirm-password">إظهار</button>
             </div>
+            <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn" style="padding:10px;font-size:13.5px;background:var(--navy);">
+              تأكيد الحفظ وتحديث البطاقة (Firebase)
+            </button>
           </div>
-
-          <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn" style="padding:10px;font-size:13.5px;background:var(--navy);">
-            تأكيد الحفظ (حذف البطاقة القديمة ومزامنة Firebase و GitHub)
-          </button>
         </div>
 
         <button id="parent-logout-btn" class="auth-logout-btn" type="button">تسجيل الخروج</button>
@@ -872,7 +914,6 @@
     const PREFS_KEY = "wadiaa_label_server_prefs_v1";
     const ADMIN_LOGS_KEY = "wadiaa_admin_access_logs_v1";
     const WELCOME_SEEN_PREFIX = "wadiaa_welcome_seen_v1_";
-    const DEFAULT_GITHUB_REPO = "wadiaawadiaa930-png/wadiaa-apk";
     const el = (id) => document.getElementById(id);
 
     const authFormsWrapper = el("parent-auth-forms-wrapper");
@@ -929,11 +970,6 @@
     function readSeqCache() { try { return JSON.parse(localStorage.getItem(SEQ_CACHE_KEY) || "{}"); } catch (_) { return {}; } }
     function writeSeqCache(map) { try { localStorage.setItem(SEQ_CACHE_KEY, JSON.stringify(map)); } catch (_) {} }
 
-    function resolveGitHubRepo() {
-      const raw = (el("gear-gh-repo")?.value || DEFAULT_GITHUB_REPO).trim();
-      return raw.includes("/") ? raw : DEFAULT_GITHUB_REPO;
-    }
-
     function formatTimestampAr(dateObj = new Date()) {
       try { return new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full", timeStyle: "medium" }).format(dateObj); }
       catch (_) { return dateObj.toISOString(); }
@@ -984,45 +1020,6 @@
       if (nameEl) nameEl.textContent = `${fullName} — رقم التلميذ #${studentNum}`;
       if (badgesEl) badgesEl.textContent = `المدرسة: ${schoolNum} • PIN المعلم: ${teacherPin}`;
       card.classList.add("visible");
-    }
-
-    async function syncRecordToGitHub({ token, repo, schoolNum, teacherPin, studentNum, uid, payload, fileNameHint = "" }) {
-      const ghToken = String(token || el("gear-gh-token")?.value || "").trim();
-      const targetRepo = String(repo || resolveGitHubRepo()).trim();
-      if (!ghToken) return { ok: false, skipped: true, message: "" };
-      try {
-        const safeSchool = cleanDigits(schoolNum) || "0";
-        const safePin = cleanDigits(teacherPin) || "0";
-        const safeStudent = String(studentNum || "pending").replace(/[^a-zA-Z0-9_-]/g, "_");
-        const path = fileNameHint
-          ? `records/school_${safeSchool}/pin_${safePin}/${fileNameHint}`
-          : `records/school_${safeSchool}/pin_${safePin}/student_${safeStudent}_${uid || "guest"}.json`;
-        const apiUrl = `https://api.github.com/repos/${targetRepo}/contents/${path}`;
-        const headers = { "Authorization": `Bearer ${ghToken}`, "Content-Type": "application/json" };
-
-        let existingSha = "";
-        const headRes = await fetch(apiUrl, { headers });
-        if (headRes.ok) {
-          const headJson = await headRes.json();
-          existingSha = headJson.sha || "";
-        }
-
-        const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
-        const res = await fetch(apiUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify({
-            message: `WADIAA sync: school=${safeSchool} pin=${safePin} student=${safeStudent}`,
-            content: contentB64,
-            ...(existingSha ? { sha: existingSha } : {})
-          })
-        });
-        return res.ok
-          ? { ok: true, message: ` وتم تحديث الملف في GitHub (${targetRepo}).` }
-          : { ok: false, message: ` (تعذر رفع ملف GitHub إلى ${targetRepo}).` };
-      } catch (_) {
-        return { ok: false, message: " (تعذر الاتصال بـ GitHub)." };
-      }
     }
 
     async function deleteOldParentCardsForUser(uid, keepDocId = "") {
@@ -1091,15 +1088,6 @@
         eventType: `admin_${action}`,
         eventLabelAr: opts.label || labelMap[action] || "إشعار مسح من طرف الإدارة",
         extra: { scannerName: opts.scannerName || "الإدارة" }
-      });
-      await syncRecordToGitHub({
-        repo: resolveGitHubRepo(),
-        schoolNum: entry.schoolNum,
-        teacherPin: entry.teacherPin,
-        studentNum: entry.studentNum,
-        uid: auth.currentUser?.uid || "guest",
-        fileNameHint: `scan_${Date.now()}.json`,
-        payload: entry
       });
       showToast(`${entry.eventLabelAr} — ${entry.timestampAr}`);
       return entry;
@@ -1611,32 +1599,12 @@
         updatedAt: serverTimestamp()
       });
 
-      const ghToken = (el("gear-gh-token")?.value || "").trim();
-      const ghRepo = resolveGitHubRepo();
-      const ghPayload = {
-        parentUid: user.uid,
-        schoolNum: g.schoolNum,
-        teacherPin: g.teacherPin,
-        studentNum,
-        ...g,
-        updatedAt: new Date().toISOString()
-      };
-      const ghRes = await syncRecordToGitHub({
-        token: ghToken,
-        repo: ghRepo,
-        schoolNum: g.schoolNum,
-        teacherPin: g.teacherPin,
-        studentNum,
-        uid: user.uid,
-        payload: ghPayload
-      });
-
       applyGearFieldsToMainView({ ...g, studentNum });
       savePrefsLocal({ studentNum, guardianEmail: g.email, contacts4: g.contacts4, homeMaps: g.contacts4.homeMaps });
       renderStudentQrCard();
       syncContactLinks();
       if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
-      setMsg(`تم حذف البطاقة القديمة وإعادة إنشائها في Firebase برقم (${studentNum}).${ghRes.message}`, false);
+      setMsg(`تم حذف البطاقة القديمة وإعادة إنشائها في Firebase برقم (${studentNum}).`, false);
     });
 
     el("parent-logout-btn")?.addEventListener("click", async () => {
