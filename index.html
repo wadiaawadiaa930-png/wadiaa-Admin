@@ -103,6 +103,9 @@
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: 'Inter', 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; outline: none;
     }
+    .field-input[readonly] {
+      background: #eef4f9; color: var(--navy); cursor: not-allowed;
+    }
     .auth-input { padding-left: 56px; }
     .auth-toggle-pw {
       position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
@@ -401,7 +404,7 @@
         </div>
       </section>
 
-      <!-- 3. تسجيل حساب ولي الأمر (يدوي لرقم التلميذ + GitHub + Firebase) -->
+      <!-- 3. تسجيل حساب ولي الأمر (رقم تسلسلي تلقائي ومقفل لكل مدرسة + PIN + GitHub + Firebase) -->
       <section id="panel-parent" class="tab-panel">
         <form id="parent-signup-form" class="box-panel">
           <div class="grid-2">
@@ -414,8 +417,11 @@
               <input id="reg-pin" class="field-input" type="text" inputmode="numeric" dir="ltr" required placeholder="01" />
             </div>
             <div class="field full">
-              <label for="reg-student">رقم التلميذ (يدوي ضمن المدرسة والـ PIN) *</label>
-              <input id="reg-student" class="field-input" type="text" inputmode="numeric" dir="ltr" required placeholder="مثال: 14" />
+              <label for="reg-student">
+                <span>رقم التلميذ التسلسلي (تلقائي ومقفل)</span>
+                <span id="reg-seq-status" style="color:var(--teal);">يتولد تلقائياً حسب المدرسة و PIN</span>
+              </label>
+              <input id="reg-student" class="field-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="سيُحسب تلقائياً (مثال: 1)" />
             </div>
             <div class="field full">
               <label for="reg-student-name">اسم التلميذ *</label>
@@ -543,6 +549,7 @@
     const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
     const EJS_KEY = "wadiaa_emailjs_cfg_v1";
     const FB_KEY = "wadiaa_firebase_cfg_v1";
+    const SEQ_CACHE_KEY = "wadiaa_student_seq_v1";
 
     if (window.pdfjsLib?.GlobalWorkerOptions) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -607,6 +614,7 @@
       $(btnId).addEventListener("click", () => {
         tabs.forEach(([b, p]) => { $(b).classList.toggle("active", b === btnId); $(p).classList.toggle("active", p === panelId); });
         if (panelId === "panel-manage") loadFilesList();
+        if (panelId === "panel-parent") refreshNextStudentPreview();
         if (panelId === "panel-gate") loadGateData();
       });
     });
@@ -708,6 +716,57 @@
       return ghRequest(`/contents/${encodeRepoPath(path)}`, { method: "PUT", body: payload, token });
     }
 
+    // Automatic sequential student number per (schoolNum + pin) — locked against manual edits
+    function getCachedSeqForPair(schoolNum, pin) {
+      const map = JSON.parse(localStorage.getItem(SEQ_CACHE_KEY) || "{}");
+      return Number(map[`${schoolNum}_${pin}`] || 0);
+    }
+    function setCachedSeqForPair(schoolNum, pin, val) {
+      const map = JSON.parse(localStorage.getItem(SEQ_CACHE_KEY) || "{}");
+      map[`${schoolNum}_${pin}`] = Number(val);
+      localStorage.setItem(SEQ_CACHE_KEY, JSON.stringify(map));
+    }
+    function computeNextStudentNum(schoolNum, pin, accountsList) {
+      const pairKey = `${schoolNum}_${pin}`;
+      let maxNum = getCachedSeqForPair(schoolNum, pin);
+      for (const acc of accountsList) {
+        if (String(acc.schoolNum) === schoolNum && String(acc.pin) === pin) {
+          const n = parseInt(String(acc.studentNum || "0"), 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        }
+      }
+      return String(maxNum + 1);
+    }
+
+    let seqPreviewTimer = null;
+    async function refreshNextStudentPreview() {
+      const schoolNum = $("reg-school").value.trim();
+      const pin = $("reg-pin").value.trim();
+      if (!schoolNum || !pin) {
+        $("reg-student").value = "";
+        $("reg-seq-status").textContent = "أدخل المدرسة و PIN";
+        return;
+      }
+      let accountsList = cachedAccounts;
+      if (!accountsList.length && canReadProtectedFiles()) {
+        try {
+          const remote = await readJsonFromGitHub(ACCOUNTS_PATH, getGhToken());
+          accountsList = remote.items;
+          cachedAccounts = remote.items;
+        } catch (_) {}
+      }
+      const nextNum = computeNextStudentNum(schoolNum, pin, accountsList);
+      $("reg-student").value = nextNum;
+      $("reg-seq-status").textContent = `الرقم التسلسلي التالي: ${nextNum}`;
+    }
+
+    [$("reg-school"), $("reg-pin")].forEach((inp) => {
+      inp.addEventListener("input", () => {
+        clearTimeout(seqPreviewTimer);
+        seqPreviewTimer = setTimeout(refreshNextStudentPreview, 180);
+      });
+    });
+
     // Dynamic extra contacts (Father / Mother)
     function addContactRow(type = "phone", owner = "الأب", value = "") {
       const row = document.createElement("div");
@@ -747,18 +806,18 @@
       });
     }
 
-    // Parent signup -> GitHub + Firebase
+    // Parent signup -> Auto sequential studentNum + GitHub + Firebase
     $("parent-signup-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!canReadProtectedFiles()) return setFeedback($("reg-feedback"), "فعّل الحساب ورمز GitHub أولاً.", "err");
       const token = getGhToken();
       const schoolNum = $("reg-school").value.trim();
       const pin = $("reg-pin").value.trim();
-      const studentNum = $("reg-student").value.trim();
       const studentName = $("reg-student-name").value.trim();
       const dob = $("reg-dob").value.trim();
       const pob = $("reg-pob").value.trim();
       const parentEmail = $("reg-parent-email").value.trim();
+      if (!schoolNum || !pin) return setFeedback($("reg-feedback"), "أدخل رقم المدرسة و PIN.", "err");
 
       const extraContacts = Array.from(document.querySelectorAll("#extra-contacts-wrap .dynamic-row"))
         .map((r) => ({
@@ -768,24 +827,29 @@
         }))
         .filter((c) => c.value);
 
-      const record = {
-        key: `${schoolNum}_${pin}_${studentNum}`,
-        schoolNum, pin, studentNum, studentName, dob, pob, parentEmail,
-        extraContacts,
-        createdAt: new Date().toISOString()
-      };
-
       try {
         const current = await readJsonFromGitHub(ACCOUNTS_PATH, token);
+        const studentNum = computeNextStudentNum(schoolNum, pin, current.items);
+        const record = {
+          key: `${schoolNum}_${pin}_${studentNum}`,
+          schoolNum, pin, studentNum, studentName, dob, pob, parentEmail,
+          extraContacts,
+          createdAt: new Date().toISOString()
+        };
+
         const filtered = current.items.filter((x) => x.key !== record.key);
         filtered.push(record);
         await writeJsonToGitHub(ACCOUNTS_PATH, filtered, current.sha, `Register student ${record.key}`, token);
         cachedAccounts = filtered;
+        setCachedSeqForPair(schoolNum, pin, Number(studentNum));
+        $("reg-student").value = String(Number(studentNum) + 1);
+        $("reg-seq-status").textContent = `الرقم التسلسلي التالي: ${Number(studentNum) + 1}`;
+
         await syncFirebaseDoc("accounts", record.key, {
           schoolNum, pin, studentNum, studentName, dob, pob, parentEmail, createdAt: record.createdAt
         });
-        setFeedback($("reg-feedback"), `تم تسجيل التلميذ (${studentNum}) في GitHub و Firebase.`, "ok");
-        showToast("تم توثيق الحساب");
+        setFeedback($("reg-feedback"), `تم تسجيل التلميذ برقم تسلسلي تلقائي (${studentNum}) في GitHub و Firebase.`, "ok");
+        showToast(`رقم التلميذ: ${studentNum}`);
       } catch (err) {
         setFeedback($("reg-feedback"), `فشل التسجيل: ${err.message}`, "err");
       }
