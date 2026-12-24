@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>وديعة | تطبيق الأولياء — التسجيل ومتابعة الدخول والخروج</title>
+  <title>وديعة | WADIAA — حساب ولي الأمر</title>
 
   <meta name="theme-color" content="#0c3559" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="وديعة الأولياء" />
+  <meta name="apple-mobile-web-app-title" content="وديعة" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <style>
     :root {
@@ -53,119 +52,418 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 18px; }
+    .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 18px; }
     .app-card {
-      width: 100%; max-width: 540px; background-color: var(--card);
+      width: 100%; max-width: 560px; background-color: var(--card);
       border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 22px 20px 20px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
+      padding: 20px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
     }
 
-    .brand-header {
-      display: flex; align-items: center; gap: 12px;
-      padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    .top-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #f5f7fa; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px; position: relative;
     }
-    .brand-meta { flex: 1; min-width: 0; }
-    .emblem {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(145deg, var(--navy), var(--navy-2));
-      border: 1.5px solid var(--amber); display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+    .top-banner::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: -7px;
+      height: 1px; background: #cbd5e1;
     }
-    .brand-title { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
-    .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .banner-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .banner-en { font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 800; color: var(--navy); letter-spacing: 0.4px; line-height: 1.1; }
+    .banner-ar { font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .banner-sub { font-size: 12px; font-weight: 700; color: #475569; }
+    .banner-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .status-chip {
-      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #e8f5f2; color: #065f46; font-size: 11.5px; font-weight: 800;
-      white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: inherit;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .status-led { width: 8px; height: 8px; border-radius: 999px; background: var(--teal); }
-
-    .box-panel {
-      padding: 12px; border-radius: var(--radius-md);
-      background: #f8fbfe; border: 1px solid var(--border); margin-bottom: 14px;
+    .status-led {
+      width: 8px; height: 8px; border-radius: 999px;
+      background-color: var(--teal); box-shadow: 0 0 0 3px rgba(11, 138, 116, 0.20);
     }
+    .status-chip.demo { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .status-chip.demo .status-led { background-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22); }
 
-    .tab-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      padding: 5px; border-radius: var(--radius-md);
-      background-color: var(--bg); border: 1px solid var(--border); margin-bottom: 14px;
+    .school-pin-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f4f8fc; border: 1px solid var(--border);
     }
-    .tab-btn {
-      padding: 10px 6px; border: none; border-radius: var(--radius-sm);
-      background-color: transparent; color: var(--navy); font-family: inherit;
-      font-size: 12.5px; font-weight: 800; cursor: pointer;
+    @media (max-width: 520px) { .school-pin-strip { grid-template-columns: 1fr; } }
+    .school-pin-field label {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
     }
-    .tab-btn.active { background-color: var(--navy); color: #ffffff; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { margin-bottom: 10px; }
-    .field.full { grid-column: 1 / -1; }
-    .field label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-
-    .field-input, .field-select {
-      width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
+    .school-pin-field input {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      font-family: 'Inter', 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; outline: none;
+      font-family: 'Inter', 'Tajawal', monospace; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .field-input[readonly] { background: #eef4f9; color: var(--navy); cursor: not-allowed; }
-
-    .dynamic-row { display: flex; gap: 6px; margin-bottom: 6px; }
-    .mini-btn {
-      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    .school-pin-field input[readonly] {
+      background: #e8f5f2; border-color: #6ee7b7; color: #065f46; cursor: not-allowed;
     }
-
-    .primary-btn {
-      width: 100%; padding: 12px 14px; border: none; border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #ffffff;
-      font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .primary-btn.teal { background: linear-gradient(135deg, #0b8a74, #0a6e5d); }
-    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .feedback {
-      margin-top: 10px; padding: 9px 10px; border-radius: 8px;
-      font-size: 12px; font-weight: 800; text-align: center; display: none;
-    }
-    .feedback.ok { display: block; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
-    .feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
-    .qr-card {
-      margin-top: 14px; padding: 14px; border-radius: var(--radius-md);
-      background: #f8fbfe; border: 1px solid var(--border); display: none;
-    }
-    .qr-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-    .qr-box {
-      width: 90px; height: 90px; border-radius: 10px; background: #fff;
-      border: 1px solid var(--border); padding: 4px; display: flex; align-items: center; justify-content: center;
-    }
-    .cipher-box {
-      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #fff; color: var(--navy);
-      font-size: 11px; font-weight: 700; direction: ltr; text-align: left; margin-bottom: 8px;
-    }
-    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .sec-btn {
-      padding: 9px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #fff; color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .sec-btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
-
-    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow-y: auto; }
-    .log-item {
-      padding: 11px 12px; border-radius: var(--radius-md); background: #f8fbfe;
-      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
-    }
-    .log-title { font-size: 13px; font-weight: 800; color: var(--navy); }
-    .log-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-    .empty-state {
-      padding: 20px 14px; text-align: center; color: var(--muted);
-      font-size: 12.5px; font-weight: 700; border: 1px dashed var(--border); border-radius: var(--radius-md);
+    .auto-pill {
+      padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
     }
 
+    .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
+
+    .identity-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f8fbfe; border: 1px solid var(--border);
+    }
+    .id-field label {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
+    }
+    .id-field input {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    .id-field input:focus { border-color: var(--teal); }
+    .age-pill {
+      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
+    }
+    @media (max-width: 460px) {
+      .identity-strip { grid-template-columns: 1fr 1fr; }
+      .identity-strip .id-field:last-child { grid-column: 1 / -1; }
+    }
+
+    .medical-strip {
+      display: grid; grid-template-columns: 0.9fr 1.05fr 1.05fr; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #fff8f8; border: 1px solid #fecaca;
+    }
+    .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin-bottom: 4px; }
+    .med-field input, .med-field select {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      border: 1px solid #fca5a5; background: #ffffff; color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    @media (max-width: 520px) { .medical-strip { grid-template-columns: 1fr; } }
+
+    .parents-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f4f8fc; border: 1px solid var(--border);
+    }
+    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .parent-field input {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    @media (max-width: 520px) { .parents-strip { grid-template-columns: 1fr; } }
+
+    .social-contact-strip {
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f8fbfe; border: 1px solid var(--border);
+    }
+    .social-contact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); }
+    .social-icons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .social-icon-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
+      text-decoration: none; cursor: pointer;
+    }
+    .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+    .account-chip-btn {
+      padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f7fa; color: var(--navy); font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .account-led { width: 9px; height: 9px; border-radius: 999px; background-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.20); flex-shrink: 0; }
+    .account-chip-btn.verified { background: #e8f5f2; border-color: #16a34a; color: #15803d; }
+    .account-chip-btn.verified .account-led { background-color: #16a34a; }
+    .account-chip-btn.unverified { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .account-chip-btn.unverified .account-led { background-color: #d97706; }
+
+    .gear-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f7fa; color: var(--navy); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; flex-shrink: 0;
+    }
+    .gear-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .auth-modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 16px; }
+    .auth-modal-backdrop.open { display: flex; }
+    .auth-modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25); max-height: 92vh; overflow-y: auto; }
+    .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
+    .auth-close-btn { border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px; }
+    .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: var(--navy); color: #ffffff; }
+    .auth-field { margin-bottom: 10px; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .pw-label-sync {
+      display: block;
+      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.4;
+      letter-spacing: 0;
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
+    .auth-field input, .auth-field select { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff; }
+    .auth-field input[readonly] { background: #e8f5f2; border-color: #6ee7b7; color: #065f46; font-weight: 800; }
+    .password-input-wrap { position: relative; display: flex; align-items: center; }
+    .password-input-wrap input { padding-left: 64px; }
+    .toggle-pass-btn { position: absolute; left: 8px; border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .auth-submit-btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--navy); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .auth-session-box { padding: 14px; border-radius: 14px; background: #e8f5f2; border: 1.5px solid var(--teal); margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--navy); }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .profile-item { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .profile-item.full-width { grid-column: 1 / -1; }
+    .profile-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .profile-value { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+    .gear-settings-panel { display: none; margin-top: 10px; padding: 12px; border-radius: 12px; background: #ffffff; border: 1.5px solid var(--border); }
+    .gear-settings-panel.open { display: block; }
+    .auth-logout-btn { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 9px; background: #b91c1c; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    #parent-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
+    #parent-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    #parent-modal-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .hidden-view { display: none !important; }
+
+    .signup-section { padding: 10px 12px; margin-bottom: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background: #f8fbfe; }
+    .signup-section.medical { background: #fff8f8; border-color: #fecaca; }
+    .signup-section.parents { background: #f4f8fc; border-color: var(--border); }
+    .signup-section.contact { background: #f0fdf9; border-color: #99f6e4; }
+    .signup-section-title { font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .signup-section.medical .signup-section-title { color: var(--danger); }
+    .signup-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .signup-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .signup-grid-3 { grid-template-columns: 1fr; } }
+
+    .gear-extra-section { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .gear-field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+    .gear-field-head label { font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0; }
+    .gear-plus-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--teal); background: #e8f5f2; color: #065f46; font-family: inherit; font-size: 15px; font-weight: 800; line-height: 1; cursor: pointer; }
+    .gear-extra-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .gear-extra-row { display: grid; grid-template-columns: 92px 1fr 30px; gap: 5px; align-items: center; background: #f8fbfe; border: 1px solid var(--border); border-radius: 8px; padding: 5px; }
+    .gear-extra-row select, .gear-extra-row input { width: 100%; padding: 6px 7px; border-radius: 7px; border: 1px solid var(--border); background: #ffffff; font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12px; font-weight: 700; outline: none; }
+
+    .gear-extra-row-v2 {
+      display: grid;
+      grid-template-columns: 82px 92px 1fr 30px;
+      gap: 5px;
+      align-items: center;
+      background: #f8fbfe;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px;
+    }
+    .gear-extra-row-v2 select,
+    .gear-extra-row-v2 input {
+      width: 100%;
+      padding: 6px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-family: 'Tajawal', 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+    .gear-extra-row-v2 select:focus,
+    .gear-extra-row-v2 input:focus {
+      border-color: var(--teal);
+    }
+    .contact-builder-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 8px;
+      flex-wrap: wrap;
+    }
+    .contact-builder-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-add-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--teal);
+      background: #e8f5f2;
+      color: #065f46;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+
+    .gear-extra-row-v3 {
+      display: grid;
+      grid-template-columns: 34px 104px 86px 1fr 30px;
+      gap: 6px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 7px;
+      box-shadow: 0 2px 6px rgba(11, 45, 77, 0.04);
+    }
+    .contact-row-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef6f4;
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+    .contact-row-icon[data-kind="whatsapp"] {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .contact-row-icon[data-kind="email"] {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .gear-extra-row-v3 select,
+    .gear-extra-row-v3 input {
+      width: 100%;
+      padding: 6px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fbfe;
+      color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+    .gear-extra-row-v3 select:focus,
+    .gear-extra-row-v3 input:focus {
+      border-color: var(--teal);
+      background: #ffffff;
+    }
+    .contact-owner-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e8f5f2;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+    .contact-owner-chip.mother {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+    .contact-summary-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    @media (max-width: 520px) {
+      .gear-extra-row-v3 {
+        grid-template-columns: 32px 1fr 30px;
+      }
+      .gear-extra-row-v3 .row-owner-sel,
+      .gear-extra-row-v3 .row-kind-sel {
+        grid-column: 1 / -1;
+      }
+    }
+
+
+    .four-contacts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .four-contacts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .contact-slot-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(11, 45, 77, 0.04);
+    }
+    .contact-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .contact-slot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .contact-slot-owner-sel {
+      padding: 3px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f4f8fc;
+      color: var(--navy);
+      font-family: 'Tajawal', 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      outline: none;
+    }
+    .contact-slot-card input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fbfe;
+      color: var(--text);
+      font-family: 'Inter', 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+    .contact-slot-card input:focus {
+      border-color: var(--teal);
+      background: #ffffff;
+    }
+
+    .gear-extra-del { width: 30px; height: 30px; border-radius: 7px; border: 1px solid #fca5a5; background: #fef2f2; color: var(--danger); font-weight: 800; cursor: pointer; }
+
+    .result-card { margin-top: 14px; padding: 14px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px solid var(--border); display: none; }
+    .result-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .qr-box { width: 82px; height: 82px; border-radius: 10px; background: #ffffff; border: 1px solid var(--border); padding: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .file-name { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+    .file-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; }
     #qrcode-source { display: none; }
   </style>
 </head>
@@ -174,175 +472,147 @@
 
   <div class="app-screen">
     <main class="app-card">
-      <header class="brand-header">
-        <div class="emblem" aria-hidden="true">
-          <svg viewBox="0 0 120 120" width="30" height="30">
-            <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z"
-                  fill="none" stroke="#e39e2b" stroke-width="7" stroke-linejoin="round" />
-            <circle cx="60" cy="54" r="14" fill="#0b8a74" />
-            <circle cx="60" cy="54" r="5" fill="#ffffff" />
-          </svg>
+      <header class="top-banner">
+        <div class="banner-text">
+          <span class="banner-en">WADIAA</span>
+          <span class="banner-ar">وديعة</span>
+          <span class="banner-sub">وديعة — تطبيق أهالي</span>
         </div>
-        <div class="brand-meta">
-          <h1 class="brand-title">وديعة | تطبيق الأولياء</h1>
-          <span class="brand-sub">تسجيل بحساب ولي الأمر • بطاقة QR الموقّعة • سجل الدخول والخروج</span>
-        </div>
-        <div class="status-chip">
-          <span class="status-led" aria-hidden="true"></span>
-          <span>أولياء</span>
+        <div class="banner-right">
+          <button id="open-parent-auth-modal-btn" class="account-chip-btn" type="button">
+            <span id="parent-account-led" class="account-led" aria-hidden="true"></span>
+            <span id="parent-account-chip-label">الحساب</span>
+          </button>
+          <button id="top-gear-settings-btn" class="gear-btn" type="button" title="إعدادات الحساب والربط" aria-label="إعدادات الحساب والربط" style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <div id="storage-chip" class="status-chip demo">
+            <span class="status-led" aria-hidden="true"></span>
+            <span id="storage-chip-label">مقفل</span>
+          </div>
         </div>
       </header>
 
-      <nav class="tab-bar" aria-label="أقسام تطبيق الأولياء">
-        <button id="tab-register" class="tab-btn active" type="button">إنشاء حساب</button>
-        <button id="tab-logs" class="tab-btn" type="button">سجل التلميذ</button>
-        <button id="tab-settings" class="tab-btn" type="button">الربط</button>
-      </nav>
-
-      <!-- 1. إنشاء حساب ولي الأمر (بدون بريد مفعّل مسبقاً) -->
-      <section id="panel-register" class="tab-panel active">
-        <form id="parent-form" class="box-panel">
-          <div class="grid-2">
-            <div class="field">
-              <label for="reg-school">رقم المدرسة *</label>
-              <input id="reg-school" class="field-input" type="text" inputmode="numeric" dir="ltr" required placeholder="123456" />
-            </div>
-            <div class="field">
-              <label for="reg-pin">PIN المدرسة *</label>
-              <input id="reg-pin" class="field-input" type="text" inputmode="numeric" dir="ltr" required placeholder="01" />
-            </div>
-
-            <div class="field full">
-              <label for="reg-student">
-                <span>رقم التلميذ التسلسلي (تلقائي ومقفل)</span>
-                <span id="seq-hint" style="color:var(--teal);">يتولد حسب المدرسة و PIN</span>
-              </label>
-              <input id="reg-student" class="field-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="يُحسب تلقائياً" />
-            </div>
-
-            <div class="field full">
-              <label for="reg-name">اسم التلميذ الكامل *</label>
-              <input id="reg-name" class="field-input" type="text" required placeholder="الاسم واللقب" />
-            </div>
-
-            <div class="field">
-              <label for="reg-dob">تاريخ الازدياد</label>
-              <input id="reg-dob" class="field-input" type="date" />
-            </div>
-            <div class="field">
-              <label for="reg-pob">مكان الازدياد</label>
-              <input id="reg-pob" class="field-input" type="text" placeholder="المدينة" />
-            </div>
-
-            <div class="field full">
-              <label for="reg-email">بريد ولي الأمر الخاص (لاستقبال إشعارات الدخول والخروج) *</label>
-              <input id="reg-email" class="field-input" type="email" dir="ltr" required placeholder="parent-account@example.com" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label>
-              <span>جهات اتصال إضافية (الأب / الأم)</span>
-              <button id="add-contact-btn" class="mini-btn" type="button">+ إضافة</button>
-            </label>
-            <div id="contacts-wrap"></div>
-          </div>
-
-          <button id="reg-submit" class="primary-btn teal" type="submit">إنشاء الحساب وتوليد QR</button>
-          <div id="reg-feedback" class="feedback"></div>
-        </form>
-
-        <section id="qr-card" class="qr-card">
-          <div class="qr-row">
-            <div id="qr-holder" class="qr-box"></div>
-            <div>
-              <div id="qr-title" class="log-title"></div>
-              <div id="qr-sub" class="log-meta"></div>
-            </div>
-          </div>
-          <input id="qr-cipher" class="cipher-box" type="text" readonly />
-          <div class="action-row">
-            <button id="copy-qr-btn" class="sec-btn" type="button">نسخ كود QR</button>
-            <button id="save-qr-btn" class="sec-btn navy" type="button">تحميل بطاقة QR</button>
-          </div>
-        </section>
-      </section>
-
-      <!-- 2. سجل الدخول والخروج للتلميذ -->
-      <section id="panel-logs" class="tab-panel">
-        <div class="box-panel">
-          <div class="grid-2">
-            <div class="field">
-              <label for="view-school">رقم المدرسة</label>
-              <input id="view-school" class="field-input" type="text" inputmode="numeric" dir="ltr" />
-            </div>
-            <div class="field">
-              <label for="view-pin">PIN المدرسة</label>
-              <input id="view-pin" class="field-input" type="text" inputmode="numeric" dir="ltr" />
-            </div>
-            <div class="field full">
-              <label for="view-student">رقم التلميذ التسلسلي</label>
-              <input id="view-student" class="field-input" type="text" inputmode="numeric" dir="ltr" />
-            </div>
-          </div>
-          <button id="load-logs-btn" class="primary-btn" type="button">عرض سجل الدخول والخروج</button>
-          <div id="logs-feedback" class="feedback"></div>
+      <!-- خانة رقم المدرسة ورقم PIN المعلم ورقم التلميذ التلقائي -->
+      <section class="school-pin-strip" aria-label="رقم المدرسة ورقم PIN ورقم التلميذ">
+        <div class="school-pin-field">
+          <label for="school-num-input">رقم المدرسة</label>
+          <input id="school-num-input" type="text" inputmode="numeric" dir="ltr" placeholder="123456" />
         </div>
-
-        <div id="logs-list" class="log-list">
-          <div class="empty-state">أدخل بيانات التلميذ لعرض أوقات الدخول والخروج.</div>
+        <div class="school-pin-field">
+          <label for="pin-code-input">رقم PIN المعلم</label>
+          <input id="pin-code-input" type="text" inputmode="numeric" dir="ltr" placeholder="01" />
+        </div>
+        <div class="school-pin-field">
+          <label for="student-num-input">
+            <span>رقم التلميذ</span>
+            <span id="student-seq-badge" class="auto-pill">تلقائي</span>
+          </label>
+          <input id="student-num-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="يُحسب تلقائياً" />
         </div>
       </section>
 
-      <!-- 3. إعدادات الربط (GitHub + Firebase + EmailJS) -->
-      <section id="panel-settings" class="tab-panel">
-        <div class="box-panel">
-          <div class="log-title" style="margin-bottom:8px;">مزامنة GitHub (اختياري للتوثيق المركزي)</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="gh-owner">Owner</label>
-              <input id="gh-owner" class="field-input" type="text" dir="ltr" placeholder="owner" />
-            </div>
-            <div class="field">
-              <label for="gh-repo">Repo</label>
-              <input id="gh-repo" class="field-input" type="text" dir="ltr" placeholder="repo-name" />
-            </div>
-            <div class="field full">
-              <label for="gh-token">GitHub Token (للكتابة المباشرة عند الإنشاء)</label>
-              <input id="gh-token" class="field-input" type="password" dir="ltr" placeholder="ghp_..." />
-            </div>
-          </div>
+      <hr class="section-divider" />
 
-          <div class="log-title" style="margin:10px 0 8px;">مزامنة Firebase Firestore (اختياري)</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="fb-project">Project ID</label>
-              <input id="fb-project" class="field-input" type="text" dir="ltr" placeholder="my-school-app" />
-            </div>
-            <div class="field">
-              <label for="fb-key">Web API Key</label>
-              <input id="fb-key" class="field-input" type="text" dir="ltr" placeholder="AIza..." />
-            </div>
-          </div>
+      <section class="identity-strip" aria-label="بيانات الهوية والعمر">
+        <div class="id-field">
+          <label for="first-name-input">الاسم</label>
+          <input id="first-name-input" type="text" placeholder="الاسم" />
+        </div>
+        <div class="id-field">
+          <label for="last-name-input">اللقب</label>
+          <input id="last-name-input" type="text" placeholder="اللقب" />
+        </div>
+        <div class="id-field">
+          <label for="dob-input">
+            <span>تاريخ الميلاد</span>
+            <span id="auto-age-badge" class="age-pill">—</span>
+          </label>
+          <input id="dob-input" type="date" dir="ltr" />
+          <label for="birth-place-input" style="margin-top:6px;">مكان الازدياد</label>
+          <input id="birth-place-input" type="text" placeholder="مكان الازدياد" />
+        </div>
+      </section>
 
-          <div class="log-title" style="margin:10px 0 8px;">تأكيد الإشعار عبر EmailJS (اختياري)</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="ejs-pub">Public Key</label>
-              <input id="ejs-pub" class="field-input" type="text" dir="ltr" placeholder="pub_..." />
-            </div>
-            <div class="field">
-              <label for="ejs-srv">Service ID</label>
-              <input id="ejs-srv" class="field-input" type="text" dir="ltr" placeholder="service_..." />
-            </div>
-            <div class="field full">
-              <label for="ejs-tpl">Template ID</label>
-              <input id="ejs-tpl" class="field-input" type="text" dir="ltr" placeholder="template_..." />
-            </div>
-          </div>
+      <hr class="section-divider" />
 
-          <button id="save-cfg-btn" class="primary-btn teal" type="button">حفظ إعدادات الربط</button>
-          <div id="cfg-feedback" class="feedback"></div>
+      <section class="parents-strip" aria-label="بيانات الوالدين">
+        <div class="parent-field">
+          <label for="father-name-input">اسم الأب</label>
+          <input id="father-name-input" type="text" placeholder="اسم الأب" />
+        </div>
+        <div class="parent-field">
+          <label for="mother-first-name-input">اسم الأم</label>
+          <input id="mother-first-name-input" type="text" placeholder="اسم الأم" />
+        </div>
+        <div class="parent-field">
+          <label for="mother-last-name-input">لقب الأم</label>
+          <input id="mother-last-name-input" type="text" placeholder="لقب الأم" />
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <section class="medical-strip" aria-label="المعلومات الطبية للتلميذ">
+        <div class="med-field">
+          <label for="blood-type-input">فصيلة دم</label>
+          <select id="blood-type-input" dir="ltr">
+            <option value="">—</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </div>
+        <div class="med-field">
+          <label for="allergy-input">حساسية</label>
+          <input id="allergy-input" type="text" placeholder="" />
+        </div>
+        <div class="med-field">
+          <label for="diseases-input">أمراض</label>
+          <input id="diseases-input" type="text" placeholder="" />
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <section class="social-contact-strip" aria-label="خانة تواصل">
+        <div class="social-contact-head">
+          <span class="social-contact-title">خانة تواصل</span>
+
+        </div>
+        <div class="social-icons-grid">
+          <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow">
+            <svg viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
+            <span>هاتف</span>
+          </a>
+          <a id="social-wa-btn" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
+            <span>واتساب</span>
+          </a>
+          <a id="guardian-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow">
+            <svg viewBox="0 0 24 24" fill="#0f2235" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
+            <span>الإيميل</span>
+          </a>
+          <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="#0284c7" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            <span>مكان المنزل</span>
+          </a>
+        </div>
+        <div id="main-extra-contacts" class="gear-extra-list" style="display:none;"></div>
+        <div id="main-extra-summary" class="contact-summary-badges" style="display:none;"></div>
+      </section>
+
+      <section id="result-card" class="result-card">
+        <div class="result-top">
+          <div id="qr-holder" class="qr-box"></div>
+          <div style="flex:1;min-width:0;">
+            <div id="result-name" class="file-name"></div>
+            <div id="result-badges" class="file-meta"></div>
+          </div>
         </div>
       </section>
     </main>
@@ -350,335 +620,1248 @@
 
   <div id="qrcode-source"></div>
 
+  <!-- نافذة حساب ولي الأمر -->
+  <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="parent-auth-modal-title">
+    <div class="auth-modal-card">
+      <div class="auth-modal-head">
+        <h2 id="parent-auth-modal-title" class="auth-modal-title">حساب ولي الأمر — وديعة</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-parent-gear" class="gear-btn" type="button" title="إعدادات الحساب" aria-label="إعدادات الحساب" style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button id="close-parent-auth-modal-btn" class="auth-close-btn" type="button">إغلاق</button>
+        </div>
+      </div>
+
+      <div id="parent-session-box" class="auth-session-box hidden-view">
+        <div class="profile-grid">
+          <div class="profile-item"><span class="profile-label">رقم المدرسة</span><strong id="p-profile-school" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item"><span class="profile-label">PIN المعلم</span><strong id="p-profile-pin" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item"><span class="profile-label">رقم التلميذ</span><strong id="p-profile-student" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item full-width"><span class="profile-label">حساب الإيميل</span><strong id="p-profile-email" class="profile-value" dir="ltr">—</strong></div>
+        </div>
+
+        <div id="parent-verify-alert" style="display:none; margin-top:8px; padding:8px; background:#fff3cd; border:1px solid #ffeeba; border-radius:8px; color:#856404; font-size:12px;">
+          لم يتم تأكيد بريدك الإلكتروني بعد.
+          <div style="margin-top:6px; display:flex; gap:6px;">
+            <button id="parent-resend-verify-btn" type="button" style="padding:4px 8px; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:4px; cursor:pointer;">إعادة إرسال الرابط</button>
+            <button id="parent-check-verify-btn" type="button" style="padding:4px 8px; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:4px; cursor:pointer;">تم التأكيد؟ تحقّق</button>
+          </div>
+        </div>
+
+        <div id="parent-gear-settings-panel" class="gear-settings-panel open">
+          <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px;">إعدادات الحساب والربط الكاملة</div>
+          <div class="profile-grid" style="margin-bottom:8px;">
+            <div>
+              <label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
+              <input id="parent-school-num" type="text" inputmode="numeric" dir="ltr" placeholder="123456" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+            </div>
+            <div>
+              <label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">PIN المعلم</label>
+              <input id="parent-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+            </div>
+            <div>
+              <label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ (تلقائي)</label>
+              <input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="تلقائي" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #6ee7b7;background:#e8f5f2;color:#065f46;font-family:'Inter',monospace;font-weight:800;" />
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل ولي الأمر</label>
+            <input id="gear-guardian-email" type="email" dir="ltr" placeholder="parent@example.com" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+          </div>
+          <div style="margin-bottom:8px;">
+            <label for="gear-gh-token" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رمز GitHub (اختياري)</label>
+            <input id="gear-gh-token" type="password" dir="ltr" placeholder="ghp_..." style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+          </div>
+
+          <div class="gear-extra-section" id="gear-extra-contacts-box">
+            <div class="gear-field-head">
+              <label>بيانات التواصل والموقع (4 خانات)</label>
+              <span class="auto-pill">الأب / الأم</span>
+            </div>
+            <div class="four-contacts-grid">
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>📞 الهاتف</span></span>
+                  <select id="gear-phone-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="gear-phone-input" type="tel" dir="ltr" placeholder="+213..." />
+              </div>
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>💬 الواتساب</span></span>
+                  <select id="gear-whatsapp-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="+213... أو wa.me" />
+              </div>
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>✉️ الإيميل</span></span>
+                  <select id="gear-email-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="gear-email-input" type="email" dir="ltr" placeholder="name@example.com" />
+              </div>
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>📍 الخريطة</span></span>
+                </div>
+                <input id="gear-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
+              </div>
+            </div>
+            <div id="gear-extra-contacts-list" class="gear-extra-list" style="display:none;"></div>
+            <div id="gear-extra-summary" class="contact-summary-badges"></div>
+          </div>
+
+          <div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff8f8;border:1px solid #fecaca;">
+            <label for="gear-confirm-password" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:4px;">كلمة مرور</label>
+            <div class="password-input-wrap">
+              <input id="gear-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة سر الحساب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #fca5a5;font-family:'Inter',sans-serif;font-weight:700;" />
+              <button type="button" class="toggle-pass-btn" data-target="gear-confirm-password">إظهار</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="gear-apply-local-btn" type="button" class="auth-submit-btn" style="flex:1;padding:9px;font-size:13px;background:var(--teal);">تأكيد وحفظ محلياً</button>
+            <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn" style="flex:1;padding:9px;font-size:13px;">تأكيد وحفظ في Firebase</button>
+          </div>
+        </div>
+
+        <button id="parent-logout-btn" class="auth-logout-btn" type="button">تسجيل الخروج</button>
+      </div>
+
+      <div id="parent-auth-forms-wrapper">
+        <div class="auth-tabs">
+          <button id="tab-parent-login" class="tab-btn active" type="button">تسجيل الدخول</button>
+          <button id="tab-parent-signup" class="tab-btn" type="button">إنشاء حساب</button>
+        </div>
+
+        <form id="parent-login-form">
+          <div class="auth-field">
+            <label for="parent-login-email">البريد الإلكتروني</label>
+            <input id="parent-login-email" type="email" required autocomplete="email" />
+          </div>
+          <div class="auth-field">
+            <label for="parent-login-password">كلمة المرور</label>
+            <div class="password-input-wrap">
+              <input id="parent-login-password" type="password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pass-btn" data-target="parent-login-password">إظهار</button>
+            </div>
+          </div>
+          <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
+        </form>
+
+        <form id="parent-signup-form" class="hidden-view">
+          <div class="signup-section">
+            <div class="signup-section-title"><span>بيانات الربط والحساب</span></div>
+            <div class="signup-grid-3" style="margin-bottom:8px;">
+              <div class="auth-field">
+                <label for="parent-signup-school">رقم المدرسة</label>
+                <input id="parent-signup-school" type="text" inputmode="numeric" dir="ltr" placeholder="123456" required />
+              </div>
+              <div class="auth-field">
+                <label for="parent-signup-pin">PIN المعلم</label>
+                <input id="parent-signup-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" required />
+              </div>
+              <div class="auth-field">
+                <label for="parent-signup-student">رقم التلميذ (تلقائي)</label>
+                <input id="parent-signup-student" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="تلقائي" />
+              </div>
+            </div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="parent-signup-email">البريد الإلكتروني</label>
+              <input id="parent-signup-email" type="email" required autocomplete="email" />
+            </div>
+            <div class="signup-grid-2">
+              <div class="auth-field">
+                <label for="parent-signup-password" class="pw-label-sync">كلمة المرور</label>
+                <div class="password-input-wrap">
+                  <input id="parent-signup-password" type="password" required minlength="6" />
+                  <button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button>
+                </div>
+              </div>
+              <div class="auth-field">
+                <label for="parent-signup-password-confirm" class="pw-label-sync">كلمة المرور</label>
+                <div class="password-input-wrap">
+                  <input id="parent-signup-password-confirm" type="password" required minlength="6" />
+                  <button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section">
+            <div class="signup-section-title"><span>بيانات الهوية والعمر</span></div>
+            <div class="signup-grid-3">
+              <div class="auth-field">
+                <label for="signup-first-name">الاسم</label>
+                <input id="signup-first-name" type="text" placeholder="الاسم" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-last-name">اللقب</label>
+                <input id="signup-last-name" type="text" placeholder="اللقب" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-dob">تاريخ الميلاد</label>
+                <input id="signup-dob" type="date" dir="ltr" />
+                <label for="signup-birth-place" style="margin-top:6px;">مكان الازدياد</label>
+                <input id="signup-birth-place" type="text" placeholder="مكان الازدياد" />
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section parents">
+            <div class="signup-section-title"><span>بيانات الوالدين</span></div>
+            <div class="signup-grid-3">
+              <div class="auth-field">
+                <label for="signup-father-name">اسم الأب</label>
+                <input id="signup-father-name" type="text" placeholder="اسم الأب" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-mother-first">اسم الأم</label>
+                <input id="signup-mother-first" type="text" placeholder="اسم الأم" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-mother-last">لقب الأم</label>
+                <input id="signup-mother-last" type="text" placeholder="لقب الأم" />
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section medical">
+            <div class="signup-section-title"><span>المعلومات الطبية</span></div>
+            <div class="signup-grid-3">
+              <div class="auth-field">
+                <label for="signup-blood-type">فصيلة الدم</label>
+                <select id="signup-blood-type" dir="ltr">
+                  <option value="">—</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div class="auth-field">
+                <label for="signup-allergy">حساسية</label>
+                <input id="signup-allergy" type="text" placeholder="مثال: فول سوداني" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-diseases">أمراض</label>
+                <input id="signup-diseases" type="text" placeholder="مثال: ربو، سكري" />
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section contact">
+            <div class="signup-section-title">
+              <span>بيانات التواصل والموقع (4 خانات)</span>
+              <span class="auto-pill">الأب / الأم</span>
+            </div>
+            <div class="four-contacts-grid">
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="phone" style="width:24px;height:24px;">📞</span>
+                    <span>الهاتف</span>
+                  </span>
+                  <select id="signup-phone-owner" class="contact-slot-owner-sel" aria-label="مالك الهاتف">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="+213..." />
+              </div>
+
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="whatsapp" style="width:24px;height:24px;">💬</span>
+                    <span>الواتساب</span>
+                  </span>
+                  <select id="signup-whatsapp-owner" class="contact-slot-owner-sel" aria-label="مالك الواتساب">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="+213... أو wa.me" />
+              </div>
+
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="email" style="width:24px;height:24px;">✉️</span>
+                    <span>الإيميل</span>
+                  </span>
+                  <select id="signup-email-owner" class="contact-slot-owner-sel" aria-label="مالك الإيميل">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-email-input" type="email" dir="ltr" placeholder="name@example.com" />
+              </div>
+
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="map" style="width:24px;height:24px;">📍</span>
+                    <span>الخريطة</span>
+                  </span>
+                </div>
+                <input id="signup-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
+              </div>
+            </div>
+            <div id="signup-extra-contacts" class="gear-extra-list" style="display:none;"></div>
+            <div id="signup-extra-summary" class="contact-summary-badges"></div>
+          </div>
+
+          <button id="parent-signup-submit" class="auth-submit-btn" type="submit">إنشاء الحساب</button>
+        </form>
+      </div>
+
+      <div id="parent-modal-msg"></div>
+    </div>
+  </div>
+
   <script type="module">
-    const GH_BRANCH = "main";
-    const ACCOUNTS_PATH = "registrations/accounts.json";
-    const GATE_LOGS_PATH = "registrations/gate_logs.json";
-    const SIGNED_PREFIX = "WADIAA_SIGNED:";
-    const HMAC_SECRET = "WADIAA_PARENT_HMAC_V1";
-    const CFG_KEY = "wadiaa_parent_cfg_v2";
-    const SEQ_KEY = "wadiaa_parent_seq_v2";
-    const LOCAL_ACC_KEY = "wadiaa_parent_accounts_v2";
-    const LOCAL_LOG_KEY = "wadiaa_parent_logs_v2";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      EmailAuthProvider,
+      reauthenticateWithCredential,
+      sendEmailVerification,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const $ = (id) => document.getElementById(id);
-    let lastQrCanvas = null;
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
+      authDomain: "wadiaa-cloud.firebaseapp.com",
+      projectId: "wadiaa-cloud",
+      storageBucket: "wadiaa-cloud.firebasestorage.app",
+      messagingSenderId: "824172552990",
+      appId: "1:824172552990:web:4f410db4c5135b8aa89f0f",
+      measurementId: "G-S61JVLKNH1"
+    };
 
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2500);
+    const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
+    const app = existingApp || initializeApp(firebaseConfig, "wadiaa-parent-app");
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+
+    // إشعارات الإدارة (مسح + تسجيل دخول/خروج مع الوقت) وإرسال إيميل لولي الأمر
+    const ADMIN_LOGS_KEY = "wadiaa_admin_access_logs_v1";
+    function formatTimestampAr(dateObj = new Date()) {
+      try {
+        return new Intl.DateTimeFormat("ar-DZ", {
+          dateStyle: "full",
+          timeStyle: "medium"
+        }).format(dateObj);
+      } catch (_) {
+        return dateObj.toISOString();
+      }
     }
-    function feedback(el, msg, type = "") {
-      el.textContent = msg;
-      el.className = `feedback ${type}`.trim();
+
+    function resolveGuardianEmails() {
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (_) {}
+      const c4 = prefs.contacts4 || {};
+      const list = [
+        el("gear-email-input")?.value,
+        c4.email,
+        el("gear-guardian-email")?.value,
+        auth.currentUser?.email
+      ].map((v) => String(v || "").trim().toLowerCase()).filter(Boolean);
+      return Array.from(new Set(list));
     }
 
-    // Tabs
-    const tabs = [
-      ["tab-register", "panel-register"],
-      ["tab-logs", "panel-logs"],
-      ["tab-settings", "panel-settings"]
-    ];
-    tabs.forEach(([b, p]) => {
-      $(b).addEventListener("click", () => {
-        tabs.forEach(([btn, pan]) => {
-          $(btn).classList.toggle("active", btn === b);
-          $(pan).classList.toggle("active", pan === p);
-        });
-      });
-    });
+    async function sendGuardianEmailNotification({ eventType, eventLabelAr, extra = {} }) {
+      const recipients = resolveGuardianEmails();
+      const timestampIso = new Date().toISOString();
+      const timestampAr = formatTimestampAr(new Date());
+      const schoolNum = cleanDigits(el("school-num-input")?.value || "");
+      const teacherPin = cleanDigits(el("pin-code-input")?.value || "");
+      const studentNum = String(el("student-num-input")?.value || "");
+      const studentName = `${el("first-name-input")?.value || ""} ${el("last-name-input")?.value || ""}`.trim();
 
-    // Dynamic contacts
-    function addContact(type = "phone", owner = "الأب", value = "") {
-      const row = document.createElement("div");
-      row.className = "dynamic-row";
-      row.innerHTML = `
-        <select class="field-select c-type" style="width:94px;">
-          <option value="phone" ${type === "phone" ? "selected" : ""}>هاتف</option>
-          <option value="whatsapp" ${type === "whatsapp" ? "selected" : ""}>واتساب</option>
-          <option value="email" ${type === "email" ? "selected" : ""}>إيميل</option>
-        </select>
-        <select class="field-select c-owner" style="width:82px;">
-          <option value="الأب" ${owner === "الأب" ? "selected" : ""}>الأب</option>
-          <option value="الأم" ${owner === "الأم" ? "selected" : ""}>الأم</option>
-        </select>
-        <input class="field-input c-val" type="text" placeholder="رقم أو بريد" value="${value}" />
-        <button class="mini-btn" type="button">✕</button>
-      `;
-      row.querySelector("button").addEventListener("click", () => row.remove());
-      $("contacts-wrap").appendChild(row);
-    }
-    $("add-contact-btn").addEventListener("click", () => addContact());
-    addContact("phone", "الأب", "");
-
-    // Config helpers (no hardcoded owner/repo/token/email)
-    function getCfg() {
-      return {
-        ghOwner: $("gh-owner").value.trim(),
-        ghRepo: $("gh-repo").value.trim(),
-        ghToken: $("gh-token").value.trim(),
-        fbProject: $("fb-project").value.trim(),
-        fbKey: $("fb-key").value.trim(),
-        ejsPub: $("ejs-pub").value.trim(),
-        ejsSrv: $("ejs-srv").value.trim(),
-        ejsTpl: $("ejs-tpl").value.trim()
+      const logEntry = {
+        eventType,
+        eventLabelAr,
+        recipients,
+        schoolNum,
+        teacherPin,
+        studentNum,
+        studentName,
+        timestampIso,
+        timestampAr,
+        ...extra
       };
-    }
-    $("save-cfg-btn").addEventListener("click", () => {
-      localStorage.setItem(CFG_KEY, JSON.stringify(getCfg()));
-      feedback($("cfg-feedback"), "تم حفظ إعدادات الربط محلياً.", "ok");
-      toast("تم الحفظ");
-    });
 
-    function encodePath(path) {
-      return path.split("/").map(encodeURIComponent).join("/");
+      try {
+        const logs = JSON.parse(localStorage.getItem(ADMIN_LOGS_KEY) || "[]");
+        logs.unshift(logEntry);
+        localStorage.setItem(ADMIN_LOGS_KEY, JSON.stringify(logs.slice(0, 100)));
+      } catch (_) {}
+
+      const uid = auth.currentUser?.uid || "guest";
+      const docId = `${schoolNum || "0"}_${teacherPin || "0"}_${studentNum || "0"}_${uid}_${Date.now()}`;
+      try {
+        await setDoc(doc(db, "parent_notifications", docId), {
+          ...logEntry,
+          parentUid: auth.currentUser?.uid || null,
+          status: recipients.length ? "queued_for_guardian" : "no_recipient_email",
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
+
+      // إذا وُجدت نقطة إرسال بريد (Webhook / EmailJS / Cloud Function) مخزنة محلياً يتم استدعاؤها
+      try {
+        const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        if (prefs.emailWebhookUrl && recipients.length) {
+          await fetch(prefs.emailWebhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              to: recipients,
+              subject: `وديعة (WADIAA) — ${eventLabelAr} — ${timestampAr}`,
+              text: `حدث: ${eventLabelAr}\nالتلميذ: ${studentName || "—"} (رقم: ${studentNum || "—"})\nالمدرسة: ${schoolNum || "—"} | PIN: ${teacherPin || "—"}\nالوقت: ${timestampAr}`,
+              payload: logEntry
+            })
+          });
+        }
+      } catch (_) {}
+
+      return logEntry;
     }
 
-    async function readGitHubJson(path, cfg) {
-      if (!cfg.ghOwner || !cfg.ghRepo) return { sha: null, items: [] };
-      const headers = { Accept: "application/vnd.github+json" };
-      if (cfg.ghToken) headers.Authorization = `Bearer ${cfg.ghToken}`;
-      const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.ghOwner)}/${encodeURIComponent(cfg.ghRepo)}/contents/${encodePath(path)}?ref=${GH_BRANCH}`, { headers });
-      if (res.status === 404) return { sha: null, items: [] };
-      if (!res.ok) throw new Error(`GitHub ${res.status}`);
-      const doc = await res.json();
-      if (!doc?.content) return { sha: doc?.sha || null, items: [] };
-      const bin = atob(doc.content.replace(/\n/g, ""));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      return { sha: doc.sha, items: Array.isArray(parsed) ? parsed : [] };
-    }
-
-    async function writeGitHubJson(path, items, sha, message, cfg) {
-      if (!cfg.ghOwner || !cfg.ghRepo || !cfg.ghToken) return false;
-      const bytes = new TextEncoder().encode(JSON.stringify(items, null, 2));
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-      const body = { message, content: btoa(bin), branch: GH_BRANCH };
-      if (sha) body.sha = sha;
-      const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.ghOwner)}/${encodeURIComponent(cfg.ghRepo)}/contents/${encodePath(path)}`, {
-        method: "PUT",
-        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.ghToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+    // واجهة برمجية للاستدعاء من شاشة مسح الإدارة: window.wadiaaNotifyAdminScan({ action, scannerName })
+    window.wadiaaNotifyAdminScan = async function(opts = {}) {
+      const action = opts.action || "scan";
+      const labelMap = {
+        scan: "مسح بطاقة التلميذ من طرف الإدارة",
+        check_in: "تسجيل دخول التلميذ (مسح الإدارة)",
+        check_out: "تسجيل خروج التلميذ (مسح الإدارة)"
+      };
+      return sendGuardianEmailNotification({
+        eventType: `admin_${action}`,
+        eventLabelAr: opts.label || labelMap[action] || "إشعار مسح من طرف الإدارة",
+        extra: { scannerName: opts.scannerName || "الإدارة" }
       });
-      if (!res.ok) throw new Error(`GitHub write ${res.status}`);
-      return true;
+    };
+
+    const SEQ_CACHE_KEY = "wadiaa_student_seq_cache_v1";
+    const PREFS_KEY = "wadiaa_label_server_prefs_v1";
+    const el = (id) => document.getElementById(id);
+
+    function cleanDigits(v) {
+      return String(v || "").replace(/[^0-9]/g, "").trim();
     }
 
-    async function syncFirebase(collection, docId, fields, cfg) {
-      if (!cfg.fbProject || !cfg.fbKey) return false;
-      const fsFields = {};
-      Object.entries(fields).forEach(([k, v]) => { fsFields[k] = { stringValue: String(v ?? "") }; });
-      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.fbProject)}/databases/(default)/documents/${collection}/${encodeURIComponent(docId)}?key=${encodeURIComponent(cfg.fbKey)}`;
-      const res = await fetch(url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: fsFields })
-      });
-      return res.ok;
+    function readSeqCache() {
+      try { return JSON.parse(localStorage.getItem(SEQ_CACHE_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function writeSeqCache(map) {
+      try { localStorage.setItem(SEQ_CACHE_KEY, JSON.stringify(map)); } catch (_) {}
     }
 
-    // Automatic non-editable sequential number per (school + pin)
-    function computeNextSeq(school, pin, accounts) {
-      const seqMap = JSON.parse(localStorage.getItem(SEQ_KEY) || "{}");
-      let maxNum = Number(seqMap[`${school}_${pin}`] || 0);
-      for (const a of accounts) {
-        if (String(a.schoolNum) === school && String(a.pin) === pin) {
-          const n = parseInt(String(a.studentNum || "0"), 10);
+    function getLocalMaxStudentNum(schoolNum, pin) {
+      const pairKey = `${schoolNum}__${pin}`;
+      const cache = readSeqCache();
+      let maxNum = Number(cache[pairKey] || 0);
+      try {
+        const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        if (String(prefs.schoolNum || "") === schoolNum && String(prefs.pin || "") === pin) {
+          const n = parseInt(String(prefs.studentNum || "0"), 10);
           if (!Number.isNaN(n) && n > maxNum) maxNum = n;
         }
-      }
-      return String(maxNum + 1);
-    }
-
-    async function updateSeqPreview() {
-      const school = $("reg-school").value.trim();
-      const pin = $("reg-pin").value.trim();
-      if (!school || !pin) {
-        $("reg-student").value = "";
-        $("seq-hint").textContent = "أدخل المدرسة و PIN";
-        return;
-      }
-      const cfg = getCfg();
-      let accounts = JSON.parse(localStorage.getItem(LOCAL_ACC_KEY) || "[]");
-      try {
-        const remote = await readGitHubJson(ACCOUNTS_PATH, cfg);
-        if (remote.items.length) accounts = remote.items;
       } catch (_) {}
-      const nextNum = computeNextSeq(school, pin, accounts);
-      $("reg-student").value = nextNum;
-      $("seq-hint").textContent = `الرقم التسلسلي التالي: ${nextNum}`;
+      return maxNum;
     }
 
-    [$("reg-school"), $("reg-pin")].forEach((el) => el.addEventListener("input", updateSeqPreview));
+    async function computeNextStudentNum(schoolNum, pin, existingStudentNum = "") {
+      if (existingStudentNum) return String(existingStudentNum);
+      const s = cleanDigits(schoolNum);
+      const p = cleanDigits(pin);
+      if (!s || !p) return "";
 
-    // HMAC-SHA256 QR generator
-    function b64Url(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
-    async function signQrPayload(data) {
-      const enc = new TextEncoder();
-      const payload = b64Url(enc.encode(JSON.stringify(data)));
-      const key = await crypto.subtle.importKey("raw", enc.encode(HMAC_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      const sig = b64Url(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payload))));
-      return `${SIGNED_PREFIX}${payload}.${sig}`;
-    }
-    function renderQr(cipher) {
-      $("qrcode-source").innerHTML = "";
-      $("qr-holder").innerHTML = "";
-      new QRCode($("qrcode-source"), { text: cipher, width: 360, height: 360, correctLevel: QRCode.CorrectLevel.M });
-      const src = $("qrcode-source").querySelector("canvas") || $("qrcode-source").querySelector("img");
-      const canvas = document.createElement("canvas");
-      canvas.width = 424; canvas.height = 424;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 424, 424);
-      ctx.drawImage(src, 32, 32, 360, 360);
-      lastQrCanvas = canvas;
-      const thumb = document.createElement("canvas");
-      thumb.width = 82; thumb.height = 82;
-      thumb.getContext("2d").drawImage(canvas, 0, 0, 82, 82);
-      $("qr-holder").appendChild(thumb);
-    }
-
-    // Submit registration using the parent's own email
-    $("parent-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const cfg = getCfg();
-      const schoolNum = $("reg-school").value.trim();
-      const pin = $("reg-pin").value.trim();
-      const studentName = $("reg-name").value.trim();
-      const dob = $("reg-dob").value.trim();
-      const pob = $("reg-pob").value.trim();
-      const parentEmail = $("reg-email").value.trim();
-
-      const extraContacts = Array.from(document.querySelectorAll("#contacts-wrap .dynamic-row"))
-        .map((r) => ({
-          type: r.querySelector(".c-type").value,
-          owner: r.querySelector(".c-owner").value,
-          value: r.querySelector(".c-val").value.trim()
-        }))
-        .filter((c) => c.value);
-
+      let maxNum = getLocalMaxStudentNum(s, p);
       try {
-        let ghDoc = { sha: null, items: [] };
-        let ghSynced = false;
-        try {
-          ghDoc = await readGitHubJson(ACCOUNTS_PATH, cfg);
-        } catch (_) {}
-
-        const localAccs = JSON.parse(localStorage.getItem(LOCAL_ACC_KEY) || "[]");
-        const baseList = ghDoc.items.length ? ghDoc.items : localAccs;
-        const studentNum = computeNextSeq(schoolNum, pin, baseList);
-
-        const record = {
-          key: `${schoolNum}_${pin}_${studentNum}`,
-          schoolNum, pin, studentNum, studentName, dob, pob, parentEmail,
-          extraContacts,
-          createdAt: new Date().toISOString()
-        };
-
-        const updated = baseList.filter((x) => x.key !== record.key);
-        updated.push(record);
-        localStorage.setItem(LOCAL_ACC_KEY, JSON.stringify(updated));
-
-        const seqMap = JSON.parse(localStorage.getItem(SEQ_KEY) || "{}");
-        seqMap[`${schoolNum}_${pin}`] = Number(studentNum);
-        localStorage.setItem(SEQ_KEY, JSON.stringify(seqMap));
-
-        if (cfg.ghOwner && cfg.ghRepo && cfg.ghToken) {
-          await writeGitHubJson(ACCOUNTS_PATH, updated, ghDoc.sha, `Parent register ${record.key}`, cfg);
-          ghSynced = true;
-        }
-        const fbSynced = await syncFirebase("accounts", record.key, {
-          schoolNum, pin, studentNum, studentName, dob, pob, parentEmail, createdAt: record.createdAt
-        }, cfg);
-
-        const cipher = await signQrPayload({ schoolNum, pin, studentNum, studentName, parentEmail, iat: Date.now() });
-        renderQr(cipher);
-        $("qr-title").textContent = `${studentName} — رقم ${studentNum}`;
-        $("qr-sub").textContent = `مدرسة ${schoolNum} • PIN ${pin} • ${parentEmail}`;
-        $("qr-cipher").value = cipher;
-        $("qr-card").style.display = "block";
-
-        $("view-school").value = schoolNum;
-        $("view-pin").value = pin;
-        $("view-student").value = studentNum;
-        $("reg-student").value = String(Number(studentNum) + 1);
-        $("seq-hint").textContent = `الرقم التسلسلي التالي: ${Number(studentNum) + 1}`;
-
-        feedback(
-          $("reg-feedback"),
-          `تم الإنشاء (${studentNum}) لبريد ${parentEmail} • GitHub: ${ghSynced ? "نعم" : "محلي"} • Firebase: ${fbSynced ? "نعم" : "اختياري"}`,
-          "ok"
+        const q = query(
+          collection(db, "parent_cards"),
+          where("schoolNum", "==", s),
+          where("teacherPin", "==", p)
         );
-        toast(`تم إنشاء الحساب (${studentNum})`);
-      } catch (err) {
-        feedback($("reg-feedback"), `تعذر التوثيق: ${err.message}`, "err");
-      }
-    });
+        const snap = await getDocs(q);
+        snap.forEach((docSnap) => {
+          const d = docSnap.data() || {};
+          const n = parseInt(String(d.studentNum || "0"), 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        });
+      } catch (_) {}
 
-    $("copy-qr-btn").addEventListener("click", () => {
-      navigator.clipboard?.writeText($("qr-cipher").value).then(() => toast("تم نسخ كود QR"));
-    });
-    $("save-qr-btn").addEventListener("click", () => {
-      if (!lastQrCanvas) return;
-      lastQrCanvas.toBlob((blob) => {
-        const u = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = u; a.download = "wadiaa-student-qr.png"; a.click();
-        setTimeout(() => URL.revokeObjectURL(u), 1500);
+      const nextNum = String(Math.max(1, maxNum + 1));
+      const cache = readSeqCache();
+      cache[`${s}__${p}`] = Math.max(Number(cache[`${s}__${p}`] || 0), Number(nextNum));
+      writeSeqCache(cache);
+      return nextNum;
+    }
+
+    function setStudentNumFields(val, label = "تلقائي") {
+      ["student-num-input", "parent-signup-student", "gear-student-num"].forEach((id) => {
+        const node = el(id);
+        if (node) node.value = val || "";
+      });
+      const prof = el("p-profile-student");
+      if (prof) prof.textContent = val || "—";
+      const badge = el("student-seq-badge");
+      if (badge) badge.textContent = label;
+    }
+
+    let seqTimer = null;
+    function scheduleAutoStudentNum() {
+      clearTimeout(seqTimer);
+      seqTimer = setTimeout(async () => {
+        const s = cleanDigits(el("school-num-input")?.value || el("parent-signup-school")?.value || "");
+        const p = cleanDigits(el("pin-code-input")?.value || el("parent-signup-pin")?.value || "");
+        if (!s || !p) {
+          setStudentNumFields("", "تلقائي");
+          return;
+        }
+        const nextNum = await computeNextStudentNum(s, p, "");
+        setStudentNumFields(nextNum, `#${nextNum}`);
+      }, 180);
+    }
+
+    function calcAgeFromDob(dobStr) {
+      if (!dobStr) return null;
+      const [y, m, d] = dobStr.split("-").map(Number);
+      if (!y || !m || !d) return null;
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      const monthDiff = (now.getMonth() + 1) - m;
+      if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d)) age--;
+      return age >= 0 && age <= 130 ? age : null;
+    }
+    function formatAgeLabel(age) {
+      if (age === null || age === undefined) return "—";
+      if (age === 0) return "أقل من سنة";
+      if (age === 1) return "سنة واحدة";
+      if (age === 2) return "سنتان";
+      if (age >= 3 && age <= 10) return `${age} سنوات`;
+      return `${age} سنة`;
+    }
+
+    function normalizePhone(raw) { return String(raw || "").replace(/[^\d+]/g, ""); }
+    function normalizeWa(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      const digits = s.replace(/\D/g, "");
+      return digits ? `https://wa.me/${digits}` : "";
+    }
+    function normalizeGoogleMapsUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s)}`;
+    }
+
+    function syncContactLinks() {
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (_) {}
+      const c4 = prefs.contacts4 || {};
+
+      const phoneVal = (el("gear-phone-input")?.value || c4.phone || "").trim();
+      const phoneOwner = el("gear-phone-owner")?.value || c4.phoneOwner || "father";
+      const waVal = (el("gear-whatsapp-input")?.value || c4.whatsapp || "").trim();
+      const mailVal = (el("gear-email-input")?.value || c4.email || el("gear-guardian-email")?.value || auth.currentUser?.email || "").trim();
+      const mapVal = (el("gear-home-maps")?.value || c4.homeMaps || prefs.homeMaps || "").trim();
+
+      const cleanPhone = normalizePhone(phoneVal);
+      const fPhone = phoneOwner === "father" ? cleanPhone : "";
+      const mPhone = phoneOwner === "mother" ? cleanPhone : "";
+
+      const waDigits = waVal.replace(/\D/g, "");
+      const waNative = waDigits ? `whatsapp://send?phone=${waDigits}` : normalizeWa(waVal);
+      const mapNative = normalizeGoogleMapsUrl(mapVal);
+
+      const setLink = (id, href, enabled) => {
+        const a = el(id);
+        if (!a) return;
+        a.href = href || "#";
+        a.classList.toggle("disabled", !enabled || !href);
+      };
+      const activePhone = cleanPhone || fPhone || mPhone;
+      setLink("phone-tel-link", activePhone ? `tel:${activePhone}` : "", Boolean(activePhone));
+      setLink("social-wa-btn", waNative, Boolean(waNative));
+      setLink("guardian-mail-link", mailVal ? `mailto:${mailVal}` : "", Boolean(mailVal));
+      setLink("home-maps-link", mapNative, Boolean(mapNative));
+
+      const dob = el("dob-input")?.value || el("signup-dob")?.value || "";
+      const ageBadge = el("auto-age-badge");
+      if (ageBadge) ageBadge.textContent = formatAgeLabel(calcAgeFromDob(dob));
+    }
+
+    function savePrefsLocal(extra = {}) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        const next = {
+          ...prev,
+          schoolNum: cleanDigits(el("school-num-input")?.value || ""),
+          pin: cleanDigits(el("pin-code-input")?.value || ""),
+          studentNum: String(el("student-num-input")?.value || ""),
+          firstName: el("first-name-input")?.value || "",
+          lastName: el("last-name-input")?.value || "",
+          dob: el("dob-input")?.value || "",
+          birthPlace: el("birth-place-input")?.value || "",
+          fatherName: el("father-name-input")?.value || "",
+          motherFirstName: el("mother-first-name-input")?.value || "",
+          motherLastName: el("mother-last-name-input")?.value || "",
+          bloodType: el("blood-type-input")?.value || "",
+          allergy: el("allergy-input")?.value || "",
+          diseases: el("diseases-input")?.value || "",
+          ...extra
+        };
+        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch (_) {}
+    }
+
+    // ربط حقول المدرسة و PIN لتحديث رقم التلميذ تلقائياً
+    [["school-num-input", "parent-signup-school"], ["pin-code-input", "parent-signup-pin"]].forEach(([a, b]) => {
+      el(a)?.addEventListener("input", () => {
+        if (el(b)) el(b).value = el(a).value;
+        scheduleAutoStudentNum();
+      });
+      el(b)?.addEventListener("input", () => {
+        if (el(a)) el(a).value = el(b).value;
+        scheduleAutoStudentNum();
       });
     });
 
-    // View student gate logs (read-only)
-    $("load-logs-btn").addEventListener("click", async () => {
-      const cfg = getCfg();
-      const s = $("view-school").value.trim();
-      const p = $("view-pin").value.trim();
-      const st = $("view-student").value.trim();
-      if (!s || !p || !st) return feedback($("logs-feedback"), "أدخل رقم المدرسة والـ PIN ورقم التلميذ.", "err");
-
-      let logs = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]");
-      try {
-        const remote = await readGitHubJson(GATE_LOGS_PATH, cfg);
-        if (remote.items.length) logs = remote.items;
-      } catch (_) {}
-
-      const matching = logs.filter((l) =>
-        String(l.schoolNum) === s && String(l.pin) === p && String(l.studentNum) === st
-      ).reverse();
-
-      const wrap = $("logs-list");
-      if (!matching.length) {
-        wrap.innerHTML = `<div class="empty-state">لا توجد حركات دخول أو خروج مسجلة لهذا التلميذ بعد.</div>`;
-        return;
-      }
-      wrap.innerHTML = matching.map((l) => `
-        <div class="log-item">
-          <div class="log-title">${l.eventType || "حركة"} — ${l.timestamp || ""}</div>
-          <div class="log-meta">المرسل: ${l.adminName || "إدارة المؤسسة"} • الحالة: ${l.emailStatus || "مسجل"}</div>
-        </div>
-      `).join("");
-      feedback($("logs-feedback"), `تم عرض ${matching.length} سجل.`, "ok");
+    ["dob-input", "signup-dob", "father-phone-input", "mother-phone-input", "whatsapp-input", "signup-father-phone", "signup-mother-phone", "signup-whatsapp", "signup-home-maps"].forEach((id) => {
+      el(id)?.addEventListener("input", syncContactLinks);
+      el(id)?.addEventListener("change", syncContactLinks);
     });
 
-    // Load saved settings
+    // نافذة الحساب والتبويبات
+    const modal = el("parent-auth-modal");
+    const openModalBtn = el("open-parent-auth-modal-btn");
+    const closeModalBtn = el("close-parent-auth-modal-btn");
+    const topGearBtn = el("top-gear-settings-btn");
+    const modalGearBtn = el("btn-parent-gear");
+    const settingsPanel = el("parent-gear-settings-panel");
+    const tabLogin = el("tab-parent-login");
+    const tabSignup = el("tab-parent-signup");
+    const loginForm = el("parent-login-form");
+    const signupForm = el("parent-signup-form");
+    const msgBox = el("parent-modal-msg");
+
+    function setMsg(text, isErr = false) {
+      if (!msgBox) return;
+      msgBox.textContent = text;
+      msgBox.className = isErr ? "error" : "success";
+    }
+
+    openModalBtn?.addEventListener("click", () => {
+      if (el("parent-signup-school") && el("school-num-input")?.value) el("parent-signup-school").value = el("school-num-input").value;
+      if (el("parent-signup-pin") && el("pin-code-input")?.value) el("parent-signup-pin").value = el("pin-code-input").value;
+      scheduleAutoStudentNum();
+      modal?.classList.add("open");
+    });
+    closeModalBtn?.addEventListener("click", () => modal?.classList.remove("open"));
+    modal?.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    topGearBtn?.addEventListener("click", () => {
+      modal?.classList.add("open");
+      settingsPanel?.classList.add("open");
+    });
+    modalGearBtn?.addEventListener("click", () => {
+      settingsPanel?.classList.toggle("open");
+      modalGearBtn.classList.toggle("active");
+    });
+
+    tabLogin?.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabSignup?.classList.remove("active");
+      loginForm?.classList.remove("hidden-view");
+      signupForm?.classList.add("hidden-view");
+      if (msgBox) msgBox.className = "";
+    });
+    tabSignup?.addEventListener("click", () => {
+      tabSignup.classList.add("active");
+      tabLogin?.classList.remove("active");
+      signupForm?.classList.remove("hidden-view");
+      loginForm?.classList.add("hidden-view");
+      if (msgBox) msgBox.className = "";
+      scheduleAutoStudentNum();
+    });
+
+    document.querySelectorAll(".toggle-pass-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = el(btn.getAttribute("data-target"));
+        if (!target) return;
+        const isPw = target.type === "password";
+        target.type = isPw ? "text" : "password";
+        btn.textContent = isPw ? "إخفاء" : "إظهار";
+      });
+    });
+
+
+    function kindIconSvg(kind) {
+      if (kind === "whatsapp") {
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>`;
+      }
+      if (kind === "email") {
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>`;
+      }
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>`;
+    }
+
+    function ownerLabelText(owner, kind) {
+      const who = owner === "mother" ? "الأم" : "الأب";
+      if (kind === "email") return `إيميل ${who}`;
+      if (kind === "whatsapp") return `واتساب ${who}`;
+      return `رقم ${who}`;
+    }
+
+    function refreshContactSummary(container, summaryEl) {
+      if (!container || !summaryEl) return;
+      const items = collectContactRows(container);
+      summaryEl.innerHTML = "";
+      items.forEach((it) => {
+        const chip = document.createElement("span");
+        chip.className = "contact-owner-chip" + (it.owner === "mother" ? " mother" : "");
+        chip.textContent = `${ownerLabelText(it.owner, it.kind)}: ${it.value}`;
+        summaryEl.appendChild(chip);
+      });
+    }
+
+    function createContactRow(container, kind = "phone", owner = "father", value = "") {
+      if (!container) return;
+      const row = document.createElement("div");
+      row.className = "gear-extra-row-v3";
+      row.dataset.kind = kind;
+
+      const iconWrap = document.createElement("div");
+      iconWrap.className = "contact-row-icon";
+      iconWrap.dataset.kind = kind;
+      iconWrap.innerHTML = kindIconSvg(kind);
+
+      const ownerSel = document.createElement("select");
+      ownerSel.className = "row-owner-sel";
+      ownerSel.innerHTML = `<option value="father">للأب</option><option value="mother">للأم</option>`;
+      ownerSel.value = owner === "mother" ? "mother" : "father";
+
+      const kindSel = document.createElement("select");
+      kindSel.className = "row-kind-sel";
+      kindSel.innerHTML = `<option value="phone">هاتف</option><option value="whatsapp">واتساب</option><option value="email">إيميل</option>`;
+      kindSel.value = ["phone", "whatsapp", "email"].includes(kind) ? kind : "phone";
+
+      const inp = document.createElement("input");
+      inp.dir = "ltr";
+      inp.value = value || "";
+
+      const syncRowMeta = () => {
+        const k = kindSel.value;
+        const o = ownerSel.value;
+        iconWrap.dataset.kind = k;
+        iconWrap.innerHTML = kindIconSvg(k);
+        ownerSel.options[0].textContent = k === "email" ? "إيميل للأب" : (k === "whatsapp" ? "واتساب للأب" : "هاتف للأب");
+        ownerSel.options[1].textContent = k === "email" ? "إيميل للأم" : (k === "whatsapp" ? "واتساب للأم" : "هاتف للأم");
+        if (k === "email") { inp.type = "email"; inp.placeholder = "name@example.com"; }
+        else if (k === "whatsapp") { inp.type = "text"; inp.placeholder = "+213... أو wa.me"; }
+        else { inp.type = "tel"; inp.placeholder = "+213..."; }
+        const sumId = container.id === "signup-extra-contacts" ? "signup-extra-summary" : (container.id === "main-extra-contacts" ? "main-extra-summary" : "gear-extra-summary");
+        refreshContactSummary(container, el(sumId));
+        void o;
+      };
+      syncRowMeta();
+      ownerSel.addEventListener("change", syncRowMeta);
+      kindSel.addEventListener("change", syncRowMeta);
+      inp.addEventListener("input", syncRowMeta);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "gear-extra-del";
+      delBtn.textContent = "×";
+      delBtn.title = "حذف";
+      delBtn.addEventListener("click", () => {
+        row.remove();
+        const sumId = container.id === "signup-extra-contacts" ? "signup-extra-summary" : (container.id === "main-extra-contacts" ? "main-extra-summary" : "gear-extra-summary");
+        refreshContactSummary(container, el(sumId));
+      });
+
+      row.append(iconWrap, ownerSel, kindSel, inp, delBtn);
+      container.appendChild(row);
+    }
+
+    function collectContactRows(container) {
+      if (!container) return [];
+      const items = [];
+      container.querySelectorAll(".gear-extra-row-v3").forEach((row) => {
+        const selects = row.querySelectorAll("select");
+        const inp = row.querySelector("input");
+        const owner = selects[0]?.value || "father";
+        const kind = selects[1]?.value || "phone";
+        const value = (inp?.value || "").trim();
+        if (value) items.push({ owner, kind, value });
+      });
+      return items;
+    }
+
+    document.querySelectorAll("[data-main-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        createContactRow(el("main-extra-contacts"), btn.getAttribute("data-main-add") || "phone", "father", "");
+      });
+    });
+
+    document.querySelectorAll("[data-signup-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        createContactRow(el("signup-extra-contacts"), btn.getAttribute("data-signup-add") || "phone", "father", "");
+      });
+    });
+
+    document.querySelectorAll("#gear-extra-contacts-box [data-gear-kind]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        createContactRow(el("gear-extra-contacts-list"), btn.getAttribute("data-gear-kind") || "phone", "father", "");
+      });
+    });
+
+    function renderFourContactSummary(prefix, targetId) {
+      const box = el(targetId);
+      if (!box) return;
+      const pVal = (el(`${prefix}-phone-input`)?.value || "").trim();
+      const pOwn = el(`${prefix}-phone-owner`)?.value === "mother" ? "الأم" : "الأب";
+      const wVal = (el(`${prefix}-whatsapp-input`)?.value || "").trim();
+      const wOwn = el(`${prefix}-whatsapp-owner`)?.value === "mother" ? "الأم" : "الأب";
+      const eVal = (el(`${prefix}-email-input`)?.value || "").trim();
+      const eOwn = el(`${prefix}-email-owner`)?.value === "mother" ? "الأم" : "الأب";
+      const mVal = (el(`${prefix}-home-maps`)?.value || "").trim();
+      const chips = [];
+      if (pVal) chips.push(`📞 هاتف (${pOwn}): ${pVal}`);
+      if (wVal) chips.push(`💬 واتساب (${wOwn}): ${wVal}`);
+      if (eVal) chips.push(`✉️ إيميل (${eOwn}): ${eVal}`);
+      if (mVal) chips.push(`📍 خريطة: ${mVal}`);
+      box.innerHTML = chips.map((c) => `<span class="contact-owner-chip">${c}</span>`).join("");
+    }
+
+    ["signup", "gear"].forEach((prefix) => {
+      [`${prefix}-phone-input`, `${prefix}-phone-owner`, `${prefix}-whatsapp-input`, `${prefix}-whatsapp-owner`, `${prefix}-email-input`, `${prefix}-email-owner`, `${prefix}-home-maps`].forEach((id) => {
+        el(id)?.addEventListener("input", () => renderFourContactSummary(prefix, `${prefix}-extra-summary`));
+        el(id)?.addEventListener("change", () => renderFourContactSummary(prefix, `${prefix}-extra-summary`));
+      });
+    });
+
+    async function verifyAccountPassword(password) {
+      const user = auth.currentUser;
+      if (!user || !user.email) return { ok: false, error: "يجب تسجيل الدخول أولاً." };
+      const pw = String(password || "");
+      if (!pw) return { ok: false, error: "أدخل كلمة سر الحساب لتأكيد التعديل." };
+      try {
+        const cred = EmailAuthProvider.credential(user.email, pw);
+        await reauthenticateWithCredential(user, cred);
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: "كلمة سر الحساب غير صحيحة." };
+      }
+    }
+
+    el("gear-apply-local-btn")?.addEventListener("click", async () => {
+      const pw = el("gear-confirm-password")?.value || "";
+      const check = await verifyAccountPassword(pw);
+      if (!check.ok) return setMsg(check.error, true);
+
+      const schoolNum = cleanDigits(el("parent-school-num")?.value || el("school-num-input")?.value || "");
+      const pin = cleanDigits(el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
+      const email = (el("gear-email-input")?.value || el("gear-guardian-email")?.value || "").trim();
+      const contacts4 = {
+        phone: (el("gear-phone-input")?.value || "").trim(),
+        phoneOwner: el("gear-phone-owner")?.value || "father",
+        whatsapp: (el("gear-whatsapp-input")?.value || "").trim(),
+        whatsappOwner: el("gear-whatsapp-owner")?.value || "father",
+        email,
+        emailOwner: el("gear-email-owner")?.value || "father",
+        homeMaps: (el("gear-home-maps")?.value || "").trim()
+      };
+      if (schoolNum && el("school-num-input")) el("school-num-input").value = schoolNum;
+      if (pin && el("pin-code-input")) el("pin-code-input").value = pin;
+      savePrefsLocal({ guardianEmail: email, contacts4, homeMaps: contacts4.homeMaps });
+      renderFourContactSummary("gear", "gear-extra-summary");
+      syncContactLinks();
+      if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
+      setMsg("تم تأكيد كلمة السر وحفظ وتطبيق خانات التواصل الأربع محلياً.", false);
+    });
+
+    // إنشاء حساب جديد مع توليد رقم التلميذ تلقائياً وحفظه في Firebase
+    signupForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const schoolNum = cleanDigits(el("parent-signup-school")?.value || "");
+      const teacherPin = cleanDigits(el("parent-signup-pin")?.value || "");
+      const email = (el("parent-signup-email")?.value || "").trim().toLowerCase();
+      const password = el("parent-signup-password")?.value || "";
+      const confirm = el("parent-signup-password-confirm")?.value || "";
+
+      if (!schoolNum || !teacherPin) return setMsg("أدخل رقم المدرسة و PIN المعلم.", true);
+      if (password !== confirm) return setMsg("كلمتا المرور غير متطابقتين.", true);
+
+      const studentNum = await computeNextStudentNum(schoolNum, teacherPin, el("parent-signup-student")?.value || "");
+      setStudentNumFields(studentNum, `#${studentNum}`);
+
+      const student = {
+        firstName: (el("signup-first-name")?.value || "").trim(),
+        lastName: (el("signup-last-name")?.value || "").trim(),
+        dob: (el("signup-dob")?.value || "").trim(),
+        birthPlace: (el("signup-birth-place")?.value || "").trim()
+      };
+      const medical = {
+        bloodType: (el("signup-blood-type")?.value || "").trim(),
+        allergy: (el("signup-allergy")?.value || "").trim(),
+        diseases: (el("signup-diseases")?.value || "").trim()
+      };
+      const parents = {
+        fatherName: (el("signup-father-name")?.value || "").trim(),
+        motherFirstName: (el("signup-mother-first")?.value || "").trim(),
+        motherLastName: (el("signup-mother-last")?.value || "").trim()
+      };
+      const phoneVal = (el("signup-phone-input")?.value || "").trim();
+      const phoneOwner = el("signup-phone-owner")?.value || "father";
+      const waVal = (el("signup-whatsapp-input")?.value || "").trim();
+      const waOwner = el("signup-whatsapp-owner")?.value || "father";
+      const mailVal = (el("signup-email-input")?.value || email || "").trim();
+      const mailOwner = el("signup-email-owner")?.value || "father";
+      const mapVal = (el("signup-home-maps")?.value || "").trim();
+      const contacts = {
+        phone: phoneVal,
+        phoneOwner,
+        fatherPhone: phoneOwner === "father" ? phoneVal : "",
+        motherPhone: phoneOwner === "mother" ? phoneVal : "",
+        whatsapp: waVal,
+        whatsappOwner: waOwner,
+        email: mailVal,
+        emailOwner: mailOwner,
+        homeMaps: mapVal
+      };
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await sendEmailVerification(cred.user);
+
+        const cardDocId = `${schoolNum}_${teacherPin}_${studentNum}_${cred.user.uid}`;
+        await setDoc(doc(db, "parent_users", cred.user.uid), {
+          uid: cred.user.uid,
+          email,
+          appRole: "parent",
+          schoolNum,
+          teacherPin,
+          studentNum,
+          cardDocId,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        await setDoc(doc(db, "parent_cards", cardDocId), {
+          parentUid: cred.user.uid,
+          parentEmail: email,
+          appRole: "parent",
+          schoolNum,
+          teacherPin,
+          studentNum,
+          student,
+          medical,
+          parents,
+          contacts,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        const cache = readSeqCache();
+        cache[`${schoolNum}__${teacherPin}`] = Math.max(Number(cache[`${schoolNum}__${teacherPin}`] || 0), Number(studentNum));
+        writeSeqCache(cache);
+
+        if (el("school-num-input")) el("school-num-input").value = schoolNum;
+        if (el("pin-code-input")) el("pin-code-input").value = teacherPin;
+        if (el("first-name-input")) el("first-name-input").value = student.firstName;
+        if (el("last-name-input")) el("last-name-input").value = student.lastName;
+        if (el("dob-input")) el("dob-input").value = student.dob;
+        if (el("birth-place-input")) el("birth-place-input").value = student.birthPlace;
+        if (el("father-name-input")) el("father-name-input").value = parents.fatherName;
+        if (el("mother-first-name-input")) el("mother-first-name-input").value = parents.motherFirstName;
+        if (el("mother-last-name-input")) el("mother-last-name-input").value = parents.motherLastName;
+        if (el("blood-type-input")) el("blood-type-input").value = medical.bloodType;
+        if (el("allergy-input")) el("allergy-input").value = medical.allergy;
+        if (el("diseases-input")) el("diseases-input").value = medical.diseases;
+        if (el("father-phone-input")) el("father-phone-input").value = contacts.fatherPhone;
+        if (el("mother-phone-input")) el("mother-phone-input").value = contacts.motherPhone;
+        if (el("whatsapp-input")) el("whatsapp-input").value = contacts.whatsapp;
+
+        const signupExtraContacts = collectContactRows(el("signup-extra-contacts"));
+        await setDoc(doc(db, "parent_cards", cardDocId), { extraContacts: signupExtraContacts }, { merge: true });
+        savePrefsLocal({ studentNum, guardianEmail: email, homeMaps: contacts.homeMaps, extraContacts: signupExtraContacts });
+        syncContactLinks();
+        setMsg(`تم إنشاء الحساب برقم التلميذ التلقائي (${studentNum}) وإرسال رابط التفعيل.`, false);
+      } catch (err) {
+        setMsg("تعذر إنشاء الحساب: " + (err.code || err.message), true);
+      }
+    });
+
+    loginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = (el("parent-login-email")?.value || "").trim().toLowerCase();
+      const password = el("parent-login-password")?.value || "";
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        await cred.user.reload();
+        const snap = await getDoc(doc(db, "parent_users", cred.user.uid)).catch(() => null);
+        if (snap && snap.exists()) {
+          const pd = snap.data() || {};
+          if (pd.schoolNum && el("school-num-input")) el("school-num-input").value = pd.schoolNum;
+          if (pd.teacherPin && el("pin-code-input")) el("pin-code-input").value = pd.teacherPin;
+          if (pd.studentNum) setStudentNumFields(pd.studentNum, `#${pd.studentNum}`);
+          if (pd.cardDocId) {
+            const cSnap = await getDoc(doc(db, "parent_cards", pd.cardDocId)).catch(() => null);
+            if (cSnap && cSnap.exists()) {
+              const cd = cSnap.data() || {};
+              if (cd.student) {
+                if (el("first-name-input")) el("first-name-input").value = cd.student.firstName || "";
+                if (el("last-name-input")) el("last-name-input").value = cd.student.lastName || "";
+                if (el("dob-input")) el("dob-input").value = cd.student.dob || "";
+                if (el("birth-place-input")) el("birth-place-input").value = cd.student.birthPlace || "";
+              }
+              if (cd.parents) {
+                if (el("father-name-input")) el("father-name-input").value = cd.parents.fatherName || "";
+                if (el("mother-first-name-input")) el("mother-first-name-input").value = cd.parents.motherFirstName || "";
+                if (el("mother-last-name-input")) el("mother-last-name-input").value = cd.parents.motherLastName || "";
+              }
+              if (cd.medical) {
+                if (el("blood-type-input")) el("blood-type-input").value = cd.medical.bloodType || "";
+                if (el("allergy-input")) el("allergy-input").value = cd.medical.allergy || "";
+                if (el("diseases-input")) el("diseases-input").value = cd.medical.diseases || "";
+              }
+              if (cd.contacts) {
+                if (el("gear-phone-input")) el("gear-phone-input").value = cd.contacts.phone || "";
+                if (el("gear-phone-owner")) el("gear-phone-owner").value = cd.contacts.phoneOwner || "father";
+                if (el("gear-whatsapp-input")) el("gear-whatsapp-input").value = cd.contacts.whatsapp || "";
+                if (el("gear-whatsapp-owner")) el("gear-whatsapp-owner").value = cd.contacts.whatsappOwner || "father";
+                if (el("gear-email-input")) el("gear-email-input").value = cd.contacts.email || "";
+                if (el("gear-email-owner")) el("gear-email-owner").value = cd.contacts.emailOwner || "father";
+                if (el("gear-home-maps")) el("gear-home-maps").value = cd.contacts.homeMaps || "";
+                savePrefsLocal({
+                  guardianEmail: cd.contacts.email || cred.user.email || "",
+                  contacts4: cd.contacts,
+                  homeMaps: cd.contacts.homeMaps || ""
+                });
+              }
+            }
+          }
+        }
+        syncContactLinks();
+        await sendGuardianEmailNotification({
+          eventType: "parent_login",
+          eventLabelAr: "تسجيل دخول إلى الحساب",
+          extra: { email: cred.user.email || email }
+        });
+        setMsg(cred.user.emailVerified ? "تم تسجيل الدخول ومزامنة البيانات وإرسال إشعار الوقت لولي الأمر." : "تم الدخول، يرجى تأكيد البريد الإلكتروني (تم تسجيل الوقت).", !cred.user.emailVerified);
+      } catch (err) {
+        setMsg("فشل الدخول: " + (err.code || err.message), true);
+      }
+    });
+
+    el("parent-resend-verify-btn")?.addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      await sendEmailVerification(auth.currentUser);
+      setMsg("تمت إعادة إرسال رابط التفعيل.", false);
+    });
+    el("parent-check-verify-btn")?.addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      await auth.currentUser.reload();
+      setMsg(auth.currentUser.emailVerified ? "تم تأكيد البريد الإلكتروني." : "لم يتم التأكيد بعد.", !auth.currentUser.emailVerified);
+    });
+
+    el("parent-save-cloud-btn")?.addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return setMsg("سجّل الدخول أولاً.", true);
+      const pw = el("gear-confirm-password")?.value || "";
+      const check = await verifyAccountPassword(pw);
+      if (!check.ok) return setMsg(check.error, true);
+
+      const schoolNum = cleanDigits(el("parent-school-num")?.value || el("school-num-input")?.value || "");
+      const teacherPin = cleanDigits(el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
+      const studentNum = await computeNextStudentNum(schoolNum, teacherPin, el("gear-student-num")?.value || el("student-num-input")?.value || "");
+      setStudentNumFields(studentNum, `#${studentNum}`);
+      const email = (el("gear-email-input")?.value || el("gear-guardian-email")?.value || user.email || "").trim();
+      const contacts4 = {
+        phone: (el("gear-phone-input")?.value || "").trim(),
+        phoneOwner: el("gear-phone-owner")?.value || "father",
+        whatsapp: (el("gear-whatsapp-input")?.value || "").trim(),
+        whatsappOwner: el("gear-whatsapp-owner")?.value || "father",
+        email,
+        emailOwner: el("gear-email-owner")?.value || "father",
+        homeMaps: (el("gear-home-maps")?.value || "").trim()
+      };
+      const cardDocId = `${schoolNum}_${teacherPin}_${studentNum}_${user.uid}`;
+      await setDoc(doc(db, "parent_cards", cardDocId), {
+        parentUid: user.uid,
+        parentEmail: (user.email || "").toLowerCase(),
+        appRole: "parent",
+        schoolNum,
+        teacherPin,
+        studentNum,
+        contacts: contacts4,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      const payload = {
+        parentUid: user.uid,
+        parentEmail: (user.email || "").toLowerCase(),
+        appRole: "parent",
+        schoolNum,
+        teacherPin,
+        studentNum,
+        contacts: contacts4,
+        updatedAt: new Date().toISOString()
+      };
+      const ghToken = (el("gear-gh-token")?.value || "").trim();
+      let ghMsg = "";
+      if (ghToken) {
+        try {
+          const repo = "wadiaa-cloud/wadiaa-records";
+          const path = `records/school_${schoolNum}/pin_${teacherPin}/student_${studentNum}_${user.uid}.json`;
+          const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+          const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: `WADIAA record: school=${schoolNum} pin=${teacherPin} student=${studentNum}`,
+              content: contentB64
+            })
+          });
+          ghMsg = res.ok ? " وتم إرسال الملف إلى GitHub." : " (تعذر رفع ملف GitHub).";
+        } catch (_) {
+          ghMsg = " (تعذر الاتصال بـ GitHub).";
+        }
+      }
+      savePrefsLocal({ studentNum, guardianEmail: email, contacts4, homeMaps: contacts4.homeMaps });
+      renderFourContactSummary("gear", "gear-extra-summary");
+      syncContactLinks();
+      if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
+      setMsg(`تم تأكيد كلمة السر والحفظ في Firebase برقم التلميذ (${studentNum}).${ghMsg}`, false);
+    });
+
+    el("parent-logout-btn")?.addEventListener("click", async () => {
+      await sendGuardianEmailNotification({
+        eventType: "parent_logout",
+        eventLabelAr: "تسجيل خروج من الحساب",
+        extra: { email: auth.currentUser?.email || "" }
+      });
+      await signOut(auth);
+      setMsg("تم تسجيل الخروج وإرسال إشعار الوقت لولي الأمر.", false);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      const formsWrap = el("parent-auth-forms-wrapper");
+      const sessionBox = el("parent-session-box");
+      const chipBtn = el("open-parent-auth-modal-btn");
+      const chipLabel = el("parent-account-chip-label");
+      const verifyAlert = el("parent-verify-alert");
+      const storageChip = el("storage-chip");
+      const storageLabel = el("storage-chip-label");
+
+      if (user) {
+        try { await user.reload(); } catch (_) {}
+        formsWrap?.classList.add("hidden-view");
+        sessionBox?.classList.remove("hidden-view");
+        if (topGearBtn) topGearBtn.style.display = "inline-flex";
+        if (modalGearBtn) modalGearBtn.style.display = "inline-flex";
+
+        let pd = {};
+        const snap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
+        if (snap && snap.exists()) pd = snap.data() || {};
+
+        const schoolNum = cleanDigits(pd.schoolNum || el("school-num-input")?.value || "");
+        const pin = cleanDigits(pd.teacherPin || el("pin-code-input")?.value || "");
+        const studentNum = pd.studentNum || (schoolNum && pin ? await computeNextStudentNum(schoolNum, pin, "") : "");
+
+        if (el("school-num-input") && schoolNum) el("school-num-input").value = schoolNum;
+        if (el("pin-code-input") && pin) el("pin-code-input").value = pin;
+        if (el("parent-school-num")) el("parent-school-num").value = schoolNum;
+        if (el("parent-teacher-pin")) el("parent-teacher-pin").value = pin;
+        if (el("gear-guardian-email")) el("gear-guardian-email").value = user.email || "";
+        if (el("p-profile-school")) el("p-profile-school").textContent = schoolNum || "—";
+        if (el("p-profile-pin")) el("p-profile-pin").textContent = pin || "—";
+        if (el("p-profile-email")) el("p-profile-email").textContent = user.email || "—";
+        setStudentNumFields(studentNum, studentNum ? `#${studentNum}` : "تلقائي");
+
+        if (verifyAlert) verifyAlert.style.display = user.emailVerified ? "none" : "block";
+        chipBtn?.classList.toggle("verified", Boolean(user.emailVerified));
+        chipBtn?.classList.toggle("unverified", !user.emailVerified);
+        if (chipLabel) chipLabel.textContent = user.emailVerified ? "مؤكّد" : "غير مؤكّد";
+        if (storageChip) storageChip.classList.toggle("demo", !user.emailVerified);
+        if (storageLabel) storageLabel.textContent = user.emailVerified ? "مرتبط" : "بانتظار التفعيل";
+      } else {
+        formsWrap?.classList.remove("hidden-view");
+        sessionBox?.classList.add("hidden-view");
+        if (topGearBtn) topGearBtn.style.display = "none";
+        if (modalGearBtn) modalGearBtn.style.display = "none";
+        chipBtn?.classList.remove("verified", "unverified");
+        if (chipLabel) chipLabel.textContent = "الحساب";
+        if (storageChip) storageChip.classList.add("demo");
+        if (storageLabel) storageLabel.textContent = "مقفل";
+      }
+      syncContactLinks();
+    });
+
+    // تحميل القيم المحلية عند البدء
     (() => {
-      const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
-      if (cfg.ghOwner) $("gh-owner").value = cfg.ghOwner;
-      if (cfg.ghRepo) $("gh-repo").value = cfg.ghRepo;
-      if (cfg.ghToken) $("gh-token").value = cfg.ghToken;
-      if (cfg.fbProject) $("fb-project").value = cfg.fbProject;
-      if (cfg.fbKey) $("fb-key").value = cfg.fbKey;
-      if (cfg.ejsPub) $("ejs-pub").value = cfg.ejsPub;
-      if (cfg.ejsSrv) $("ejs-srv").value = cfg.ejsSrv;
-      if (cfg.ejsTpl) $("ejs-tpl").value = cfg.ejsTpl;
+      try {
+        const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        if (p.schoolNum && el("school-num-input")) el("school-num-input").value = p.schoolNum;
+        if (p.pin && el("pin-code-input")) el("pin-code-input").value = p.pin;
+        if (p.firstName && el("first-name-input")) el("first-name-input").value = p.firstName;
+        if (p.lastName && el("last-name-input")) el("last-name-input").value = p.lastName;
+        if (p.dob && el("dob-input")) el("dob-input").value = p.dob;
+        if (p.birthPlace && el("birth-place-input")) el("birth-place-input").value = p.birthPlace;
+        if (p.fatherName && el("father-name-input")) el("father-name-input").value = p.fatherName;
+        if (p.motherFirstName && el("mother-first-name-input")) el("mother-first-name-input").value = p.motherFirstName;
+        if (p.motherLastName && el("mother-last-name-input")) el("mother-last-name-input").value = p.motherLastName;
+        if (p.bloodType && el("blood-type-input")) el("blood-type-input").value = p.bloodType;
+        if (p.allergy && el("allergy-input")) el("allergy-input").value = p.allergy;
+        if (p.diseases && el("diseases-input")) el("diseases-input").value = p.diseases;
+        if (Array.isArray(p.extraContacts)) {
+          p.extraContacts.forEach((c) => {
+            createContactRow(el("main-extra-contacts"), c.kind, c.owner, c.value);
+            createContactRow(el("gear-extra-contacts-list"), c.kind, c.owner, c.value);
+            createContactRow(el("signup-extra-contacts"), c.kind, c.owner, c.value);
+          });
+        }
+        if (p.studentNum) setStudentNumFields(p.studentNum, `#${p.studentNum}`);
+        else scheduleAutoStudentNum();
+      } catch (_) {}
+      syncContactLinks();
     })();
   </script>
 </body>
