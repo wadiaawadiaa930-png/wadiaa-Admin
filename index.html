@@ -42,7 +42,6 @@
       color: var(--text); -webkit-font-smoothing: antialiased;
     }
 
-    /* شاشة البداية المقفلة (تسجيل الدخول وإنشاء الحساب فقط) */
     .auth-gate-screen {
       min-height: 100vh;
       display: flex;
@@ -157,7 +156,6 @@
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .id-field input:focus { border-color: var(--teal); }
     .age-pill {
       padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
       background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
@@ -240,18 +238,7 @@
     .tab-btn.active { background: var(--navy); color: #ffffff; }
     .auth-field { margin-bottom: 10px; }
     .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .pw-label-sync {
-      display: block;
-      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--navy);
-      line-height: 1.4;
-      letter-spacing: 0;
-      animation: none !important;
-      transition: none !important;
-      transform: none !important;
-    }
+    .pw-label-sync { display: block; font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 800; color: var(--navy); line-height: 1.4; }
     .auth-field input, .auth-field select { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff; }
     .auth-field input[readonly] { background: #e8f5f2; border-color: #6ee7b7; color: #065f46; font-weight: 800; }
     .password-input-wrap { position: relative; display: flex; align-items: center; }
@@ -273,15 +260,10 @@
     .hidden-view { display: none !important; }
 
     .welcome-banner-once {
-      padding: 12px 14px;
-      border-radius: 14px;
+      padding: 12px 14px; border-radius: 14px;
       background: linear-gradient(135deg, #e8f5f2 0%, #f0fdf9 100%);
-      border: 1.5px solid var(--teal);
-      color: var(--navy);
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.65;
-      margin-bottom: 12px;
+      border: 1.5px solid var(--teal); color: var(--navy);
+      font-size: 13px; font-weight: 700; line-height: 1.65; margin-bottom: 12px;
     }
     .welcome-banner-once strong { display: block; font-size: 14px; font-weight: 800; color: #065f46; margin-bottom: 3px; }
 
@@ -299,69 +281,31 @@
     .gear-field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
     .gear-field-head label { font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0; }
     .gear-extra-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-
-    .gear-extra-row-v3 {
-      display: grid;
-      grid-template-columns: 34px 104px 86px 1fr 30px;
-      gap: 6px;
-      align-items: center;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 7px;
-      box-shadow: 0 2px 6px rgba(11, 45, 77, 0.04);
-    }
-    .contact-row-icon {
-      width: 32px; height: 32px; border-radius: 8px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: #eef6f4; color: var(--teal); flex-shrink: 0;
-    }
+    .contact-row-icon { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #eef6f4; color: var(--teal); flex-shrink: 0; }
     .contact-row-icon[data-kind="whatsapp"] { background: #dcfce7; color: #15803d; }
     .contact-row-icon[data-kind="email"] { background: #e0f2fe; color: #0369a1; }
-    .gear-extra-row-v3 select, .gear-extra-row-v3 input {
-      width: 100%; padding: 6px 7px; border-radius: 7px; border: 1px solid var(--border);
-      background: #f8fbfe; color: var(--text); font-family: 'Tajawal', 'Inter', sans-serif;
-      font-size: 12px; font-weight: 700; outline: none;
-    }
-    .contact-owner-chip {
-      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800;
-      padding: 2px 7px; border-radius: 999px; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7;
-    }
-    .contact-owner-chip.mother { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+    .contact-owner-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
     .contact-summary-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 
     .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     @media (max-width: 520px) { .four-contacts-grid { grid-template-columns: 1fr; } }
-    .contact-slot-card {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 9px;
-      display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 6px rgba(11, 45, 77, 0.04);
-    }
+    .contact-slot-card { background: #ffffff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 6px rgba(11, 45, 77, 0.04); }
     .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .contact-slot-label { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--navy); }
-    .contact-slot-owner-sel {
-      padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border);
-      background: #f4f8fc; color: var(--navy); font-family: 'Tajawal', 'Inter', sans-serif;
-      font-size: 11px; font-weight: 800; outline: none;
-    }
-    .contact-slot-card input {
-      width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: #f8fbfe; color: var(--text); font-family: 'Inter', 'Tajawal', sans-serif;
-      font-size: 12px; font-weight: 700; outline: none;
-    }
-    .gear-extra-del { width: 30px; height: 30px; border-radius: 7px; border: 1px solid #fca5a5; background: #fef2f2; color: var(--danger); font-weight: 800; cursor: pointer; }
+    .contact-slot-owner-sel { padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border); background: #f4f8fc; color: var(--navy); font-family: 'Tajawal', 'Inter', sans-serif; font-size: 11px; font-weight: 800; outline: none; }
+    .contact-slot-card input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; color: var(--text); font-family: 'Inter', 'Tajawal', sans-serif; font-size: 12px; font-weight: 700; outline: none; }
 
     .result-card { margin-top: 14px; padding: 14px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px solid var(--border); display: none; }
-    .result-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .qr-box { width: 82px; height: 82px; border-radius: 10px; background: #ffffff; border: 1px solid var(--border); padding: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .file-name { font-size: 13.5px; font-weight: 800; color: var(--navy); }
-    .file-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-    #qrcode-source { display: none; }
+    .result-card.visible { display: block; }
+    .result-top { display: flex; align-items: center; gap: 12px; }
+    .qr-box { width: 92px; height: 92px; border-radius: 10px; background: #ffffff; border: 1px solid var(--border); padding: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .file-name { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .file-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- شاشة البداية: تظهر فقط إنشاء الحساب وتسجيل الدخول حتى يتم الدخول -->
   <div id="auth-gate-screen" class="auth-gate-screen">
     <div class="auth-gate-card">
       <div class="auth-gate-brand">
@@ -376,7 +320,6 @@
     </div>
   </div>
 
-  <!-- الواجهة الرئيسية للتطبيق: لا تظهر إلا بعد تسجيل الدخول -->
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
       <div id="one-time-welcome-banner" class="welcome-banner-once hidden-view" role="status">
@@ -408,7 +351,6 @@
         </div>
       </header>
 
-      <!-- خانة رقم المدرسة ورقم PIN المعلم ورقم التلميذ التلقائي (محصورة بعد التحقق وتُعدّل من الإعدادات) -->
       <section class="school-pin-strip" aria-label="رقم المدرسة ورقم PIN ورقم التلميذ">
         <div class="school-pin-field">
           <label for="school-num-input">رقم المدرسة</label>
@@ -531,7 +473,6 @@
 
   <div id="qrcode-source"></div>
 
-  <!-- نافذة حساب ولي الأمر والإعدادات -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="parent-auth-modal-title">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -948,11 +889,19 @@
     const WELCOME_SEEN_PREFIX = "wadiaa_welcome_seen_v1_";
     const el = (id) => document.getElementById(id);
 
-    // نقل نماذج الدخول/الإنشاء إلى شاشة البوابة عند عدم تسجيل الدخول، وإعادتها للنافذة عند الدخول
     const authFormsWrapper = el("parent-auth-forms-wrapper");
     const authGateSlot = el("auth-gate-slot");
     const modalCardInner = el("parent-auth-modal")?.querySelector(".auth-modal-card");
     const modalMsgEl = el("parent-modal-msg");
+
+    function showToast(msg) {
+      const t = el("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
 
     function placeAuthForms(isLoggedIn) {
       const gateScreen = el("auth-gate-screen");
@@ -1008,6 +957,45 @@
       return Array.from(new Set(list));
     }
 
+    function renderStudentQrCard() {
+      const card = el("result-card");
+      const holder = el("qr-holder");
+      const nameEl = el("result-name");
+      const badgesEl = el("result-badges");
+      if (!card || !holder || typeof QRCode === "undefined") return;
+
+      const schoolNum = cleanDigits(el("school-num-input")?.value || "");
+      const teacherPin = cleanDigits(el("pin-code-input")?.value || "");
+      const studentNum = String(el("student-num-input")?.value || "").trim();
+      const fullName = `${el("first-name-input")?.value || ""} ${el("last-name-input")?.value || ""}`.trim() || "تلميذ وديعة";
+      const uid = auth.currentUser?.uid || "";
+
+      if (!schoolNum || !teacherPin || !studentNum) {
+        card.classList.remove("visible");
+        return;
+      }
+
+      const qrPayload = JSON.stringify({
+        app: "WADIAA",
+        schoolNum,
+        teacherPin,
+        studentNum,
+        uid
+      });
+
+      holder.innerHTML = "";
+      new QRCode(holder, {
+        text: qrPayload,
+        width: 82,
+        height: 82,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      if (nameEl) nameEl.textContent = `${fullName} — رقم التلميذ #${studentNum}`;
+      if (badgesEl) badgesEl.textContent = `المدرسة: ${schoolNum} • PIN المعلم: ${teacherPin}`;
+      card.classList.add("visible");
+    }
+
     async function sendGuardianEmailNotification({ eventType, eventLabelAr, extra = {} }) {
       const recipients = resolveGuardianEmails();
       const timestampIso = new Date().toISOString();
@@ -1017,18 +1005,36 @@
       const studentNum = String(el("student-num-input")?.value || "");
       const studentName = `${el("first-name-input")?.value || ""} ${el("last-name-input")?.value || ""}`.trim();
       const logEntry = { eventType, eventLabelAr, recipients, schoolNum, teacherPin, studentNum, studentName, timestampIso, timestampAr, ...extra };
+
       try {
         const logs = JSON.parse(localStorage.getItem(ADMIN_LOGS_KEY) || "[]");
         logs.unshift(logEntry);
         localStorage.setItem(ADMIN_LOGS_KEY, JSON.stringify(logs.slice(0, 100)));
       } catch (_) {}
+
       const uid = auth.currentUser?.uid || "guest";
+      const notifId = `${schoolNum || "0"}_${teacherPin || "0"}_${studentNum || "0"}_${uid}_${Date.now()}`;
       try {
-        await setDoc(doc(db, "parent_notifications", `${schoolNum || "0"}_${teacherPin || "0"}_${studentNum || "0"}_${uid}_${Date.now()}`), {
-          ...logEntry, parentUid: auth.currentUser?.uid || null,
-          status: recipients.length ? "queued_for_guardian" : "no_recipient_email", createdAt: serverTimestamp()
+        await setDoc(doc(db, "parent_notifications", notifId), {
+          ...logEntry,
+          parentUid: auth.currentUser?.uid || null,
+          status: recipients.length ? "queued_for_guardian" : "no_recipient_email",
+          createdAt: serverTimestamp()
         }, { merge: true });
       } catch (_) {}
+
+      // إرسال فعلي عبر Webhook / Worker إن تم ضبطه
+      const webhookUrl = String(window.WADIAA_EMAIL_WEBHOOK_URL || "").trim();
+      if (webhookUrl && recipients.length) {
+        try {
+          await fetch(webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...logEntry, notifId })
+          });
+        } catch (_) {}
+      }
+
       return logEntry;
     }
 
@@ -1039,11 +1045,13 @@
         check_in: "تسجيل دخول التلميذ (مسح الإدارة)",
         check_out: "تسجيل خروج التلميذ (مسح الإدارة)"
       };
-      return sendGuardianEmailNotification({
+      const entry = await sendGuardianEmailNotification({
         eventType: `admin_${action}`,
         eventLabelAr: opts.label || labelMap[action] || "إشعار مسح من طرف الإدارة",
         extra: { scannerName: opts.scannerName || "الإدارة" }
       });
+      showToast(`${entry.eventLabelAr} — ${entry.timestampAr}`);
+      return entry;
     };
 
     function getLocalMaxStudentNum(schoolNum, pin) {
@@ -1090,6 +1098,7 @@
       if (prof) prof.textContent = val || "—";
       const badge = el("student-seq-badge");
       if (badge) badge.textContent = label;
+      renderStudentQrCard();
     }
 
     function calcAgeFromDob(dobStr) {
@@ -1327,7 +1336,6 @@
       setMsg("تم تأكيد كلمة مرور الإيميل وتطبيق التعديلات محلياً.", false);
     });
 
-    // إنشاء حساب جديد: إرسال رابط التأكيد ولا يُولَّد رقم التلميذ النهائي إلا بعد تأكيد الإيميل
     signupForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const schoolNum = cleanDigits(el("parent-signup-school")?.value || "");
@@ -1388,7 +1396,6 @@
           student, medical, parents, contacts, updatedAt: serverTimestamp()
         }, { merge: true });
 
-        // مزامنة الحقول في الإعدادات والعرض (بدون توليد رقم التلميذ قبل التأكيد)
         if (el("parent-school-num")) el("parent-school-num").value = schoolNum;
         if (el("parent-teacher-pin")) el("parent-teacher-pin").value = teacherPin;
         if (el("gear-first-name")) el("gear-first-name").value = student.firstName;
@@ -1497,6 +1504,7 @@
         if (el("gear-home-maps")) el("gear-home-maps").value = cardData.contacts.homeMaps || "";
         savePrefsLocal({ studentNum, guardianEmail: cardData.contacts.email || user.email || "", contacts4: cardData.contacts, homeMaps: cardData.contacts.homeMaps || "" });
       }
+      renderStudentQrCard();
       syncContactLinks();
       return true;
     }
@@ -1571,13 +1579,25 @@
           const payload = { parentUid: user.uid, schoolNum: g.schoolNum, teacherPin: g.teacherPin, studentNum, ...g, updatedAt: new Date().toISOString() };
           const repo = "wadiaa-cloud/wadiaa-records";
           const path = `records/school_${g.schoolNum}/pin_${g.teacherPin}/student_${studentNum}_${user.uid}.json`;
+          const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+          const headers = { "Authorization": `Bearer ${ghToken}`, "Content-Type": "application/json" };
+          let existingSha = "";
+          const headRes = await fetch(apiUrl, { headers });
+          if (headRes.ok) {
+            const headJson = await headRes.json();
+            existingSha = headJson.sha || "";
+          }
           const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
-          const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+          const res = await fetch(apiUrl, {
             method: "PUT",
-            headers: { "Authorization": `Bearer ${ghToken}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ message: `WADIAA record: school=${g.schoolNum} pin=${g.teacherPin} student=${studentNum}`, content: contentB64 })
+            headers,
+            body: JSON.stringify({
+              message: `WADIAA record: school=${g.schoolNum} pin=${g.teacherPin} student=${studentNum}`,
+              content: contentB64,
+              ...(existingSha ? { sha: existingSha } : {})
+            })
           });
-          ghMsg = res.ok ? " وتم إرسال الملف إلى GitHub." : " (تعذر رفع ملف GitHub).";
+          ghMsg = res.ok ? " وتم تحديث الملف في GitHub." : " (تعذر رفع ملف GitHub).";
         } catch (_) {
           ghMsg = " (تعذر الاتصال بـ GitHub).";
         }
@@ -1638,7 +1658,6 @@
       syncContactLinks();
     });
 
-    // بدء التطبيق على شاشة الدخول/الإنشاء فقط حتى يتحقق onAuthStateChanged
     placeAuthForms(false);
   </script>
 </body>
