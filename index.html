@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>وديعة | WADIAA — بوابة المدير والمعلم</title>
+  <title>وديعة | WADIAA — التطبيق المركزي</title>
 
   <meta name="theme-color" content="#0b2d4d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,7 +43,7 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .wrap { max-width: 620px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 18px;
@@ -62,7 +62,7 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .field input {
+    .field input, .field select {
       width: 100%; padding: 9px 10px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); font-family: 'Inter', 'Tajawal', sans-serif;
       font-size: 13px; font-weight: 700; outline: none; background: #fff;
@@ -83,6 +83,25 @@
     }
     .msg.err { display: block; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .msg.ok { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat { background: #f8fbfe; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .stat strong { font-size: 17px; color: var(--navy); }
+
+    .accounts-list { max-height: 340px; overflow-y: auto; display: grid; gap: 8px; margin-top: 10px; }
+    .acc-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #f8fbfe; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .acc-main strong { display: block; font-size: 13.5px; color: var(--navy); }
+    .acc-main small { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      margin-right: 6px;
+    }
+    .badge.on { background: #d1fae5; color: #065f46; }
+    .badge.off { background: #fee2e2; color: #b91c1c; }
 
     .box-group {
       background: #f8fbfe; border: 1px solid var(--border);
@@ -120,9 +139,8 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       padding: 11px 6px; border-radius: 12px; text-decoration: none;
       border: 1px solid var(--border); background: #fff; color: var(--navy);
-      font-size: 12px; font-weight: 800; transition: transform 0.14s ease, border-color 0.14s ease;
+      font-size: 12px; font-weight: 800;
     }
-    .contact-btn:not(.off):hover { transform: translateY(-1px); border-color: var(--teal); }
     .contact-btn.off { opacity: 0.4; pointer-events: none; }
 
     .file-item {
@@ -150,11 +168,11 @@
       padding: 8px 12px; background: #f5f7fa; border-bottom: 1px solid var(--border);
       font-size: 12px; font-weight: 800; color: var(--navy);
     }
-    .embed-frame { width: 100%; height: 500px; border: 0; display: block; background: #fff; }
+    .embed-frame { width: 100%; height: 480px; border: 0; display: block; background: #fff; }
 
     .hidden { display: none !important; }
-    @media (max-width: 560px) {
-      .grid-3, .grid-2, .kv-grid, .contact-grid { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .grid-3, .grid-2, .stats, .kv-grid, .contact-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -162,31 +180,31 @@
   <div id="toast" class="toast"></div>
 
   <div class="wrap">
-    <!-- بطاقة التحكم والبحث (تُخفى تلقائياً في وضع QR المباشر) -->
-    <div id="staff-card" class="card">
+    <!-- لوحة التحكم المركزية (تُخفى تلقائياً في وضع QR المباشر) -->
+    <div id="admin-card" class="card">
       <div class="head">
         <div>
-          <strong>وديعة | WADIAA</strong>
-          <span>بوابة المدير والمعلم</span>
+          <strong>وديعة | WADIAA — المركزي</strong>
+          <span>إدارة الحسابات • بحث مباشر • كود QR</span>
         </div>
         <button id="logout-btn" type="button" class="btn ghost hidden" style="width:auto; padding:7px 12px; font-size:12px;">خروج</button>
       </div>
 
-      <form id="staff-login-form">
+      <form id="login-form">
         <div class="grid-2">
           <div class="field">
-            <label for="staff-email">البريد الإلكتروني</label>
-            <input id="staff-email" type="email" required autocomplete="email" />
+            <label for="login-email">البريد الإلكتروني</label>
+            <input id="login-email" type="email" required autocomplete="email" />
           </div>
           <div class="field">
-            <label for="staff-pass">كلمة المرور</label>
-            <input id="staff-pass" type="password" required autocomplete="current-password" />
+            <label for="login-pass">كلمة المرور</label>
+            <input id="login-pass" type="password" required autocomplete="current-password" />
           </div>
         </div>
-        <button type="submit" class="btn">دخول المدير / المعلم</button>
+        <button type="submit" class="btn">دخول الإدارة / المعلم</button>
       </form>
 
-      <div id="lookup-panel" class="hidden">
+      <div id="central-panel" class="hidden">
         <form id="lookup-form">
           <div class="grid-3">
             <div class="field">
@@ -204,6 +222,33 @@
           </div>
           <button type="submit" class="btn green">بحث وعرض الحساب</button>
         </form>
+
+        <div class="stats">
+          <div class="stat"><small>إجمالي الحسابات</small><strong id="st-total">0</strong></div>
+          <div class="stat"><small>مفعّلة</small><strong id="st-active">0</strong></div>
+          <div class="stat"><small>غير مفعّلة</small><strong id="st-inactive">0</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="filter-text">بحث في جميع الحسابات المسجلة</label>
+            <input id="filter-text" type="text" placeholder="اسم، مدرسة، PIN، تلميذ، بريد..." />
+          </div>
+          <div class="field">
+            <label for="filter-status">تصفية الحالة</label>
+            <select id="filter-status">
+              <option value="all">الكل</option>
+              <option value="active">مفعّلة فقط</option>
+              <option value="inactive">غير مفعّلة فقط</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:13px; color:var(--navy);">جميع الحسابات المسجلة</strong>
+          <button id="refresh-btn" type="button" class="btn ghost" style="width:auto; padding:6px 12px; font-size:12px;">تحديث القائمة</button>
+        </div>
+        <div id="accounts-list" class="accounts-list"></div>
       </div>
 
       <div id="msg" class="msg"></div>
@@ -214,9 +259,9 @@
       <div class="head">
         <div>
           <strong id="r-name">حساب التلميذ</strong>
-          <span id="r-meta">بطاقة مفعّلة • قراءة فقط</span>
+          <span id="r-meta">حساب مفعّل • قراءة فقط</span>
         </div>
-        <button id="back-to-search-btn" type="button" class="btn ghost hidden" style="width:auto; padding:7px 12px; font-size:12px;">بحث آخر</button>
+        <button id="back-btn" type="button" class="btn ghost hidden" style="width:auto; padding:7px 12px; font-size:12px;">العودة للقائمة</button>
       </div>
 
       <div class="qr-panel">
@@ -250,22 +295,10 @@
       <div class="box-group">
         <div class="box-title">تواصل مباشر</div>
         <div class="contact-grid">
-          <a id="a-tel" class="contact-btn off" href="#">
-            <span>📞</span>
-            <span>الهاتف</span>
-          </a>
-          <a id="a-wa" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer">
-            <span>💬</span>
-            <span>الواتساب</span>
-          </a>
-          <a id="a-mail" class="contact-btn off" href="#">
-            <span>✉️</span>
-            <span>الإيميل</span>
-          </a>
-          <a id="a-map" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer">
-            <span>📍</span>
-            <span>خرائط جوجل</span>
-          </a>
+          <a id="a-tel" class="contact-btn off" href="#"><span>📞</span><span>الهاتف</span></a>
+          <a id="a-wa" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>💬</span><span>الواتساب</span></a>
+          <a id="a-mail" class="contact-btn off" href="#"><span>✉️</span><span>الإيميل</span></a>
+          <a id="a-map" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>📍</span><span>خرائط جوجل</span></a>
         </div>
       </div>
 
@@ -287,7 +320,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const GH_OWNER = "wadiaawadiaa930-png";
     const GH_REPO = "wadiaa-server-files";
@@ -305,12 +338,13 @@
       measurementId: "G-S61JVLKNH1"
     };
 
-    const app = getApps().find((a) => a.name === "wadiaa-director-app") || initializeApp(firebaseConfig, "wadiaa-director-app");
+    const app = getApps().find((a) => a.name === "wadiaa-central-app") || initializeApp(firebaseConfig, "wadiaa-central-app");
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     const $ = (id) => document.getElementById(id);
     const clean = (v) => String(v || "").trim().replace(/\s+/g, "");
+    let allAccounts = [];
 
     function toast(msg) {
       const t = $("toast");
@@ -330,6 +364,10 @@
       const a = $(id);
       a.href = ok && href ? href : "#";
       a.classList.toggle("off", !(ok && href));
+    }
+
+    function isActiveAccount(d) {
+      return d && d.emailVerified !== false;
     }
 
     function buildQrUrl(school, pin, student) {
@@ -378,7 +416,7 @@
       setContact("a-map", mapHref, Boolean(mapHref));
 
       renderQr(buildQrUrl(school, pin, student));
-      $("back-to-search-btn").classList.toggle("hidden", isQrMode);
+      $("back-btn").classList.toggle("hidden", isQrMode);
       $("account-view").classList.remove("hidden");
     }
 
@@ -402,6 +440,7 @@
           row.className = "file-item";
           row.innerHTML = `<div class="file-name">${f.name}</div><div class="file-actions"></div>`;
           const actions = row.querySelector(".file-actions");
+
           const viewBtn = document.createElement("button");
           viewBtn.type = "button";
           viewBtn.className = "mini-btn teal";
@@ -411,12 +450,14 @@
             $("file-embed-frame").src = url;
             $("embed-box").classList.add("show");
           });
+
           const extBtn = document.createElement("a");
           extBtn.className = "mini-btn";
           extBtn.href = url;
           extBtn.target = "_blank";
           extBtn.rel = "noopener noreferrer";
           extBtn.textContent = "فتح";
+
           actions.append(viewBtn, extBtn);
           list.appendChild(row);
         });
@@ -443,48 +484,117 @@
 
         if (snap.empty) {
           $("account-view").classList.add("hidden");
-          showMsg("الحساب غير موجود أو غير مفعّل.", true);
+          showMsg("الحساب غير موجود.", true);
           return;
         }
 
         const data = snap.docs[0].data() || {};
-        if (data.emailVerified === false) {
+        if (!isActiveAccount(data)) {
           $("account-view").classList.add("hidden");
           showMsg("هذا الحساب غير مفعّل بعد.", true);
           return;
         }
 
         if (isQrMode) {
-          $("staff-card").classList.add("hidden");
+          $("admin-card").classList.add("hidden");
         } else {
-          showMsg("تم العثور على الحساب المفعّل.", false);
+          showMsg("تم فتح الحساب المفعّل.", false);
         }
 
         renderAccount(data, s, p, st, isQrMode);
         await loadFiles(s, p, st);
       } catch (err) {
         $("account-view").classList.add("hidden");
-        showMsg("تعذر فتح الحساب (تحقق من قواعد Firestore للقراءة عبر QR): " + (err.code || err.message), true);
+        showMsg("تعذر فتح الحساب: " + (err.code || err.message), true);
       }
     }
 
-    $("staff-login-form").addEventListener("submit", async (e) => {
+    function renderAccountsList() {
+      const q = ($("filter-text").value || "").trim().toLowerCase();
+      const status = $("filter-status").value;
+
+      const activeCount = allAccounts.filter((x) => isActiveAccount(x.data)).length;
+      $("st-total").textContent = String(allAccounts.length);
+      $("st-active").textContent = String(activeCount);
+      $("st-inactive").textContent = String(allAccounts.length - activeCount);
+
+      const filtered = allAccounts.filter(({ data }) => {
+        const active = isActiveAccount(data);
+        if (status === "active" && !active) return false;
+        if (status === "inactive" && active) return false;
+        if (!q) return true;
+        const st = data.student || {};
+        const blob = [
+          st.firstName, st.lastName, data.schoolNum, data.teacherPin, data.studentNum, data.parentEmail
+        ].join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+
+      const list = $("accounts-list");
+      list.innerHTML = "";
+      if (!filtered.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted);font-weight:700;">لا توجد حسابات مطابقة.</div>`;
+        return;
+      }
+
+      filtered.forEach(({ data }) => {
+        const st = data.student || {};
+        const active = isActiveAccount(data);
+        const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "بدون اسم";
+        const row = document.createElement("div");
+        row.className = "acc-item";
+        row.innerHTML = `
+          <div class="acc-main">
+            <strong>${name}<span class="badge ${active ? "on" : "off"}">${active ? "مفعّل" : "غير مفعّل"}</span></strong>
+            <small>مدرسة: ${data.schoolNum || "—"} | PIN: ${data.teacherPin || "—"} | تلميذ: ${data.studentNum || "—"}</small>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-btn teal";
+        btn.textContent = "فتح الحساب";
+        btn.disabled = !active;
+        btn.addEventListener("click", () => {
+          $("q-school").value = data.schoolNum || "";
+          $("q-pin").value = data.teacherPin || "";
+          $("q-student").value = data.studentNum || "";
+          lookupAccount(data.schoolNum, data.teacherPin, data.studentNum, false);
+        });
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }
+
+    async function loadAllAccounts() {
+      try {
+        const snap = await getDocs(query(collection(db, "parent_cards"), limit(200)));
+        allAccounts = snap.docs.map((doc) => ({ id: doc.id, data: doc.data() || {} }));
+        renderAccountsList();
+      } catch (err) {
+        showMsg("تعذر جلب قائمة الحسابات: " + (err.code || err.message), true);
+      }
+    }
+
+    $("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        await signInWithEmailAndPassword(auth, $("staff-email").value.trim(), $("staff-pass").value);
+        await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-pass").value);
       } catch (err) {
         showMsg("فشل الدخول: " + (err.code || err.message), true);
       }
     });
 
     $("logout-btn").addEventListener("click", () => signOut(auth));
+    $("refresh-btn").addEventListener("click", loadAllAccounts);
+    $("filter-text").addEventListener("input", renderAccountsList);
+    $("filter-status").addEventListener("change", renderAccountsList);
 
     $("lookup-form").addEventListener("submit", (e) => {
       e.preventDefault();
       lookupAccount($("q-school").value, $("q-pin").value, $("q-student").value, false);
     });
 
-    $("back-to-search-btn").addEventListener("click", () => {
+    $("back-btn").addEventListener("click", () => {
       $("account-view").classList.add("hidden");
       $("embed-box").classList.remove("show");
       $("file-embed-frame").src = "about:blank";
@@ -508,15 +618,20 @@
     const qrStudent = params.get("student") || "";
 
     if (isQrMode && qrSchool && qrPin && qrStudent) {
-      $("staff-card").classList.add("hidden");
+      $("admin-card").classList.add("hidden");
       lookupAccount(qrSchool, qrPin, qrStudent, true);
     } else {
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
         const signed = Boolean(user);
-        $("staff-login-form").classList.toggle("hidden", signed);
-        $("lookup-panel").classList.toggle("hidden", !signed);
+        $("login-form").classList.toggle("hidden", signed);
+        $("central-panel").classList.toggle("hidden", !signed);
         $("logout-btn").classList.toggle("hidden", !signed);
-        if (!signed) $("account-view").classList.add("hidden");
+        if (!signed) {
+          $("account-view").classList.add("hidden");
+          allAccounts = [];
+          return;
+        }
+        await loadAllAccounts();
       });
     }
   </script>
