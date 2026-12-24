@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WADIAA | وديعة — التطبيق المركزي</title>
+  <title>WADIAA | وديعة — التطبيق المركزي ومولد QR المشفر</title>
   <meta name="theme-color" content="#0c3559" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -112,13 +112,76 @@
       opacity: 0.35;
       pointer-events: none;
     }
+
+    /* بطاقة الطباعة الاحترافية أبيض وأسود */
+    .printable-qr-card {
+      width: 260px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000000;
+      border: 2.5px solid #000000;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .printable-qr-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .printable-qr-box {
+      width: 196px;
+      height: 196px;
+      margin: 0 auto;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .printable-qr-box canvas,
+    .printable-qr-box img {
+      width: 196px !important;
+      height: 196px !important;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .printable-student-name {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1.5px solid #000000;
+      font-size: 15px;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .printable-student-meta {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #222222;
+      direction: ltr;
+    }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .app-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+      .printable-qr-card { page-break-inside: avoid; }
+    }
   </style>
 </head>
 <body class="flex items-start justify-center p-4 sm:p-6">
 
   <main class="app-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-5 my-4">
 
-    <header class="flex flex-col items-center text-center pb-4 border-b" style="border-color: var(--border);">
+    <header class="no-print flex flex-col items-center text-center pb-4 border-b" style="border-color: var(--border);">
       <div class="w-14 h-14 mb-2 flex items-center justify-center" aria-label="شعار وديعة">
         <svg viewBox="0 0 120 120" class="w-14 h-14 select-none" role="img">
           <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z"
@@ -142,12 +205,12 @@
         وديعة — التطبيق المركزي
       </h1>
       <p class="text-xs font-medium mt-1" style="color: var(--muted);">
-        عرض وإدارة التلاميذ • المدراء • المعلمين عبر رقم المدرسة و PIN
+        عرض وإدارة التلاميذ • المدراء • المعلمين • توليد QR مشفر للبطاقات
       </p>
     </header>
 
     <!-- بوابة الدخول المحمية عبر Firebase (تُخفى تلقائياً في وضع QR) -->
-    <section id="auth-panel" class="rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
+    <section id="auth-panel" class="no-print rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
       <div id="auth-top-info" class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border);">
         <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">مقفل</span>
         <span class="text-[11px] font-bold text-slate-600">دخول الإدارة المركزي عبر Firebase</span>
@@ -206,8 +269,7 @@
     </section>
 
     <!-- الواجهة الرئيسية بعد تسجيل الدخول -->
-    <section id="central-workspace" class="hidden space-y-4">
-      <!-- التبويبات الثلاثة -->
+    <section id="central-workspace" class="no-print hidden space-y-4">
       <div class="grid grid-cols-3 gap-2">
         <button type="button" class="tab-btn active" data-tab="students">التلاميذ</button>
         <button type="button" class="tab-btn" data-tab="directors">المدراء</button>
@@ -276,9 +338,9 @@
       </div>
     </section>
 
-    <!-- بطاقة التلميذ التفصيلية (تظهر فقط عند الضغط على التلميذ أو عبر QR) -->
-    <section id="student-detail-view" class="hidden space-y-3 pt-2 border-t" style="border-color: var(--border);">
-      <div class="flex items-center justify-between gap-2 bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
+    <!-- بطاقة التلميذ التفصيلية + بطاقة الطباعة المشفرة -->
+    <section id="student-detail-view" class="hidden space-y-4 pt-2 border-t" style="border-color: var(--border);">
+      <div class="no-print flex items-center justify-between gap-2 bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
         <div>
           <strong id="r-name" class="block text-base" style="color: var(--navy);">اسم التلميذ</strong>
           <span id="r-codes" class="text-xs font-bold text-slate-500" dir="ltr">—</span>
@@ -286,16 +348,27 @@
         <button id="back-to-list-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">عودة للقائمة</button>
       </div>
 
-      <div class="flex items-center gap-3 flex-wrap bg-slate-50 border rounded-xl p-3" style="border-color: var(--border);">
-        <div id="qr-holder" class="w-24 h-24 bg-white border rounded-xl p-1.5 flex items-center justify-center shrink-0" style="border-color: var(--border);"></div>
-        <div class="flex-1 min-w-[180px] space-y-1.5">
-          <strong class="text-xs" style="color: var(--navy);">رابط QR المباشر للحساب</strong>
-          <input id="qr-url-input" type="text" readonly dir="ltr" class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border bg-white font-mono" style="border-color: var(--border);" />
-          <button id="copy-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">نسخ رابط QR</button>
-        </div>
+      <!-- بطاقة الطباعة الاحترافية (أبيض وأسود + أعلى تشفير + الاسم واللقب أسفل الكود) -->
+      <div class="printable-qr-card" id="printable-card">
+        <div class="printable-qr-title">WADIAA • بطاقة حضور مشفرة</div>
+        <div id="qr-holder" class="printable-qr-box"></div>
+        <div id="card-student-fullname" class="printable-student-name">الاسم واللقب</div>
+        <div id="card-student-meta" class="printable-student-meta">SCHOOL — PIN — ID</div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+      <div class="no-print bg-slate-50 border rounded-xl p-3 space-y-2" style="border-color: var(--border);">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <strong class="text-xs" style="color: var(--navy);">الرمز المشفر (AES-GCM / HMAC — غير مقروء بالماسح العادي)</strong>
+          <div class="flex gap-2">
+            <button id="download-qr-png-btn" type="button" class="px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">تحميل البطاقة PNG</button>
+            <button id="print-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">طباعة</button>
+          </div>
+        </div>
+        <input id="qr-url-input" type="text" readonly dir="ltr" class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border bg-white font-mono" style="border-color: var(--border);" />
+        <button id="copy-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">نسخ الرمز المشفر</button>
+      </div>
+
+      <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div class="bg-slate-50 border rounded-xl p-2.5" style="border-color: var(--border);">
           <span class="block text-slate-500 font-bold">تاريخ / مكان الازدياد</span>
           <strong id="r-dob" class="text-slate-900">—</strong>
@@ -314,14 +387,14 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2">
         <a id="a-tel" class="contact-btn off" href="#"><span>📞</span><span>الهاتف</span></a>
         <a id="a-wa" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>💬</span><span>الواتساب</span></a>
         <a id="a-mail" class="contact-btn off" href="#"><span>✉️</span><span>الإيميل</span></a>
         <a id="a-map" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>📍</span><span>خرائط جوجل</span></a>
       </div>
 
-      <div id="files-group" class="hidden rounded-xl border p-3 bg-emerald-50/50 space-y-2" style="border-color: #99f6e4;">
+      <div id="files-group" class="no-print hidden rounded-xl border p-3 bg-emerald-50/50 space-y-2" style="border-color: #99f6e4;">
         <strong class="block text-xs text-teal-800">ملفات التلميذ المرتبطة</strong>
         <div id="files-list" class="space-y-1.5"></div>
       </div>
@@ -346,6 +419,14 @@
     const GH_PAGES_BASE = `https://${GH_OWNER}.github.io/${GH_REPO}`;
 
     const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
+
+    // مفاتيح التشفير المشتركة مع تطبيق المعلم ومنبه الحضور
+    const WADIAA_QR_CRYPTO = Object.freeze({
+      PREFIX: "WADIAA_AES_V1:",
+      SECRET_PASSPHRASE: "WADIAA_ULTRA_SECURE_2026_KEY",
+      SALT: "WADIAA_SALT_V1"
+    });
+
     const firebaseConfig = {
       apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
       authDomain: "wadiaa-cloud.firebaseapp.com",
@@ -366,6 +447,7 @@
 
     let studentsCache = [];
     let currentSchoolLoaded = "";
+    let currentCardMeta = { fullName: "", school: "", pin: "", studentNum: "" };
 
     function showAuthMsg(text, isErr = false) {
       const m = $("auth-msg");
@@ -381,21 +463,136 @@
       a.classList.toggle("off", !(ok && href));
     }
 
-    function buildQrUrl(school, pin, student) {
-      const u = new URL(window.location.href);
-      u.searchParams.set("qr", "1");
-      u.searchParams.set("school", school);
-      u.searchParams.set("pin", pin);
-      u.searchParams.set("student", student);
-      return u.toString();
+    function bytesToBase64Url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
-    function renderQr(url) {
+    async function deriveAesKey(schoolNum, authorizedEmail) {
+      const enc = new TextEncoder();
+      const material = `${WADIAA_QR_CRYPTO.SECRET_PASSPHRASE}|${cleanDigits(schoolNum)}|${String(authorizedEmail || REQUIRED_EMAIL).trim().toLowerCase()}`;
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(material), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: enc.encode(WADIAA_QR_CRYPTO.SALT), iterations: 120000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt"]
+      );
+    }
+
+    // تشفير عالي الدرجة يشمل: البريد المعتمد + رقم PIN + رقم المدرسة + رقم التلميذ + الاسم
+    async function buildEncryptedQrPayload(d) {
+      const st = d.student || {};
+      const co = d.contacts || {};
+      const schoolNum = cleanDigits(d.schoolNum);
+      const pin = cleanDigits(d.teacherPin);
+      const studentNum = cleanDigits(d.studentNum);
+      const authorizedEmail = String(d.authorizedEmail || REQUIRED_EMAIL).trim().toLowerCase();
+      const parentEmail = String(co.email || d.parentEmail || "").trim().toLowerCase();
+      const studentName = `${st.firstName || ""} ${st.lastName || ""}`.trim() || `تلميذ ${studentNum}`;
+
+      const payloadObj = {
+        v: 1,
+        authorizedEmail,
+        schoolNum,
+        pin,
+        studentNum,
+        studentId: `${schoolNum}_${pin}_${studentNum}`,
+        studentName,
+        parentEmail,
+        ts: Date.now()
+      };
+
+      const enc = new TextEncoder();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(schoolNum, authorizedEmail);
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv, additionalData: enc.encode(`${schoolNum}:${pin}:${studentNum}`) },
+        key,
+        enc.encode(JSON.stringify(payloadObj))
+      );
+
+      return `${WADIAA_QR_CRYPTO.PREFIX}${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
+    }
+
+    function renderQr(encodedText) {
       const holder = $("qr-holder");
       holder.innerHTML = "";
-      $("qr-url-input").value = url;
+      $("qr-url-input").value = encodedText;
       if (window.QRCode) {
-        new QRCode(holder, { text: url, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(holder, {
+          text: encodedText,
+          width: 196,
+          height: 196,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+    }
+
+    function downloadCardPng() {
+      const qrImg = $("qr-holder").querySelector("img");
+      const qrCanvas = $("qr-holder").querySelector("canvas");
+      const source = qrImg || qrCanvas;
+      if (!source) return;
+
+      const draw = () => {
+        const out = document.createElement("canvas");
+        out.width = 600;
+        out.height = 760;
+        const ctx = out.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, out.width, out.height);
+
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(20, 20, out.width - 40, out.height - 40);
+
+        ctx.fillStyle = "#000000";
+        ctx.font = "bold 28px Tajawal, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("WADIAA • بطاقة حضور مشفرة", out.width / 2, 82);
+
+        ctx.beginPath();
+        ctx.moveTo(45, 108);
+        ctx.lineTo(out.width - 45, 108);
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(source, 110, 145, 380, 380);
+
+        ctx.beginPath();
+        ctx.moveTo(45, 560);
+        ctx.lineTo(out.width - 45, 560);
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.font = "bold 36px Tajawal, Arial, sans-serif";
+        ctx.fillText(currentCardMeta.fullName || "الاسم واللقب", out.width / 2, 625);
+
+        ctx.font = "bold 24px Inter, monospace";
+        ctx.fillText(
+          `SCHOOL: ${currentCardMeta.school} | PIN: ${currentCardMeta.pin} | ID: ${currentCardMeta.studentNum}`,
+          out.width / 2,
+          685
+        );
+
+        const link = document.createElement("a");
+        const safeName = `${currentCardMeta.school}_${currentCardMeta.pin}_${currentCardMeta.studentNum}_QR.png`;
+        link.download = safeName;
+        link.href = out.toDataURL("image/png");
+        link.click();
+      };
+
+      if (qrImg && !qrImg.complete) {
+        qrImg.onload = draw;
+      } else {
+        draw();
       }
     }
 
@@ -427,17 +624,23 @@
       } catch (_) {}
     }
 
-    function openStudentDetail(d, isQrMode = false) {
+    async function openStudentDetail(d, isQrMode = false) {
       const st = d.student || {};
       const pa = d.parents || {};
       const me = d.medical || {};
       const co = d.contacts || {};
-      const s = String(d.schoolNum || "").trim();
-      const p = String(d.teacherPin || "").trim();
-      const num = String(d.studentNum || "").trim();
+      const s = cleanDigits(d.schoolNum);
+      const p = cleanDigits(d.teacherPin);
+      const num = cleanDigits(d.studentNum);
+      const fullName = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
 
-      $("r-name").textContent = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+      currentCardMeta = { fullName, school: s, pin: p, studentNum: num };
+
+      $("r-name").textContent = fullName;
       $("r-codes").textContent = `مدرسة: ${s} | PIN: ${p} | تلميذ: ${num}`;
+      $("card-student-fullname").textContent = fullName;
+      $("card-student-meta").textContent = `SCHOOL: ${s} | PIN: ${p} | ID: ${num}`;
+
       $("r-dob").textContent = `${st.dob || "—"} ${st.birthPlace ? `— ${st.birthPlace}` : ""}`;
       $("r-parents").textContent = `الأب: ${pa.fatherName || "—"} | الأم: ${(pa.motherFirstName || "")} ${(pa.motherLastName || "")}`.trim();
       $("r-med").textContent = `${me.bloodType || "—"} — ${me.allergy || "لا توجد حساسية"}`;
@@ -454,7 +657,9 @@
       setContact("a-mail", `mailto:${mail}`, Boolean(mail));
       setContact("a-map", mapHref, Boolean(mapHref));
 
-      renderQr(buildQrUrl(s, p, num));
+      const encryptedToken = await buildEncryptedQrPayload(d);
+      renderQr(encryptedToken);
+
       $("back-to-list-btn").classList.toggle("hidden", isQrMode);
       $("central-workspace").classList.add("hidden");
       $("student-detail-view").classList.remove("hidden");
@@ -474,9 +679,9 @@
       }
 
       const filtered = studentsCache.filter((d) => {
-        if (String(d.schoolNum || "").trim() !== school) return false;
-        if (pin && String(d.teacherPin || "").trim() !== pin) return false;
-        if (studentNum && String(d.studentNum || "").trim() !== studentNum) return false;
+        if (cleanDigits(d.schoolNum) !== school) return false;
+        if (pin && cleanDigits(d.teacherPin) !== pin) return false;
+        if (studentNum && cleanDigits(d.studentNum) !== studentNum) return false;
         return true;
       });
 
@@ -503,7 +708,7 @@
         btn.type = "button";
         btn.className = "px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer";
         btn.style.background = "var(--teal)";
-        btn.textContent = "عرض التلميذ";
+        btn.textContent = "بطاقة QR مشفرة";
         btn.addEventListener("click", () => openStudentDetail(d, false));
         row.appendChild(btn);
         list.appendChild(row);
@@ -581,7 +786,6 @@
       });
     }
 
-    // التبديل بين التبويبات
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab;
@@ -594,7 +798,6 @@
       });
     });
 
-    // أحداث التصفية المتدرجة للتلاميذ
     $("st-school").addEventListener("input", () => {
       $("st-school").value = cleanDigits($("st-school").value);
       fetchSchoolStudents(false);
@@ -609,12 +812,11 @@
     });
     $("refresh-students-btn").addEventListener("click", () => fetchSchoolStudents(true));
 
-    // أحداث المدراء والمعلمين
     $("dir-search-btn").addEventListener("click", () =>
-      searchRoleBySchool("dir-school", "directors-list", ["directors", "users"], "director")
+      searchRoleBySchool("dir-school", "directors-list", ["school_directors", "director_users"], "director")
     );
     $("tch-search-btn").addEventListener("click", () =>
-      searchRoleBySchool("tch-school", "teachers-list", ["teachers", "users"], "teacher")
+      searchRoleBySchool("tch-school", "teachers-list", ["school_teachers", "users"], "teacher")
     );
 
     $("back-to-list-btn").addEventListener("click", () => {
@@ -622,13 +824,15 @@
       $("central-workspace").classList.remove("hidden");
     });
 
+    $("download-qr-png-btn").addEventListener("click", downloadCardPng);
+    $("print-qr-btn").addEventListener("click", () => window.print());
+
     $("copy-qr-btn").addEventListener("click", async () => {
       const val = $("qr-url-input").value;
       if (!val) return;
       try { await navigator.clipboard.writeText(val); } catch (_) {}
     });
 
-    // إظهار / إخفاء كلمة السر
     $("toggle-password-btn").addEventListener("click", () => {
       const p = $("auth-password");
       const hidden = p.type === "password";
@@ -653,7 +857,6 @@
 
     $("auth-logout-btn").addEventListener("click", () => signOut(auth));
 
-    // دعم الفتح المباشر عبر كود QR
     const params = new URLSearchParams(window.location.search);
     const isQr = params.get("qr") === "1";
     const qrSchool = params.get("school") || "";
@@ -671,7 +874,7 @@
             where("studentNum", "==", cleanDigits(qrStudent))
           ));
           if (!snap.empty) {
-            openStudentDetail(snap.docs[0].data() || {}, true);
+            await openStudentDetail(snap.docs[0].data() || {}, true);
           }
         } catch (_) {}
       })();
