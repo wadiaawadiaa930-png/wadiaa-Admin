@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -34,7 +35,15 @@
       color: var(--text);
     }
 
-    .wrap { max-width: 580px; margin: 0 auto; padding: 16px; }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-14px);
+      background: var(--navy); color: #fff; border: 1.5px solid var(--teal);
+      border-radius: 12px; padding: 9px 16px; font-size: 13px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: 0.2s ease; z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .wrap { max-width: 620px; margin: 0 auto; padding: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 18px;
@@ -65,6 +74,7 @@
       font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .btn.green { background: var(--green); }
+    .btn.teal { background: var(--teal); }
     .btn.ghost { background: #e2e8f0; color: var(--navy); }
 
     .msg {
@@ -74,49 +84,94 @@
     .msg.err { display: block; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .msg.ok { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
 
-    .result-box { display: none; }
-    .result-box.show { display: block; }
-
     .box-group {
       background: #f8fbfe; border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px;
     }
     .box-group.med { background: #fff8f8; border-color: #fecaca; }
-    .box-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .box-group.files { background: #f0fdf9; border-color: #99f6e4; }
+    .box-title { font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
     .box-group.med .box-title { color: var(--danger); }
+    .box-group.files .box-title { color: #0f766e; }
 
     .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .kv { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
     .kv small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
     .kv strong { font-size: 13px; color: var(--text); }
 
-    .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .act {
-      display: flex; align-items: center; justify-content: center;
-      padding: 10px 6px; border-radius: 10px; text-decoration: none;
-      border: 1px solid var(--border); background: #fff; color: var(--navy);
-      font-size: 12px; font-weight: 800;
+    .qr-panel {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: #f4f8fc; border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px;
     }
-    .act.off { opacity: 0.4; pointer-events: none; }
+    .qr-box {
+      width: 104px; height: 104px; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .qr-info { flex: 1; min-width: 180px; }
+    .qr-url {
+      width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-family: monospace; font-size: 11px; direction: ltr; margin: 6px 0;
+    }
+
+    .contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .contact-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 11px 6px; border-radius: 12px; text-decoration: none;
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      font-size: 12px; font-weight: 800; transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .contact-btn:not(.off):hover { transform: translateY(-1px); border-color: var(--teal); }
+    .contact-btn.off { opacity: 0.4; pointer-events: none; }
+
+    .file-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 10px; margin-bottom: 8px;
+    }
+    .file-item:last-child { margin-bottom: 0; }
+    .file-name { font-size: 12.5px; font-weight: 800; color: var(--navy); word-break: break-all; }
+    .file-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      border-radius: 8px; padding: 6px 10px; font-family: inherit;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: none;
+    }
+    .mini-btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    .embed-box {
+      display: none; margin-top: 12px; border: 1px solid var(--border);
+      border-radius: var(--radius-md); overflow: hidden; background: #fff;
+    }
+    .embed-box.show { display: block; }
+    .embed-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: #f5f7fa; border-bottom: 1px solid var(--border);
+      font-size: 12px; font-weight: 800; color: var(--navy);
+    }
+    .embed-frame { width: 100%; height: 500px; border: 0; display: block; background: #fff; }
 
     .hidden { display: none !important; }
     @media (max-width: 560px) {
-      .grid-3, .grid-2, .kv-grid, .actions { grid-template-columns: 1fr; }
+      .grid-3, .grid-2, .kv-grid, .contact-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div id="toast" class="toast"></div>
+
   <div class="wrap">
-    <div class="card">
+    <!-- بطاقة التحكم والبحث (تُخفى تلقائياً في وضع QR المباشر) -->
+    <div id="staff-card" class="card">
       <div class="head">
         <div>
           <strong>وديعة | WADIAA</strong>
-          <span>لوحة بحث المدير والمعلم</span>
+          <span>بوابة المدير والمعلم</span>
         </div>
         <button id="logout-btn" type="button" class="btn ghost hidden" style="width:auto; padding:7px 12px; font-size:12px;">خروج</button>
       </div>
 
-      <!-- تسجيل دخول المدير أو المعلم -->
       <form id="staff-login-form">
         <div class="grid-2">
           <div class="field">
@@ -131,37 +186,53 @@
         <button type="submit" class="btn">دخول المدير / المعلم</button>
       </form>
 
-      <!-- نموذج البحث المباشر -->
       <div id="lookup-panel" class="hidden">
         <form id="lookup-form">
           <div class="grid-3">
             <div class="field">
               <label for="q-school">رقم المدرسة</label>
-              <input id="q-school" type="text" dir="ltr" required />
+              <input id="q-school" type="text" dir="ltr" required placeholder="مثال: 12345" />
             </div>
             <div class="field">
               <label for="q-pin">رقم PIN</label>
-              <input id="q-pin" type="text" dir="ltr" required />
+              <input id="q-pin" type="text" dir="ltr" required placeholder="مثال: 01" />
             </div>
             <div class="field">
               <label for="q-student">رقم التلميذ</label>
-              <input id="q-student" type="text" dir="ltr" required />
+              <input id="q-student" type="text" dir="ltr" required placeholder="مثال: 0001" />
             </div>
           </div>
-          <button type="submit" class="btn green">بحث وتحميل ملف التلميذ</button>
+          <button type="submit" class="btn green">بحث وعرض الحساب</button>
         </form>
       </div>
 
       <div id="msg" class="msg"></div>
     </div>
 
-    <!-- بطاقة التلميذ المعروضة (قراءة فقط) -->
-    <div id="result-box" class="card result-box">
+    <!-- واجهة الحساب المفعّل (قراءة فقط + أزرار تواصل + QR + ملفات) -->
+    <div id="account-view" class="card hidden">
+      <div class="head">
+        <div>
+          <strong id="r-name">حساب التلميذ</strong>
+          <span id="r-meta">بطاقة مفعّلة • قراءة فقط</span>
+        </div>
+        <button id="back-to-search-btn" type="button" class="btn ghost hidden" style="width:auto; padding:7px 12px; font-size:12px;">بحث آخر</button>
+      </div>
+
+      <div class="qr-panel">
+        <div id="qr-holder" class="qr-box"></div>
+        <div class="qr-info">
+          <strong style="font-size:13px; color:var(--navy);">كود QR المباشر للحساب</strong>
+          <input id="qr-url-input" class="qr-url" type="text" readonly />
+          <button id="copy-qr-btn" type="button" class="btn ghost" style="padding:7px; font-size:12px;">نسخ رابط QR</button>
+        </div>
+      </div>
+
       <div class="box-group">
-        <div class="box-title">بيانات التلميذ</div>
+        <div class="box-title">بيانات الهوية والوالدين</div>
         <div class="kv-grid">
-          <div class="kv"><small>الاسم واللقب</small><strong id="r-name">—</strong></div>
           <div class="kv"><small>تاريخ / مكان الازدياد</small><strong id="r-dob">—</strong></div>
+          <div class="kv"><small>الربط</small><strong id="r-codes">—</strong></div>
           <div class="kv"><small>الأب</small><strong id="r-father">—</strong></div>
           <div class="kv"><small>الأم</small><strong id="r-mother">—</strong></div>
         </div>
@@ -176,11 +247,39 @@
         </div>
       </div>
 
-      <div class="actions">
-        <a id="a-tel" class="act off" href="#">هاتف</a>
-        <a id="a-wa" class="act off" href="#" target="_blank" rel="noopener noreferrer">واتساب</a>
-        <a id="a-mail" class="act off" href="#">إيميل</a>
-        <a id="a-map" class="act off" href="#" target="_blank" rel="noopener noreferrer">منزل (خرائط)</a>
+      <div class="box-group">
+        <div class="box-title">تواصل مباشر</div>
+        <div class="contact-grid">
+          <a id="a-tel" class="contact-btn off" href="#">
+            <span>📞</span>
+            <span>الهاتف</span>
+          </a>
+          <a id="a-wa" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer">
+            <span>💬</span>
+            <span>الواتساب</span>
+          </a>
+          <a id="a-mail" class="contact-btn off" href="#">
+            <span>✉️</span>
+            <span>الإيميل</span>
+          </a>
+          <a id="a-map" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer">
+            <span>📍</span>
+            <span>خرائط جوجل</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="files-group" class="box-group files hidden">
+        <div class="box-title">ملفات التلميذ المرتبطة</div>
+        <div id="files-list"></div>
+      </div>
+
+      <div id="embed-box" class="embed-box">
+        <div class="embed-bar">
+          <span id="embed-title">معاينة الملف</span>
+          <button id="close-embed-btn" type="button" class="btn ghost" style="width:auto; padding:4px 10px; font-size:11.5px;">إغلاق</button>
+        </div>
+        <iframe id="file-embed-frame" class="embed-frame" title="معاينة الملف"></iframe>
       </div>
     </div>
   </div>
@@ -189,6 +288,12 @@
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const GH_OWNER = "wadiaawadiaa930-png";
+    const GH_REPO = "wadiaa-server-files";
+    const GH_BRANCH = "main";
+    const GH_FOLDER = "pdfs";
+    const GH_PAGES_BASE = `https://${GH_OWNER}.github.io/${GH_REPO}`;
 
     const firebaseConfig = {
       apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
@@ -207,25 +312,53 @@
     const $ = (id) => document.getElementById(id);
     const clean = (v) => String(v || "").trim().replace(/\s+/g, "");
 
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
     function showMsg(text, isErr = false) {
       const m = $("msg");
       m.textContent = text;
       m.className = isErr ? "msg err" : "msg ok";
     }
 
-    function setLink(id, href, ok) {
+    function setContact(id, href, ok) {
       const a = $(id);
       a.href = ok && href ? href : "#";
       a.classList.toggle("off", !(ok && href));
     }
 
-    function renderStudent(d) {
+    function buildQrUrl(school, pin, student) {
+      const u = new URL(window.location.href);
+      u.searchParams.set("qr", "1");
+      u.searchParams.set("school", school);
+      u.searchParams.set("pin", pin);
+      u.searchParams.set("student", student);
+      return u.toString();
+    }
+
+    function renderQr(url) {
+      const holder = $("qr-holder");
+      holder.innerHTML = "";
+      $("qr-url-input").value = url;
+      if (window.QRCode) {
+        new QRCode(holder, { text: url, width: 92, height: 92, correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+
+    function renderAccount(d, school, pin, student, isQrMode) {
       const st = d.student || {};
       const pa = d.parents || {};
       const me = d.medical || {};
       const co = d.contacts || {};
 
-      $("r-name").textContent = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "—";
+      $("r-name").textContent = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "حساب التلميذ";
+      $("r-meta").textContent = "حساب مفعّل • قراءة فقط";
+      $("r-codes").textContent = `${school} / ${pin} / ${student}`;
       $("r-dob").textContent = `${st.dob || "—"} ${st.birthPlace ? `— ${st.birthPlace}` : ""}`;
       $("r-father").textContent = pa.fatherName || "—";
       $("r-mother").textContent = `${pa.motherFirstName || ""} ${pa.motherLastName || ""}`.trim() || "—";
@@ -239,19 +372,66 @@
       const mapRaw = (co.homeMaps || "").trim();
       const mapHref = mapRaw ? (/^https?:\/\//i.test(mapRaw) ? mapRaw : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapRaw)}`) : "";
 
-      setLink("a-tel", `tel:${tel}`, Boolean(tel));
-      setLink("a-wa", `https://wa.me/${waDigits}`, Boolean(waDigits));
-      setLink("a-mail", `mailto:${mail}`, Boolean(mail));
-      setLink("a-map", mapHref, Boolean(mapHref));
+      setContact("a-tel", `tel:${tel}`, Boolean(tel));
+      setContact("a-wa", `https://wa.me/${waDigits}`, Boolean(waDigits));
+      setContact("a-mail", `mailto:${mail}`, Boolean(mail));
+      setContact("a-map", mapHref, Boolean(mapHref));
 
-      $("result-box").classList.add("show");
+      renderQr(buildQrUrl(school, pin, student));
+      $("back-to-search-btn").classList.toggle("hidden", isQrMode);
+      $("account-view").classList.remove("hidden");
     }
 
-    async function runLookup(school, pin, student) {
+    async function loadFiles(school, pin, student) {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FOLDER}?ref=${encodeURIComponent(GH_BRANCH)}`);
+        if (!res.ok) return;
+        const items = await res.json();
+        const matches = (Array.isArray(items) ? items : []).filter((f) =>
+          f.type === "file" && (f.name.startsWith(`${school}_${pin}_${student}_`) || f.name.startsWith(`card_${school}_${pin}_${student}`))
+        );
+        if (!matches.length) {
+          $("files-group").classList.add("hidden");
+          return;
+        }
+        const list = $("files-list");
+        list.innerHTML = "";
+        matches.forEach((f) => {
+          const url = `${GH_PAGES_BASE}/${GH_FOLDER}/${encodeURIComponent(f.name)}`;
+          const row = document.createElement("div");
+          row.className = "file-item";
+          row.innerHTML = `<div class="file-name">${f.name}</div><div class="file-actions"></div>`;
+          const actions = row.querySelector(".file-actions");
+          const viewBtn = document.createElement("button");
+          viewBtn.type = "button";
+          viewBtn.className = "mini-btn teal";
+          viewBtn.textContent = "عرض هنا";
+          viewBtn.addEventListener("click", () => {
+            $("embed-title").textContent = f.name;
+            $("file-embed-frame").src = url;
+            $("embed-box").classList.add("show");
+          });
+          const extBtn = document.createElement("a");
+          extBtn.className = "mini-btn";
+          extBtn.href = url;
+          extBtn.target = "_blank";
+          extBtn.rel = "noopener noreferrer";
+          extBtn.textContent = "فتح";
+          actions.append(viewBtn, extBtn);
+          list.appendChild(row);
+        });
+        $("files-group").classList.remove("hidden");
+      } catch (_) {}
+    }
+
+    async function lookupAccount(school, pin, student, isQrMode) {
       const s = clean(school);
       const p = clean(pin);
       const st = clean(student);
-      if (!s || !p || !st) return showMsg("أدخل رقم المدرسة وPIN ورقم التلميذ.", true);
+      if (!s || !p || !st) {
+        $("account-view").classList.add("hidden");
+        return showMsg("أدخل رقم المدرسة وPIN ورقم التلميذ.", true);
+      }
 
       try {
         const snap = await getDocs(query(
@@ -260,14 +440,31 @@
           where("teacherPin", "==", p),
           where("studentNum", "==", st)
         ));
+
         if (snap.empty) {
-          $("result-box").classList.remove("show");
-          return showMsg("لم يتم العثور على ملف مطابق.", true);
+          $("account-view").classList.add("hidden");
+          showMsg("الحساب غير موجود أو غير مفعّل.", true);
+          return;
         }
-        renderStudent(snap.docs[0].data() || {});
-        showMsg("تم تحميل ملف التلميذ بنجاح.", false);
+
+        const data = snap.docs[0].data() || {};
+        if (data.emailVerified === false) {
+          $("account-view").classList.add("hidden");
+          showMsg("هذا الحساب غير مفعّل بعد.", true);
+          return;
+        }
+
+        if (isQrMode) {
+          $("staff-card").classList.add("hidden");
+        } else {
+          showMsg("تم العثور على الحساب المفعّل.", false);
+        }
+
+        renderAccount(data, s, p, st, isQrMode);
+        await loadFiles(s, p, st);
       } catch (err) {
-        showMsg("تعذر البحث (تأكد من صلاحيات المدير/المعلم): " + (err.code || err.message), true);
+        $("account-view").classList.add("hidden");
+        showMsg("تعذر فتح الحساب (تحقق من قواعد Firestore للقراءة عبر QR): " + (err.code || err.message), true);
       }
     }
 
@@ -284,29 +481,44 @@
 
     $("lookup-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      runLookup($("q-school").value, $("q-pin").value, $("q-student").value);
+      lookupAccount($("q-school").value, $("q-pin").value, $("q-student").value, false);
     });
 
-    onAuthStateChanged(auth, (user) => {
-      const signed = Boolean(user);
-      $("staff-login-form").classList.toggle("hidden", signed);
-      $("lookup-panel").classList.toggle("hidden", !signed);
-      $("logout-btn").classList.toggle("hidden", !signed);
-      if (!signed) $("result-box").classList.remove("show");
-
-      if (signed) {
-        const params = new URLSearchParams(window.location.search);
-        const s = params.get("school") || "";
-        const p = params.get("pin") || "";
-        const st = params.get("student") || "";
-        if (s || p || st) {
-          $("q-school").value = s;
-          $("q-pin").value = p;
-          $("q-student").value = st;
-          runLookup(s, p, st);
-        }
-      }
+    $("back-to-search-btn").addEventListener("click", () => {
+      $("account-view").classList.add("hidden");
+      $("embed-box").classList.remove("show");
+      $("file-embed-frame").src = "about:blank";
     });
+
+    $("close-embed-btn").addEventListener("click", () => {
+      $("embed-box").classList.remove("show");
+      $("file-embed-frame").src = "about:blank";
+    });
+
+    $("copy-qr-btn").addEventListener("click", async () => {
+      const val = $("qr-url-input").value;
+      if (!val) return;
+      try { await navigator.clipboard.writeText(val); toast("تم نسخ رابط QR"); } catch (_) {}
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const isQrMode = params.get("qr") === "1";
+    const qrSchool = params.get("school") || "";
+    const qrPin = params.get("pin") || "";
+    const qrStudent = params.get("student") || "";
+
+    if (isQrMode && qrSchool && qrPin && qrStudent) {
+      $("staff-card").classList.add("hidden");
+      lookupAccount(qrSchool, qrPin, qrStudent, true);
+    } else {
+      onAuthStateChanged(auth, (user) => {
+        const signed = Boolean(user);
+        $("staff-login-form").classList.toggle("hidden", signed);
+        $("lookup-panel").classList.toggle("hidden", !signed);
+        $("logout-btn").classList.toggle("hidden", !signed);
+        if (!signed) $("account-view").classList.add("hidden");
+      });
+    }
   </script>
 </body>
 </html>
