@@ -2,325 +2,342 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>وديعة | WADIAA — التطبيق المركزي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WADIAA | وديعة — التطبيق المركزي</title>
+  <meta name="theme-color" content="#0c3559" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="وديعة المركزي" />
 
-  <meta name="theme-color" content="#0b2d4d" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     :root {
-      --navy: #0b2d4d;
+      --navy: #0c3559;
       --teal: #0b8a74;
-      --green: #15803d;
-      --bg: #eef3f8;
+      --amber: #e39e2b;
+      --bg: #f4f7fa;
       --card: #ffffff;
-      --text: #0f2235;
-      --muted: #5a6d82;
-      --border: #d5e0ea;
-      --danger: #b91c1c;
-      --radius-lg: 22px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      --text: #102030;
+      --muted: #5d6d7e;
+      --border: #d9e2ec;
     }
 
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; min-height: 100vh;
-      font-family: 'Tajawal', 'Inter', system-ui, sans-serif;
-      background: radial-gradient(circle at top, #f7faff 0%, var(--bg) 65%, #e4ecf4 100%);
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
     }
 
-    .toast {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-14px);
-      background: var(--navy); color: #fff; border: 1.5px solid var(--teal);
-      border-radius: 12px; padding: 9px 16px; font-size: 13px; font-weight: 800;
-      opacity: 0; pointer-events: none; transition: 0.2s ease; z-index: 9999;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .wrap { max-width: 740px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 18px;
-      box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
-      margin-bottom: 14px;
+    .app-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(12, 53, 89, 0.08);
     }
 
-    .head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; border-radius: 16px; background: #f5f7fa; border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .head strong { font-size: 18px; color: var(--navy); display: block; }
-    .head span { font-size: 12px; color: var(--muted); font-weight: 700; }
-
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .field input, .field select {
-      width: 100%; padding: 9px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); font-family: 'Inter', 'Tajawal', sans-serif;
-      font-size: 13px; font-weight: 700; outline: none; background: #fff;
+    .tab-btn {
+      padding: 0.65rem 0.5rem;
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      cursor: pointer;
+      transition: 0.15s ease;
     }
 
-    .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 10px;
-      background: var(--navy); color: #fff; font-family: inherit;
-      font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .btn.green { background: var(--green); }
-    .btn.teal { background: var(--teal); }
-    .btn.ghost { background: #e2e8f0; color: var(--navy); }
-
-    .msg {
-      margin-top: 10px; padding: 9px 12px; border-radius: 10px;
-      font-size: 12.5px; font-weight: 800; display: none; text-align: center;
-    }
-    .msg.err { display: block; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .msg.ok { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
-
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .stat { background: #f8fbfe; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-    .stat small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
-    .stat strong { font-size: 17px; color: var(--navy); }
-
-    .accounts-list { max-height: 340px; overflow-y: auto; display: grid; gap: 8px; margin-top: 10px; }
-    .acc-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: #f8fbfe; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-    }
-    .acc-main strong { display: block; font-size: 13.5px; color: var(--navy); }
-    .acc-main small { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      margin-right: 6px;
-    }
-    .badge.on { background: #d1fae5; color: #065f46; }
-    .badge.off { background: #fee2e2; color: #b91c1c; }
-
-    .box-group {
-      background: #f8fbfe; border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px;
-    }
-    .box-group.med { background: #fff8f8; border-color: #fecaca; }
-    .box-group.files { background: #f0fdf9; border-color: #99f6e4; }
-    .box-title { font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
-    .box-group.med .box-title { color: var(--danger); }
-    .box-group.files .box-title { color: #0f766e; }
-
-    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .kv { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
-    .kv small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
-    .kv strong { font-size: 13px; color: var(--text); }
-
-    .qr-panel {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      background: #f4f8fc; border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px;
-    }
-    .qr-box {
-      width: 104px; height: 104px; background: #fff; border: 1px solid var(--border);
-      border-radius: 10px; padding: 6px; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-    .qr-info { flex: 1; min-width: 180px; }
-    .qr-url {
-      width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: #fff; font-family: monospace; font-size: 11px; direction: ltr; margin: 6px 0;
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
     }
 
-    .contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .badge-on {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-off {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
     .contact-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      padding: 11px 6px; border-radius: 12px; text-decoration: none;
-      border: 1px solid var(--border); background: #fff; color: var(--navy);
-      font-size: 12px; font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0.65rem 0.4rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-decoration: none;
     }
-    .contact-btn.off { opacity: 0.4; pointer-events: none; }
 
-    .file-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      background: #fff; border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 10px; margin-bottom: 8px;
-    }
-    .file-item:last-child { margin-bottom: 0; }
-    .file-name { font-size: 12.5px; font-weight: 800; color: var(--navy); word-break: break-all; }
-    .file-actions { display: flex; gap: 6px; }
-    .mini-btn {
-      border: 1px solid var(--border); background: #fff; color: var(--navy);
-      border-radius: 8px; padding: 6px 10px; font-family: inherit;
-      font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: none;
-    }
-    .mini-btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
-
-    .embed-box {
-      display: none; margin-top: 12px; border: 1px solid var(--border);
-      border-radius: var(--radius-md); overflow: hidden; background: #fff;
-    }
-    .embed-box.show { display: block; }
-    .embed-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; background: #f5f7fa; border-bottom: 1px solid var(--border);
-      font-size: 12px; font-weight: 800; color: var(--navy);
-    }
-    .embed-frame { width: 100%; height: 480px; border: 0; display: block; background: #fff; }
-
-    .hidden { display: none !important; }
-    @media (max-width: 600px) {
-      .grid-3, .grid-2, .stats, .kv-grid, .contact-grid { grid-template-columns: 1fr; }
+    .contact-btn.off {
+      opacity: 0.35;
+      pointer-events: none;
     }
   </style>
 </head>
-<body>
-  <div id="toast" class="toast"></div>
+<body class="flex items-start justify-center p-4 sm:p-6">
 
-  <div class="wrap">
-    <!-- لوحة التحكم المركزية (تُخفى تلقائياً في وضع QR المباشر) -->
-    <div id="admin-card" class="card">
-      <div class="head">
-        <div>
-          <strong>وديعة | WADIAA — المركزي</strong>
-          <span>إدارة الحسابات • بحث مباشر • كود QR</span>
-        </div>
-        <button id="logout-btn" type="button" class="btn ghost hidden" style="width:auto; padding:7px 12px; font-size:12px;">خروج</button>
+  <main class="app-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-5 my-4">
+
+    <header class="flex flex-col items-center text-center pb-4 border-b" style="border-color: var(--border);">
+      <div class="w-14 h-14 mb-2 flex items-center justify-center" aria-label="شعار وديعة">
+        <svg viewBox="0 0 120 120" class="w-14 h-14 select-none" role="img">
+          <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z"
+                fill="none" stroke="#0c3559" stroke-width="5.5" stroke-linejoin="round" />
+          <path d="M22 72 C32 88 46 96 60 100 C74 96 88 88 98 72 C92 80 80 85 60 89 C40 85 28 80 22 72 Z"
+                fill="#0c3559" />
+          <rect x="44" y="34" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
+          <rect x="47" y="37" width="4" height="4" fill="#0c3559" />
+          <rect x="66" y="34" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
+          <rect x="69" y="37" width="4" height="4" fill="#0c3559" />
+          <rect x="44" y="54" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
+          <rect x="47" y="57" width="4" height="4" fill="#0c3559" />
+          <rect x="58" y="48" width="5" height="5" fill="#0c3559" />
+          <rect x="66" y="56" width="8" height="8" fill="#0c3559" />
+          <path d="M40 32 A26 26 0 0 1 78 28" fill="none" stroke="#0b8a74" stroke-width="3.5" stroke-linecap="round" />
+          <polygon points="81,28 74,24 75,32" fill="#0b8a74" />
+          <circle cx="84" cy="40" r="5" fill="#e39e2b" />
+        </svg>
+      </div>
+      <h1 class="text-xl font-extrabold tracking-wide" style="color: var(--navy); font-family: 'Inter', 'Tajawal', sans-serif;">
+        وديعة — التطبيق المركزي
+      </h1>
+      <p class="text-xs font-medium mt-1" style="color: var(--muted);">
+        عرض وإدارة التلاميذ • المدراء • المعلمين عبر رقم المدرسة و PIN
+      </p>
+    </header>
+
+    <!-- بوابة الدخول المحمية عبر Firebase (تُخفى تلقائياً في وضع QR) -->
+    <section id="auth-panel" class="rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
+      <div id="auth-top-info" class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border);">
+        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">مقفل</span>
+        <span class="text-[11px] font-bold text-slate-600">دخول الإدارة المركزي عبر Firebase</span>
       </div>
 
-      <form id="login-form">
-        <div class="grid-2">
-          <div class="field">
-            <label for="login-email">البريد الإلكتروني</label>
-            <input id="login-email" type="email" required autocomplete="email" />
-          </div>
-          <div class="field">
-            <label for="login-pass">كلمة المرور</label>
-            <input id="login-pass" type="password" required autocomplete="current-password" />
+      <form id="auth-login-form" class="space-y-2.5">
+        <div class="space-y-1">
+          <label for="auth-password" class="block text-xs font-extrabold" style="color: var(--navy);">كلمة السر</label>
+          <div class="relative">
+            <input
+              id="auth-password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="أدخل كلمة السر لفتح التطبيق المركزي"
+              class="w-full px-3 py-2 pl-16 text-sm rounded-xl border outline-none bg-white focus:ring-2 focus:ring-[#0c3559]/20"
+              style="border-color: var(--border);"
+            />
+            <button
+              id="toggle-password-btn"
+              type="button"
+              class="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-bold text-slate-600 hover:text-[#0c3559] cursor-pointer"
+            >
+              إظهار
+            </button>
           </div>
         </div>
-        <button type="submit" class="btn">دخول الإدارة / المعلم</button>
+
+        <button
+          id="auth-submit-btn"
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs cursor-pointer transition hover:opacity-95"
+          style="background-color: var(--navy);"
+        >
+          فتح التطبيق المركزي
+        </button>
       </form>
 
-      <div id="central-panel" class="hidden">
-        <form id="lookup-form">
-          <div class="grid-3">
-            <div class="field">
-              <label for="q-school">رقم المدرسة</label>
-              <input id="q-school" type="text" dir="ltr" required placeholder="مثال: 12345" />
-            </div>
-            <div class="field">
-              <label for="q-pin">رقم PIN</label>
-              <input id="q-pin" type="text" dir="ltr" required placeholder="مثال: 01" />
-            </div>
-            <div class="field">
-              <label for="q-student">رقم التلميذ</label>
-              <input id="q-student" type="text" dir="ltr" required placeholder="مثال: 0001" />
-            </div>
+      <div id="auth-session-bar" class="hidden">
+        <div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 shrink-0"></span>
+            <span class="text-xs font-extrabold text-emerald-900 truncate">متصل بقاعدة البيانات المركزية</span>
           </div>
-          <button type="submit" class="btn green">بحث وعرض الحساب</button>
-        </form>
-
-        <div class="stats">
-          <div class="stat"><small>إجمالي الحسابات</small><strong id="st-total">0</strong></div>
-          <div class="stat"><small>مفعّلة</small><strong id="st-active">0</strong></div>
-          <div class="stat"><small>غير مفعّلة</small><strong id="st-inactive">0</strong></div>
+          <button
+            id="auth-logout-btn"
+            type="button"
+            class="text-xs font-extrabold px-3 py-1 rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer shrink-0"
+          >
+            قفل
+          </button>
         </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="filter-text">بحث في جميع الحسابات المسجلة</label>
-            <input id="filter-text" type="text" placeholder="اسم، مدرسة، PIN، تلميذ، بريد..." />
-          </div>
-          <div class="field">
-            <label for="filter-status">تصفية الحالة</label>
-            <select id="filter-status">
-              <option value="all">الكل</option>
-              <option value="active">مفعّلة فقط</option>
-              <option value="inactive">غير مفعّلة فقط</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <strong style="font-size:13px; color:var(--navy);">جميع الحسابات المسجلة</strong>
-          <button id="refresh-btn" type="button" class="btn ghost" style="width:auto; padding:6px 12px; font-size:12px;">تحديث القائمة</button>
-        </div>
-        <div id="accounts-list" class="accounts-list"></div>
       </div>
 
-      <div id="msg" class="msg"></div>
-    </div>
+      <p id="auth-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
+    </section>
 
-    <!-- واجهة الحساب المفعّل (قراءة فقط + أزرار تواصل + QR + ملفات) -->
-    <div id="account-view" class="card hidden">
-      <div class="head">
+    <!-- الواجهة الرئيسية بعد تسجيل الدخول -->
+    <section id="central-workspace" class="hidden space-y-4">
+      <!-- التبويبات الثلاثة -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" class="tab-btn active" data-tab="students">التلاميذ</button>
+        <button type="button" class="tab-btn" data-tab="directors">المدراء</button>
+        <button type="button" class="tab-btn" data-tab="teachers">المعلمين</button>
+      </div>
+
+      <!-- 1) واجهة التلاميذ المتدرجة -->
+      <div id="tab-students" class="space-y-3">
+        <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-3" style="border-color: var(--border);">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="space-y-1">
+              <label for="st-school" class="block text-xs font-extrabold" style="color: var(--navy);">1. رقم المدرسة</label>
+              <input id="st-school" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 123456"
+                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none focus:ring-2 focus:ring-[#0c3559]/20"
+                style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            </div>
+            <div class="space-y-1">
+              <label for="st-pin" class="block text-xs font-extrabold" style="color: var(--navy);">2. رقم PIN (اختياري للتصفية)</label>
+              <input id="st-pin" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 01"
+                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none focus:ring-2 focus:ring-[#0c3559]/20"
+                style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            </div>
+            <div class="space-y-1">
+              <label for="st-num" class="block text-xs font-extrabold" style="color: var(--navy);">3. رقم التلميذ (اختياري)</label>
+              <input id="st-num" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 0001"
+                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none focus:ring-2 focus:ring-[#0c3559]/20"
+                style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
+            <span id="students-count-label">أدخل رقم المدرسة لعرض جميع تلاميذها</span>
+            <button id="refresh-students-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-[#0c3559] hover:bg-slate-100 cursor-pointer" style="border-color: var(--border);">تحديث</button>
+          </div>
+        </div>
+
+        <div id="students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- 2) واجهة المدراء -->
+      <div id="tab-directors" class="hidden space-y-3">
+        <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-2.5" style="border-color: var(--border);">
+          <label for="dir-school" class="block text-xs font-extrabold" style="color: var(--navy);">أدخل رقم المدرسة لعرض مديرها</label>
+          <div class="flex gap-2">
+            <input id="dir-school" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 123456"
+              class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none"
+              style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <button id="dir-search-btn" type="button" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer shrink-0" style="background: var(--navy);">بحث</button>
+          </div>
+        </div>
+        <div id="directors-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- 3) واجهة المعلمين -->
+      <div id="tab-teachers" class="hidden space-y-3">
+        <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-2.5" style="border-color: var(--border);">
+          <label for="tch-school" class="block text-xs font-extrabold" style="color: var(--navy);">أدخل رقم المدرسة لعرض جميع معلميها</label>
+          <div class="flex gap-2">
+            <input id="tch-school" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 123456"
+              class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none"
+              style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <button id="tch-search-btn" type="button" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer shrink-0" style="background: var(--teal);">بحث</button>
+          </div>
+        </div>
+        <div id="teachers-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+      </div>
+    </section>
+
+    <!-- بطاقة التلميذ التفصيلية (تظهر فقط عند الضغط على التلميذ أو عبر QR) -->
+    <section id="student-detail-view" class="hidden space-y-3 pt-2 border-t" style="border-color: var(--border);">
+      <div class="flex items-center justify-between gap-2 bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
         <div>
-          <strong id="r-name">حساب التلميذ</strong>
-          <span id="r-meta">حساب مفعّل • قراءة فقط</span>
+          <strong id="r-name" class="block text-base" style="color: var(--navy);">اسم التلميذ</strong>
+          <span id="r-codes" class="text-xs font-bold text-slate-500" dir="ltr">—</span>
         </div>
-        <button id="back-btn" type="button" class="btn ghost hidden" style="width:auto; padding:7px 12px; font-size:12px;">العودة للقائمة</button>
+        <button id="back-to-list-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">عودة للقائمة</button>
       </div>
 
-      <div class="qr-panel">
-        <div id="qr-holder" class="qr-box"></div>
-        <div class="qr-info">
-          <strong style="font-size:13px; color:var(--navy);">كود QR المباشر للحساب</strong>
-          <input id="qr-url-input" class="qr-url" type="text" readonly />
-          <button id="copy-qr-btn" type="button" class="btn ghost" style="padding:7px; font-size:12px;">نسخ رابط QR</button>
-        </div>
-      </div>
-
-      <div class="box-group">
-        <div class="box-title">بيانات الهوية والوالدين</div>
-        <div class="kv-grid">
-          <div class="kv"><small>تاريخ / مكان الازدياد</small><strong id="r-dob">—</strong></div>
-          <div class="kv"><small>الربط</small><strong id="r-codes">—</strong></div>
-          <div class="kv"><small>الأب</small><strong id="r-father">—</strong></div>
-          <div class="kv"><small>الأم</small><strong id="r-mother">—</strong></div>
+      <div class="flex items-center gap-3 flex-wrap bg-slate-50 border rounded-xl p-3" style="border-color: var(--border);">
+        <div id="qr-holder" class="w-24 h-24 bg-white border rounded-xl p-1.5 flex items-center justify-center shrink-0" style="border-color: var(--border);"></div>
+        <div class="flex-1 min-w-[180px] space-y-1.5">
+          <strong class="text-xs" style="color: var(--navy);">رابط QR المباشر للحساب</strong>
+          <input id="qr-url-input" type="text" readonly dir="ltr" class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border bg-white font-mono" style="border-color: var(--border);" />
+          <button id="copy-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">نسخ رابط QR</button>
         </div>
       </div>
 
-      <div class="box-group med">
-        <div class="box-title">البيانات الطبية</div>
-        <div class="kv-grid">
-          <div class="kv"><small>فصيلة الدم</small><strong id="r-blood">—</strong></div>
-          <div class="kv"><small>الحساسية</small><strong id="r-allergy">—</strong></div>
-          <div class="kv" style="grid-column: 1 / -1;"><small>الأمراض</small><strong id="r-diseases">—</strong></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="bg-slate-50 border rounded-xl p-2.5" style="border-color: var(--border);">
+          <span class="block text-slate-500 font-bold">تاريخ / مكان الازدياد</span>
+          <strong id="r-dob" class="text-slate-900">—</strong>
+        </div>
+        <div class="bg-slate-50 border rounded-xl p-2.5" style="border-color: var(--border);">
+          <span class="block text-slate-500 font-bold">الوالدان</span>
+          <strong id="r-parents" class="text-slate-900">—</strong>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+          <span class="block text-rose-700 font-bold">فصيلة الدم / الحساسية</span>
+          <strong id="r-med" class="text-rose-950">—</strong>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+          <span class="block text-rose-700 font-bold">الأمراض</span>
+          <strong id="r-diseases" class="text-rose-950">—</strong>
         </div>
       </div>
 
-      <div class="box-group">
-        <div class="box-title">تواصل مباشر</div>
-        <div class="contact-grid">
-          <a id="a-tel" class="contact-btn off" href="#"><span>📞</span><span>الهاتف</span></a>
-          <a id="a-wa" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>💬</span><span>الواتساب</span></a>
-          <a id="a-mail" class="contact-btn off" href="#"><span>✉️</span><span>الإيميل</span></a>
-          <a id="a-map" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>📍</span><span>خرائط جوجل</span></a>
-        </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <a id="a-tel" class="contact-btn off" href="#"><span>📞</span><span>الهاتف</span></a>
+        <a id="a-wa" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>💬</span><span>الواتساب</span></a>
+        <a id="a-mail" class="contact-btn off" href="#"><span>✉️</span><span>الإيميل</span></a>
+        <a id="a-map" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>📍</span><span>خرائط جوجل</span></a>
       </div>
 
-      <div id="files-group" class="box-group files hidden">
-        <div class="box-title">ملفات التلميذ المرتبطة</div>
-        <div id="files-list"></div>
+      <div id="files-group" class="hidden rounded-xl border p-3 bg-emerald-50/50 space-y-2" style="border-color: #99f6e4;">
+        <strong class="block text-xs text-teal-800">ملفات التلميذ المرتبطة</strong>
+        <div id="files-list" class="space-y-1.5"></div>
       </div>
+    </section>
 
-      <div id="embed-box" class="embed-box">
-        <div class="embed-bar">
-          <span id="embed-title">معاينة الملف</span>
-          <button id="close-embed-btn" type="button" class="btn ghost" style="width:auto; padding:4px 10px; font-size:11.5px;">إغلاق</button>
-        </div>
-        <iframe id="file-embed-frame" class="embed-frame" title="معاينة الملف"></iframe>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+      setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getFirestore, collection, query, where, getDocs, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const GH_OWNER = "wadiaawadiaa930-png";
     const GH_REPO = "wadiaa-server-files";
@@ -328,6 +345,7 @@
     const GH_FOLDER = "pdfs";
     const GH_PAGES_BASE = `https://${GH_OWNER}.github.io/${GH_REPO}`;
 
+    const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
     const firebaseConfig = {
       apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
       authDomain: "wadiaa-cloud.firebaseapp.com",
@@ -341,33 +359,26 @@
     const app = getApps().find((a) => a.name === "wadiaa-central-app") || initializeApp(firebaseConfig, "wadiaa-central-app");
     const auth = getAuth(app);
     const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     const $ = (id) => document.getElementById(id);
-    const clean = (v) => String(v || "").trim().replace(/\s+/g, "");
-    let allAccounts = [];
+    const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
 
-    function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => t.classList.remove("show"), 2400);
-    }
+    let studentsCache = [];
+    let currentSchoolLoaded = "";
 
-    function showMsg(text, isErr = false) {
-      const m = $("msg");
+    function showAuthMsg(text, isErr = false) {
+      const m = $("auth-msg");
       m.textContent = text;
-      m.className = isErr ? "msg err" : "msg ok";
+      m.className = "text-xs font-bold text-center rounded-lg px-2.5 py-2 " +
+        (isErr ? "bg-rose-50 text-rose-800 border border-rose-300" : "bg-emerald-50 text-emerald-800 border border-emerald-300");
+      m.classList.remove("hidden");
     }
 
     function setContact(id, href, ok) {
       const a = $(id);
       a.href = ok && href ? href : "#";
       a.classList.toggle("off", !(ok && href));
-    }
-
-    function isActiveAccount(d) {
-      return d && d.emailVerified !== false;
     }
 
     function buildQrUrl(school, pin, student) {
@@ -384,40 +395,8 @@
       holder.innerHTML = "";
       $("qr-url-input").value = url;
       if (window.QRCode) {
-        new QRCode(holder, { text: url, width: 92, height: 92, correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(holder, { text: url, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.M });
       }
-    }
-
-    function renderAccount(d, school, pin, student, isQrMode) {
-      const st = d.student || {};
-      const pa = d.parents || {};
-      const me = d.medical || {};
-      const co = d.contacts || {};
-
-      $("r-name").textContent = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "حساب التلميذ";
-      $("r-meta").textContent = "حساب مفعّل • قراءة فقط";
-      $("r-codes").textContent = `${school} / ${pin} / ${student}`;
-      $("r-dob").textContent = `${st.dob || "—"} ${st.birthPlace ? `— ${st.birthPlace}` : ""}`;
-      $("r-father").textContent = pa.fatherName || "—";
-      $("r-mother").textContent = `${pa.motherFirstName || ""} ${pa.motherLastName || ""}`.trim() || "—";
-      $("r-blood").textContent = me.bloodType || "—";
-      $("r-allergy").textContent = me.allergy || "لا شيء، الحمد لله";
-      $("r-diseases").textContent = me.diseases || "لا شيء، الحمد لله";
-
-      const tel = (co.phone || "").replace(/[^\d+]/g, "");
-      const waDigits = (co.whatsapp || "").replace(/\D/g, "");
-      const mail = (co.email || d.parentEmail || "").trim();
-      const mapRaw = (co.homeMaps || "").trim();
-      const mapHref = mapRaw ? (/^https?:\/\//i.test(mapRaw) ? mapRaw : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapRaw)}`) : "";
-
-      setContact("a-tel", `tel:${tel}`, Boolean(tel));
-      setContact("a-wa", `https://wa.me/${waDigits}`, Boolean(waDigits));
-      setContact("a-mail", `mailto:${mail}`, Boolean(mail));
-      setContact("a-map", mapHref, Boolean(mapHref));
-
-      renderQr(buildQrUrl(school, pin, student));
-      $("back-btn").classList.toggle("hidden", isQrMode);
-      $("account-view").classList.remove("hidden");
     }
 
     async function loadFiles(school, pin, student) {
@@ -436,202 +415,276 @@
         list.innerHTML = "";
         matches.forEach((f) => {
           const url = `${GH_PAGES_BASE}/${GH_FOLDER}/${encodeURIComponent(f.name)}`;
-          const row = document.createElement("div");
-          row.className = "file-item";
-          row.innerHTML = `<div class="file-name">${f.name}</div><div class="file-actions"></div>`;
-          const actions = row.querySelector(".file-actions");
-
-          const viewBtn = document.createElement("button");
-          viewBtn.type = "button";
-          viewBtn.className = "mini-btn teal";
-          viewBtn.textContent = "عرض هنا";
-          viewBtn.addEventListener("click", () => {
-            $("embed-title").textContent = f.name;
-            $("file-embed-frame").src = url;
-            $("embed-box").classList.add("show");
-          });
-
-          const extBtn = document.createElement("a");
-          extBtn.className = "mini-btn";
-          extBtn.href = url;
-          extBtn.target = "_blank";
-          extBtn.rel = "noopener noreferrer";
-          extBtn.textContent = "فتح";
-
-          actions.append(viewBtn, extBtn);
-          list.appendChild(row);
+          const a = document.createElement("a");
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "block text-xs font-extrabold text-teal-800 bg-white border border-teal-200 rounded-lg px-3 py-2 hover:bg-teal-50 break-all";
+          a.textContent = `📄 ${f.name}`;
+          list.appendChild(a);
         });
         $("files-group").classList.remove("hidden");
       } catch (_) {}
     }
 
-    async function lookupAccount(school, pin, student, isQrMode) {
-      const s = clean(school);
-      const p = clean(pin);
-      const st = clean(student);
-      if (!s || !p || !st) {
-        $("account-view").classList.add("hidden");
-        return showMsg("أدخل رقم المدرسة وPIN ورقم التلميذ.", true);
-      }
+    function openStudentDetail(d, isQrMode = false) {
+      const st = d.student || {};
+      const pa = d.parents || {};
+      const me = d.medical || {};
+      const co = d.contacts || {};
+      const s = String(d.schoolNum || "").trim();
+      const p = String(d.teacherPin || "").trim();
+      const num = String(d.studentNum || "").trim();
 
-      try {
-        const snap = await getDocs(query(
-          collection(db, "parent_cards"),
-          where("schoolNum", "==", s),
-          where("teacherPin", "==", p),
-          where("studentNum", "==", st)
-        ));
+      $("r-name").textContent = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+      $("r-codes").textContent = `مدرسة: ${s} | PIN: ${p} | تلميذ: ${num}`;
+      $("r-dob").textContent = `${st.dob || "—"} ${st.birthPlace ? `— ${st.birthPlace}` : ""}`;
+      $("r-parents").textContent = `الأب: ${pa.fatherName || "—"} | الأم: ${(pa.motherFirstName || "")} ${(pa.motherLastName || "")}`.trim();
+      $("r-med").textContent = `${me.bloodType || "—"} — ${me.allergy || "لا توجد حساسية"}`;
+      $("r-diseases").textContent = me.diseases || "لا شيء، الحمد لله";
 
-        if (snap.empty) {
-          $("account-view").classList.add("hidden");
-          showMsg("الحساب غير موجود.", true);
-          return;
-        }
+      const tel = (co.phone || "").replace(/[^\d+]/g, "");
+      const waDigits = (co.whatsapp || "").replace(/\D/g, "");
+      const mail = (co.email || d.parentEmail || "").trim();
+      const mapRaw = (co.homeMaps || "").trim();
+      const mapHref = mapRaw ? (/^https?:\/\//i.test(mapRaw) ? mapRaw : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapRaw)}`) : "";
 
-        const data = snap.docs[0].data() || {};
-        if (!isActiveAccount(data)) {
-          $("account-view").classList.add("hidden");
-          showMsg("هذا الحساب غير مفعّل بعد.", true);
-          return;
-        }
+      setContact("a-tel", `tel:${tel}`, Boolean(tel));
+      setContact("a-wa", `https://wa.me/${waDigits}`, Boolean(waDigits));
+      setContact("a-mail", `mailto:${mail}`, Boolean(mail));
+      setContact("a-map", mapHref, Boolean(mapHref));
 
-        if (isQrMode) {
-          $("admin-card").classList.add("hidden");
-        } else {
-          showMsg("تم فتح الحساب المفعّل.", false);
-        }
-
-        renderAccount(data, s, p, st, isQrMode);
-        await loadFiles(s, p, st);
-      } catch (err) {
-        $("account-view").classList.add("hidden");
-        showMsg("تعذر فتح الحساب: " + (err.code || err.message), true);
-      }
+      renderQr(buildQrUrl(s, p, num));
+      $("back-to-list-btn").classList.toggle("hidden", isQrMode);
+      $("central-workspace").classList.add("hidden");
+      $("student-detail-view").classList.remove("hidden");
+      loadFiles(s, p, num);
     }
 
-    function renderAccountsList() {
-      const q = ($("filter-text").value || "").trim().toLowerCase();
-      const status = $("filter-status").value;
-
-      const activeCount = allAccounts.filter((x) => isActiveAccount(x.data)).length;
-      $("st-total").textContent = String(allAccounts.length);
-      $("st-active").textContent = String(activeCount);
-      $("st-inactive").textContent = String(allAccounts.length - activeCount);
-
-      const filtered = allAccounts.filter(({ data }) => {
-        const active = isActiveAccount(data);
-        if (status === "active" && !active) return false;
-        if (status === "inactive" && active) return false;
-        if (!q) return true;
-        const st = data.student || {};
-        const blob = [
-          st.firstName, st.lastName, data.schoolNum, data.teacherPin, data.studentNum, data.parentEmail
-        ].join(" ").toLowerCase();
-        return blob.includes(q);
-      });
-
-      const list = $("accounts-list");
+    function renderFilteredStudents() {
+      const school = cleanDigits($("st-school").value);
+      const pin = cleanDigits($("st-pin").value);
+      const studentNum = cleanDigits($("st-num").value);
+      const list = $("students-list");
       list.innerHTML = "";
-      if (!filtered.length) {
-        list.innerHTML = `<div style="font-size:12px;color:var(--muted);font-weight:700;">لا توجد حسابات مطابقة.</div>`;
+
+      if (!school) {
+        $("students-count-label").textContent = "أدخل رقم المدرسة لعرض جميع تلاميذها";
         return;
       }
 
-      filtered.forEach(({ data }) => {
-        const st = data.student || {};
-        const active = isActiveAccount(data);
-        const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "بدون اسم";
+      const filtered = studentsCache.filter((d) => {
+        if (String(d.schoolNum || "").trim() !== school) return false;
+        if (pin && String(d.teacherPin || "").trim() !== pin) return false;
+        if (studentNum && String(d.studentNum || "").trim() !== studentNum) return false;
+        return true;
+      });
+
+      $("students-count-label").textContent = `عدد النتائج: ${filtered.length} تلميذ`;
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">لا توجد حسابات مطابقة لهذه الأرقام.</div>`;
+        return;
+      }
+
+      filtered.forEach((d) => {
+        const st = d.student || {};
+        const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+        const active = d.emailVerified !== false;
         const row = document.createElement("div");
-        row.className = "acc-item";
+        row.className = "list-item";
         row.innerHTML = `
-          <div class="acc-main">
-            <strong>${name}<span class="badge ${active ? "on" : "off"}">${active ? "مفعّل" : "غير مفعّل"}</span></strong>
-            <small>مدرسة: ${data.schoolNum || "—"} | PIN: ${data.teacherPin || "—"} | تلميذ: ${data.studentNum || "—"}</small>
+          <div>
+            <strong class="text-sm text-[#0c3559]">${name} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "غير مفعّل"}</span></strong>
+            <div class="text-xs font-bold text-slate-500" dir="ltr">PIN: ${d.teacherPin || "—"} | تلميذ: ${d.studentNum || "—"}</div>
           </div>
         `;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "mini-btn teal";
-        btn.textContent = "فتح الحساب";
-        btn.disabled = !active;
-        btn.addEventListener("click", () => {
-          $("q-school").value = data.schoolNum || "";
-          $("q-pin").value = data.teacherPin || "";
-          $("q-student").value = data.studentNum || "";
-          lookupAccount(data.schoolNum, data.teacherPin, data.studentNum, false);
-        });
+        btn.className = "px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer";
+        btn.style.background = "var(--teal)";
+        btn.textContent = "عرض التلميذ";
+        btn.addEventListener("click", () => openStudentDetail(d, false));
         row.appendChild(btn);
         list.appendChild(row);
       });
     }
 
-    async function loadAllAccounts() {
+    async function fetchSchoolStudents(force = false) {
+      const school = cleanDigits($("st-school").value);
+      if (!school) {
+        studentsCache = [];
+        currentSchoolLoaded = "";
+        renderFilteredStudents();
+        return;
+      }
+      if (!force && school === currentSchoolLoaded) {
+        renderFilteredStudents();
+        return;
+      }
+
+      $("students-count-label").textContent = "جاري جلب تلاميذ المدرسة...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(200)));
-        allAccounts = snap.docs.map((doc) => ({ id: doc.id, data: doc.data() || {} }));
-        renderAccountsList();
+        const snap = await getDocs(query(collection(db, "parent_cards"), where("schoolNum", "==", school), limit(300)));
+        studentsCache = snap.docs.map((doc) => doc.data() || {});
+        currentSchoolLoaded = school;
+        renderFilteredStudents();
       } catch (err) {
-        showMsg("تعذر جلب قائمة الحسابات: " + (err.code || err.message), true);
+        $("students-count-label").textContent = "تعذر الجلب: " + (err.code || err.message);
       }
     }
 
-    $("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-pass").value);
-      } catch (err) {
-        showMsg("فشل الدخول: " + (err.code || err.message), true);
+    async function searchRoleBySchool(schoolInputId, listId, collectionsToTry, roleFilter) {
+      const school = cleanDigits($(schoolInputId).value);
+      const list = $(listId);
+      list.innerHTML = "";
+      if (!school) {
+        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">أدخل رقم المدرسة أولاً.</div>`;
+        return;
       }
+      list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">جاري البحث في قاعدة البيانات...</div>`;
+
+      const results = [];
+      for (const colName of collectionsToTry) {
+        try {
+          const snap = await getDocs(query(collection(db, colName), where("schoolNum", "==", school), limit(100)));
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            if (!roleFilter || !d.role || String(d.role).toLowerCase().includes(roleFilter)) {
+              results.push({ colName, ...d });
+            }
+          });
+        } catch (_) {}
+      }
+
+      list.innerHTML = "";
+      if (!results.length) {
+        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">لم يتم العثور على سجلات مرتبطة برقم المدرسة ${school}.</div>`;
+        return;
+      }
+
+      results.forEach((d) => {
+        const name = d.fullName || d.name || `${d.firstName || ""} ${d.lastName || ""}`.trim() || d.email || "حساب مسجل";
+        const pinTxt = d.pin || d.teacherPin ? ` | PIN: ${d.pin || d.teacherPin}` : "";
+        const emailTxt = d.email ? ` | ${d.email}` : "";
+        const phoneTxt = d.phone || (d.contacts && d.contacts.phone) || "";
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `
+          <div>
+            <strong class="text-sm text-[#0c3559]">${name}</strong>
+            <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || school}${pinTxt}${emailTxt}</div>
+          </div>
+          ${phoneTxt ? `<a href="tel:${phoneTxt}" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559]">📞 اتصال</a>` : ""}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // التبديل بين التبويبات
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        $("tab-students").classList.toggle("hidden", target !== "students");
+        $("tab-directors").classList.toggle("hidden", target !== "directors");
+        $("tab-teachers").classList.toggle("hidden", target !== "teachers");
+        $("student-detail-view").classList.add("hidden");
+        $("central-workspace").classList.remove("hidden");
+      });
     });
 
-    $("logout-btn").addEventListener("click", () => signOut(auth));
-    $("refresh-btn").addEventListener("click", loadAllAccounts);
-    $("filter-text").addEventListener("input", renderAccountsList);
-    $("filter-status").addEventListener("change", renderAccountsList);
-
-    $("lookup-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      lookupAccount($("q-school").value, $("q-pin").value, $("q-student").value, false);
+    // أحداث التصفية المتدرجة للتلاميذ
+    $("st-school").addEventListener("input", () => {
+      $("st-school").value = cleanDigits($("st-school").value);
+      fetchSchoolStudents(false);
     });
-
-    $("back-btn").addEventListener("click", () => {
-      $("account-view").classList.add("hidden");
-      $("embed-box").classList.remove("show");
-      $("file-embed-frame").src = "about:blank";
+    $("st-pin").addEventListener("input", () => {
+      $("st-pin").value = cleanDigits($("st-pin").value);
+      renderFilteredStudents();
     });
+    $("st-num").addEventListener("input", () => {
+      $("st-num").value = cleanDigits($("st-num").value);
+      renderFilteredStudents();
+    });
+    $("refresh-students-btn").addEventListener("click", () => fetchSchoolStudents(true));
 
-    $("close-embed-btn").addEventListener("click", () => {
-      $("embed-box").classList.remove("show");
-      $("file-embed-frame").src = "about:blank";
+    // أحداث المدراء والمعلمين
+    $("dir-search-btn").addEventListener("click", () =>
+      searchRoleBySchool("dir-school", "directors-list", ["directors", "users"], "director")
+    );
+    $("tch-search-btn").addEventListener("click", () =>
+      searchRoleBySchool("tch-school", "teachers-list", ["teachers", "users"], "teacher")
+    );
+
+    $("back-to-list-btn").addEventListener("click", () => {
+      $("student-detail-view").classList.add("hidden");
+      $("central-workspace").classList.remove("hidden");
     });
 
     $("copy-qr-btn").addEventListener("click", async () => {
       const val = $("qr-url-input").value;
       if (!val) return;
-      try { await navigator.clipboard.writeText(val); toast("تم نسخ رابط QR"); } catch (_) {}
+      try { await navigator.clipboard.writeText(val); } catch (_) {}
     });
 
+    // إظهار / إخفاء كلمة السر
+    $("toggle-password-btn").addEventListener("click", () => {
+      const p = $("auth-password");
+      const hidden = p.type === "password";
+      p.type = hidden ? "text" : "password";
+      $("toggle-password-btn").textContent = hidden ? "إخفاء" : "إظهار";
+    });
+
+    $("auth-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const cred = await signInWithEmailAndPassword(auth, REQUIRED_EMAIL, $("auth-password").value);
+        if ((cred.user?.email || "").trim().toLowerCase() !== REQUIRED_EMAIL) {
+          await signOut(auth);
+          return showAuthMsg("هذا الحساب غير معتمد.", true);
+        }
+        $("auth-password").value = "";
+        $("auth-msg").classList.add("hidden");
+      } catch (err) {
+        showAuthMsg("كلمة السر غير صحيحة أو تعذر الاتصال.", true);
+      }
+    });
+
+    $("auth-logout-btn").addEventListener("click", () => signOut(auth));
+
+    // دعم الفتح المباشر عبر كود QR
     const params = new URLSearchParams(window.location.search);
-    const isQrMode = params.get("qr") === "1";
+    const isQr = params.get("qr") === "1";
     const qrSchool = params.get("school") || "";
     const qrPin = params.get("pin") || "";
     const qrStudent = params.get("student") || "";
 
-    if (isQrMode && qrSchool && qrPin && qrStudent) {
-      $("admin-card").classList.add("hidden");
-      lookupAccount(qrSchool, qrPin, qrStudent, true);
+    if (isQr && qrSchool && qrPin && qrStudent) {
+      $("auth-panel").classList.add("hidden");
+      (async () => {
+        try {
+          const snap = await getDocs(query(
+            collection(db, "parent_cards"),
+            where("schoolNum", "==", cleanDigits(qrSchool)),
+            where("teacherPin", "==", cleanDigits(qrPin)),
+            where("studentNum", "==", cleanDigits(qrStudent))
+          ));
+          if (!snap.empty) {
+            openStudentDetail(snap.docs[0].data() || {}, true);
+          }
+        } catch (_) {}
+      })();
     } else {
-      onAuthStateChanged(auth, async (user) => {
-        const signed = Boolean(user);
-        $("login-form").classList.toggle("hidden", signed);
-        $("central-panel").classList.toggle("hidden", !signed);
-        $("logout-btn").classList.toggle("hidden", !signed);
-        if (!signed) {
-          $("account-view").classList.add("hidden");
-          allAccounts = [];
-          return;
+      onAuthStateChanged(auth, (user) => {
+        const ok = user && (user.email || "").trim().toLowerCase() === REQUIRED_EMAIL;
+        $("auth-top-info").classList.toggle("hidden", Boolean(ok));
+        $("auth-login-form").classList.toggle("hidden", Boolean(ok));
+        $("auth-session-bar").classList.toggle("hidden", !ok);
+        $("central-workspace").classList.toggle("hidden", !ok);
+        if (!ok) {
+          $("student-detail-view").classList.add("hidden");
         }
-        await loadAllAccounts();
       });
     }
   </script>
