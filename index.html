@@ -43,31 +43,15 @@
     }
 
     .auth-gate-screen {
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 18px;
+      min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 18px;
     }
     .auth-gate-card {
-      width: 100%;
-      max-width: 500px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: 0 20px 46px rgba(11, 45, 77, 0.14);
+      width: 100%; max-width: 500px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 20px 46px rgba(11, 45, 77, 0.14);
     }
     .auth-gate-brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: #f5f7fa;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 16px; background: #f5f7fa; border: 1px solid var(--border); margin-bottom: 14px;
     }
     .auth-gate-brand strong { font-size: 18px; color: var(--navy); display: block; }
     .auth-gate-brand span { font-size: 12px; color: var(--muted); font-weight: 700; }
@@ -456,7 +440,7 @@
           </a>
         </div>
         <div id="main-extra-contacts" class="gear-extra-list" style="display:none;"></div>
-        <div id="main-extra-summary" class="contact-summary-badges" style="display:none;"></div>
+        <div id="main-extra-summary" class="contact-summary-badges"></div>
       </section>
 
       <section id="result-card" class="result-card">
@@ -581,8 +565,14 @@
             <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل ولي الأمر</label>
             <input id="gear-guardian-email" type="email" dir="ltr" placeholder="parent@example.com" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
           </div>
+          <div class="profile-grid" style="margin-bottom:8px;">
+            <div class="profile-item full-width" style="padding:0;border:none;background:transparent;">
+              <label for="gear-gh-repo" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مستودع GitHub (المالك/الاسم)</label>
+              <input id="gear-gh-repo" type="text" dir="ltr" value="wadiaawadiaa930-png/wadiaa-apk" placeholder="owner/repo" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+            </div>
+          </div>
           <div style="margin-bottom:8px;">
-            <label for="gear-gh-token" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رمز GitHub (اختياري)</label>
+            <label for="gear-gh-token" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رمز GitHub (اختياري — يُفضّل إرساله عبر خادم/دالة)</label>
             <input id="gear-gh-token" type="password" dir="ltr" placeholder="ghp_..." style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
           </div>
 
@@ -640,10 +630,10 @@
               <button type="button" class="toggle-pass-btn" data-target="gear-confirm-password">إظهار</button>
             </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="gear-apply-local-btn" type="button" class="auth-submit-btn" style="flex:1;padding:9px;font-size:13px;background:var(--teal);">تأكيد وحفظ محلياً</button>
-            <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn" style="flex:1;padding:9px;font-size:13px;">تأكيد وحفظ في Firebase</button>
-          </div>
+
+          <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn" style="padding:10px;font-size:13.5px;background:var(--navy);">
+            تأكيد الحفظ (حذف البطاقة القديمة ومزامنة Firebase و GitHub)
+          </button>
         </div>
 
         <button id="parent-logout-btn" class="auth-logout-btn" type="button">تسجيل الخروج</button>
@@ -860,6 +850,7 @@
       doc,
       getDoc,
       setDoc,
+      deleteDoc,
       collection,
       query,
       where,
@@ -887,6 +878,7 @@
     const PREFS_KEY = "wadiaa_label_server_prefs_v1";
     const ADMIN_LOGS_KEY = "wadiaa_admin_access_logs_v1";
     const WELCOME_SEEN_PREFIX = "wadiaa_welcome_seen_v1_";
+    const DEFAULT_GITHUB_REPO = "wadiaawadiaa930-png/wadiaa-apk";
     const el = (id) => document.getElementById(id);
 
     const authFormsWrapper = el("parent-auth-forms-wrapper");
@@ -943,6 +935,11 @@
     function readSeqCache() { try { return JSON.parse(localStorage.getItem(SEQ_CACHE_KEY) || "{}"); } catch (_) { return {}; } }
     function writeSeqCache(map) { try { localStorage.setItem(SEQ_CACHE_KEY, JSON.stringify(map)); } catch (_) {} }
 
+    function resolveGitHubRepo() {
+      const raw = (el("gear-gh-repo")?.value || DEFAULT_GITHUB_REPO).trim();
+      return raw.includes("/") ? raw : DEFAULT_GITHUB_REPO;
+    }
+
     function formatTimestampAr(dateObj = new Date()) {
       try { return new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full", timeStyle: "medium" }).format(dateObj); }
       catch (_) { return dateObj.toISOString(); }
@@ -955,6 +952,17 @@
       const list = [el("gear-email-input")?.value, c4.email, el("gear-guardian-email")?.value, auth.currentUser?.email]
         .map((v) => String(v || "").trim().toLowerCase()).filter(Boolean);
       return Array.from(new Set(list));
+    }
+
+    function clearStudentQrCard() {
+      const card = el("result-card");
+      const holder = el("qr-holder");
+      const nameEl = el("result-name");
+      const badgesEl = el("result-badges");
+      if (holder) holder.innerHTML = "";
+      if (nameEl) nameEl.textContent = "";
+      if (badgesEl) badgesEl.textContent = "";
+      if (card) card.classList.remove("visible");
     }
 
     function renderStudentQrCard() {
@@ -971,29 +979,70 @@
       const uid = auth.currentUser?.uid || "";
 
       if (!schoolNum || !teacherPin || !studentNum) {
-        card.classList.remove("visible");
+        clearStudentQrCard();
         return;
       }
 
-      const qrPayload = JSON.stringify({
-        app: "WADIAA",
-        schoolNum,
-        teacherPin,
-        studentNum,
-        uid
-      });
-
+      const qrPayload = JSON.stringify({ app: "WADIAA", schoolNum, teacherPin, studentNum, uid });
       holder.innerHTML = "";
-      new QRCode(holder, {
-        text: qrPayload,
-        width: 82,
-        height: 82,
-        correctLevel: QRCode.CorrectLevel.M
-      });
+      new QRCode(holder, { text: qrPayload, width: 82, height: 82, correctLevel: QRCode.CorrectLevel.M });
 
       if (nameEl) nameEl.textContent = `${fullName} — رقم التلميذ #${studentNum}`;
       if (badgesEl) badgesEl.textContent = `المدرسة: ${schoolNum} • PIN المعلم: ${teacherPin}`;
       card.classList.add("visible");
+    }
+
+    async function syncRecordToGitHub({ token, repo, schoolNum, teacherPin, studentNum, uid, payload, fileNameHint = "" }) {
+      const ghToken = String(token || el("gear-gh-token")?.value || "").trim();
+      const targetRepo = String(repo || resolveGitHubRepo()).trim();
+      if (!ghToken) return { ok: false, skipped: true, message: "" };
+      try {
+        const safeSchool = cleanDigits(schoolNum) || "0";
+        const safePin = cleanDigits(teacherPin) || "0";
+        const safeStudent = String(studentNum || "pending").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const path = fileNameHint
+          ? `records/school_${safeSchool}/pin_${safePin}/${fileNameHint}`
+          : `records/school_${safeSchool}/pin_${safePin}/student_${safeStudent}_${uid || "guest"}.json`;
+        const apiUrl = `https://api.github.com/repos/${targetRepo}/contents/${path}`;
+        const headers = { "Authorization": `Bearer ${ghToken}`, "Content-Type": "application/json" };
+
+        let existingSha = "";
+        const headRes = await fetch(apiUrl, { headers });
+        if (headRes.ok) {
+          const headJson = await headRes.json();
+          existingSha = headJson.sha || "";
+        }
+
+        const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+        const res = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: `WADIAA sync: school=${safeSchool} pin=${safePin} student=${safeStudent}`,
+            content: contentB64,
+            ...(existingSha ? { sha: existingSha } : {})
+          })
+        });
+        return res.ok
+          ? { ok: true, message: ` وتم تحديث الملف في GitHub (${targetRepo}).` }
+          : { ok: false, message: ` (تعذر رفع ملف GitHub إلى ${targetRepo}).` };
+      } catch (_) {
+        return { ok: false, message: " (تعذر الاتصال بـ GitHub)." };
+      }
+    }
+
+    async function deleteOldParentCardsForUser(uid, keepDocId = "") {
+      try {
+        const q = query(collection(db, "parent_cards"), where("parentUid", "==", uid));
+        const snap = await getDocs(q);
+        const deletions = [];
+        snap.forEach((docSnap) => {
+          if (docSnap.id !== keepDocId) {
+            deletions.push(deleteDoc(doc(db, "parent_cards", docSnap.id)));
+          }
+        });
+        await Promise.allSettled(deletions);
+      } catch (_) {}
     }
 
     async function sendGuardianEmailNotification({ eventType, eventLabelAr, extra = {} }) {
@@ -1023,7 +1072,6 @@
         }, { merge: true });
       } catch (_) {}
 
-      // إرسال فعلي عبر Webhook / Worker إن تم ضبطه
       const webhookUrl = String(window.WADIAA_EMAIL_WEBHOOK_URL || "").trim();
       if (webhookUrl && recipients.length) {
         try {
@@ -1049,6 +1097,15 @@
         eventType: `admin_${action}`,
         eventLabelAr: opts.label || labelMap[action] || "إشعار مسح من طرف الإدارة",
         extra: { scannerName: opts.scannerName || "الإدارة" }
+      });
+      await syncRecordToGitHub({
+        repo: resolveGitHubRepo(),
+        schoolNum: entry.schoolNum,
+        teacherPin: entry.teacherPin,
+        studentNum: entry.studentNum,
+        uid: auth.currentUser?.uid || "guest",
+        fileNameHint: `scan_${Date.now()}.json`,
+        payload: entry
       });
       showToast(`${entry.eventLabelAr} — ${entry.timestampAr}`);
       return entry;
@@ -1248,7 +1305,10 @@
       if (wVal) chips.push(`💬 واتساب (${wOwn}): ${wVal}`);
       if (eVal) chips.push(`✉️ إيميل (${eOwn}): ${eVal}`);
       if (mVal) chips.push(`📍 خريطة: ${mVal}`);
-      box.innerHTML = chips.map((c) => `<span class="contact-owner-chip">${c}</span>`).join("");
+      const html = chips.map((c) => `<span class="contact-owner-chip">${c}</span>`).join("");
+      box.innerHTML = html;
+      const mainBox = el("main-extra-summary");
+      if (mainBox) mainBox.innerHTML = html;
     }
 
     async function verifyAccountPassword(password) {
@@ -1315,26 +1375,25 @@
       return { schoolNum, teacherPin, email, student, parents, medical, contacts4 };
     }
 
-    el("gear-apply-local-btn")?.addEventListener("click", async () => {
-      const pw = el("gear-confirm-password")?.value || "";
-      const check = await verifyAccountPassword(pw);
-      if (!check.ok) return setMsg(check.error, true);
-
-      const user = auth.currentUser;
-      const g = collectGearData(user?.email || "");
-      const studentNum = await computeNextStudentNum(g.schoolNum, g.teacherPin, el("gear-student-num")?.value || "");
-      applyGearFieldsToMainView({ ...g, studentNum });
-      savePrefsLocal({
-        studentNum,
-        guardianEmail: g.email,
-        contacts4: g.contacts4,
-        homeMaps: g.contacts4.homeMaps
-      });
-      renderFourContactSummary("gear", "gear-extra-summary");
-      syncContactLinks();
-      if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
-      setMsg("تم تأكيد كلمة مرور الإيميل وتطبيق التعديلات محلياً.", false);
-    });
+    async function loadBestParentCard(uid, cardDocId = "") {
+      if (cardDocId) {
+        const direct = await getDoc(doc(db, "parent_cards", cardDocId)).catch(() => null);
+        if (direct && direct.exists()) return direct.data() || {};
+      }
+      const q = query(collection(db, "parent_cards"), where("parentUid", "==", uid));
+      const snap = await getDocs(q).catch(() => null);
+      if (snap && !snap.empty) {
+        let best = snap.docs[0].data() || {};
+        snap.forEach((d) => {
+          const cur = d.data() || {};
+          const curScore = Object.keys(cur.contacts || {}).length + Object.keys(cur.student || {}).length;
+          const bestScore = Object.keys(best.contacts || {}).length + Object.keys(best.student || {}).length;
+          if (curScore >= bestScore) best = cur;
+        });
+        return best;
+      }
+      return {};
+    }
 
     signupForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1418,6 +1477,7 @@
 
         applyGearFieldsToMainView({ schoolNum, teacherPin, studentNum: "", student, parents, medical });
         savePrefsLocal({ studentNum: "", guardianEmail: email, contacts4: contacts, homeMaps: contacts.homeMaps });
+        renderFourContactSummary("gear", "gear-extra-summary");
         syncContactLinks();
         showOneTimeWelcomeIfNeeded(cred.user.uid);
         setMsg("تم إنشاء الحساب وإرسال رابط التأكيد إلى الإيميل. سيتم توليد رقم التلميذ تلقائياً بعد تأكيد الحساب.", false);
@@ -1445,9 +1505,11 @@
         ? `${schoolNum}_${teacherPin}_${studentNum}_${user.uid}`
         : (pd.cardDocId || `${schoolNum}_${teacherPin}_pending_${user.uid}`);
 
-      let cardData = {};
-      const cSnap = await getDoc(doc(db, "parent_cards", cardDocId)).catch(() => null);
-      if (cSnap && cSnap.exists()) cardData = cSnap.data() || {};
+      const cardData = await loadBestParentCard(user.uid, cardDocId);
+      const student = cardData.student || {};
+      const parents = cardData.parents || {};
+      const medical = cardData.medical || {};
+      const contacts = cardData.contacts || {};
 
       await setDoc(userRef, {
         schoolNum, teacherPin, studentNum, emailVerified: true, cardDocId, updatedAt: serverTimestamp()
@@ -1457,6 +1519,7 @@
         parentUid: user.uid,
         parentEmail: (user.email || "").toLowerCase(),
         schoolNum, teacherPin, studentNum, emailVerified: true,
+        student, parents, medical, contacts,
         updatedAt: serverTimestamp()
       }, { merge: true });
 
@@ -1468,42 +1531,44 @@
       if (el("parent-school-num")) el("parent-school-num").value = schoolNum;
       if (el("parent-teacher-pin")) el("parent-teacher-pin").value = teacherPin;
 
-      if (cardData.student) {
-        if (el("gear-first-name")) el("gear-first-name").value = cardData.student.firstName || "";
-        if (el("gear-last-name")) el("gear-last-name").value = cardData.student.lastName || "";
-        if (el("gear-dob")) el("gear-dob").value = cardData.student.dob || "";
-        if (el("gear-birth-place")) el("gear-birth-place").value = cardData.student.birthPlace || "";
-        if (el("first-name-input")) el("first-name-input").value = cardData.student.firstName || "";
-        if (el("last-name-input")) el("last-name-input").value = cardData.student.lastName || "";
-        if (el("dob-input")) el("dob-input").value = cardData.student.dob || "";
-        if (el("birth-place-input")) el("birth-place-input").value = cardData.student.birthPlace || "";
-      }
-      if (cardData.parents) {
-        if (el("gear-father-name")) el("gear-father-name").value = cardData.parents.fatherName || "";
-        if (el("gear-mother-first")) el("gear-mother-first").value = cardData.parents.motherFirstName || "";
-        if (el("gear-mother-last")) el("gear-mother-last").value = cardData.parents.motherLastName || "";
-        if (el("father-name-input")) el("father-name-input").value = cardData.parents.fatherName || "";
-        if (el("mother-first-name-input")) el("mother-first-name-input").value = cardData.parents.motherFirstName || "";
-        if (el("mother-last-name-input")) el("mother-last-name-input").value = cardData.parents.motherLastName || "";
-      }
-      if (cardData.medical) {
-        if (el("gear-blood-type")) el("gear-blood-type").value = cardData.medical.bloodType || "";
-        if (el("gear-allergy")) el("gear-allergy").value = cardData.medical.allergy || "";
-        if (el("gear-diseases")) el("gear-diseases").value = cardData.medical.diseases || "";
-        if (el("blood-type-input")) el("blood-type-input").value = cardData.medical.bloodType || "";
-        if (el("allergy-input")) el("allergy-input").value = cardData.medical.allergy || "";
-        if (el("diseases-input")) el("diseases-input").value = cardData.medical.diseases || "";
-      }
-      if (cardData.contacts) {
-        if (el("gear-phone-input")) el("gear-phone-input").value = cardData.contacts.phone || "";
-        if (el("gear-phone-owner")) el("gear-phone-owner").value = cardData.contacts.phoneOwner || "father";
-        if (el("gear-whatsapp-input")) el("gear-whatsapp-input").value = cardData.contacts.whatsapp || "";
-        if (el("gear-whatsapp-owner")) el("gear-whatsapp-owner").value = cardData.contacts.whatsappOwner || "father";
-        if (el("gear-email-input")) el("gear-email-input").value = cardData.contacts.email || "";
-        if (el("gear-email-owner")) el("gear-email-owner").value = cardData.contacts.emailOwner || "father";
-        if (el("gear-home-maps")) el("gear-home-maps").value = cardData.contacts.homeMaps || "";
-        savePrefsLocal({ studentNum, guardianEmail: cardData.contacts.email || user.email || "", contacts4: cardData.contacts, homeMaps: cardData.contacts.homeMaps || "" });
-      }
+      if (el("gear-first-name")) el("gear-first-name").value = student.firstName || "";
+      if (el("gear-last-name")) el("gear-last-name").value = student.lastName || "";
+      if (el("gear-dob")) el("gear-dob").value = student.dob || "";
+      if (el("gear-birth-place")) el("gear-birth-place").value = student.birthPlace || "";
+      if (el("first-name-input")) el("first-name-input").value = student.firstName || "";
+      if (el("last-name-input")) el("last-name-input").value = student.lastName || "";
+      if (el("dob-input")) el("dob-input").value = student.dob || "";
+      if (el("birth-place-input")) el("birth-place-input").value = student.birthPlace || "";
+
+      if (el("gear-father-name")) el("gear-father-name").value = parents.fatherName || "";
+      if (el("gear-mother-first")) el("gear-mother-first").value = parents.motherFirstName || "";
+      if (el("gear-mother-last")) el("gear-mother-last").value = parents.motherLastName || "";
+      if (el("father-name-input")) el("father-name-input").value = parents.fatherName || "";
+      if (el("mother-first-name-input")) el("mother-first-name-input").value = parents.motherFirstName || "";
+      if (el("mother-last-name-input")) el("mother-last-name-input").value = parents.motherLastName || "";
+
+      if (el("gear-blood-type")) el("gear-blood-type").value = medical.bloodType || "";
+      if (el("gear-allergy")) el("gear-allergy").value = medical.allergy || "";
+      if (el("gear-diseases")) el("gear-diseases").value = medical.diseases || "";
+      if (el("blood-type-input")) el("blood-type-input").value = medical.bloodType || "";
+      if (el("allergy-input")) el("allergy-input").value = medical.allergy || "";
+      if (el("diseases-input")) el("diseases-input").value = medical.diseases || "";
+
+      if (el("gear-phone-input")) el("gear-phone-input").value = contacts.phone || "";
+      if (el("gear-phone-owner")) el("gear-phone-owner").value = contacts.phoneOwner || "father";
+      if (el("gear-whatsapp-input")) el("gear-whatsapp-input").value = contacts.whatsapp || "";
+      if (el("gear-whatsapp-owner")) el("gear-whatsapp-owner").value = contacts.whatsappOwner || "father";
+      if (el("gear-email-input")) el("gear-email-input").value = contacts.email || "";
+      if (el("gear-email-owner")) el("gear-email-owner").value = contacts.emailOwner || "father";
+      if (el("gear-home-maps")) el("gear-home-maps").value = contacts.homeMaps || "";
+
+      savePrefsLocal({
+        studentNum,
+        guardianEmail: contacts.email || user.email || "",
+        contacts4: contacts,
+        homeMaps: contacts.homeMaps || ""
+      });
+      renderFourContactSummary("gear", "gear-extra-summary");
       renderStudentQrCard();
       syncContactLinks();
       return true;
@@ -1557,58 +1622,51 @@
 
       const g = collectGearData(user.email || "");
       const studentNum = await computeNextStudentNum(g.schoolNum, g.teacherPin, el("gear-student-num")?.value || "");
-      const cardDocId = `${g.schoolNum}_${g.teacherPin}_${studentNum}_${user.uid}`;
+      const newCardDocId = `${g.schoolNum}_${g.teacherPin}_${studentNum}_${user.uid}`;
+
+      clearStudentQrCard();
+      await deleteOldParentCardsForUser(user.uid, "");
 
       await setDoc(doc(db, "parent_users", user.uid), {
         uid: user.uid, email: (user.email || "").toLowerCase(), appRole: "parent",
         schoolNum: g.schoolNum, teacherPin: g.teacherPin, studentNum, emailVerified: true,
-        cardDocId, updatedAt: serverTimestamp()
+        cardDocId: newCardDocId, updatedAt: serverTimestamp()
       }, { merge: true });
 
-      await setDoc(doc(db, "parent_cards", cardDocId), {
+      await setDoc(doc(db, "parent_cards", newCardDocId), {
         parentUid: user.uid, parentEmail: (user.email || "").toLowerCase(), appRole: "parent",
         schoolNum: g.schoolNum, teacherPin: g.teacherPin, studentNum, emailVerified: true,
         student: g.student, parents: g.parents, medical: g.medical, contacts: g.contacts4,
         updatedAt: serverTimestamp()
-      }, { merge: true });
+      });
 
       const ghToken = (el("gear-gh-token")?.value || "").trim();
-      let ghMsg = "";
-      if (ghToken) {
-        try {
-          const payload = { parentUid: user.uid, schoolNum: g.schoolNum, teacherPin: g.teacherPin, studentNum, ...g, updatedAt: new Date().toISOString() };
-          const repo = "wadiaa-cloud/wadiaa-records";
-          const path = `records/school_${g.schoolNum}/pin_${g.teacherPin}/student_${studentNum}_${user.uid}.json`;
-          const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
-          const headers = { "Authorization": `Bearer ${ghToken}`, "Content-Type": "application/json" };
-          let existingSha = "";
-          const headRes = await fetch(apiUrl, { headers });
-          if (headRes.ok) {
-            const headJson = await headRes.json();
-            existingSha = headJson.sha || "";
-          }
-          const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
-          const res = await fetch(apiUrl, {
-            method: "PUT",
-            headers,
-            body: JSON.stringify({
-              message: `WADIAA record: school=${g.schoolNum} pin=${g.teacherPin} student=${studentNum}`,
-              content: contentB64,
-              ...(existingSha ? { sha: existingSha } : {})
-            })
-          });
-          ghMsg = res.ok ? " وتم تحديث الملف في GitHub." : " (تعذر رفع ملف GitHub).";
-        } catch (_) {
-          ghMsg = " (تعذر الاتصال بـ GitHub).";
-        }
-      }
+      const ghRepo = resolveGitHubRepo();
+      const ghPayload = {
+        parentUid: user.uid,
+        schoolNum: g.schoolNum,
+        teacherPin: g.teacherPin,
+        studentNum,
+        ...g,
+        updatedAt: new Date().toISOString()
+      };
+      const ghRes = await syncRecordToGitHub({
+        token: ghToken,
+        repo: ghRepo,
+        schoolNum: g.schoolNum,
+        teacherPin: g.teacherPin,
+        studentNum,
+        uid: user.uid,
+        payload: ghPayload
+      });
 
       applyGearFieldsToMainView({ ...g, studentNum });
       savePrefsLocal({ studentNum, guardianEmail: g.email, contacts4: g.contacts4, homeMaps: g.contacts4.homeMaps });
       renderFourContactSummary("gear", "gear-extra-summary");
+      renderStudentQrCard();
       syncContactLinks();
       if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
-      setMsg(`تم تأكيد كلمة مرور الإيميل والحفظ في Firebase برقم التلميذ (${studentNum}).${ghMsg}`, false);
+      setMsg(`تم حذف البطاقة القديمة وإعادة إنشائها في Firebase برقم (${studentNum}).${ghRes.message}`, false);
     });
 
     el("parent-logout-btn")?.addEventListener("click", async () => {
