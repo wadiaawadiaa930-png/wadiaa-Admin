@@ -144,7 +144,6 @@
         <div class="flex items-center gap-2 flex-wrap">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 shrink-0"></span>
           <span class="text-xs font-extrabold text-emerald-950">متصل بالإدارة المركزية</span>
-          <span id="email-verified-badge" class="badge-off">غير مفعّل</span>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="refresh-token-btn" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">تحديث الصلاحية</button>
@@ -535,7 +534,6 @@
     let allStudentsCache = [];
     let allStudentsLoaded = false;
     let isLoadingAllStudents = false;
-    let isEmailVerifiedClaim = false;
     const publicCardCache = new Map();
 
     function resetMemoryCaches() {
@@ -548,24 +546,16 @@
       schoolStudentsCache = [];
       allStudentsCache = [];
       allStudentsLoaded = false;
-      isEmailVerifiedClaim = false;
     }
 
     async function syncTokenClaims(user, force = true) {
-      if (!user) {
-        isEmailVerifiedClaim = false;
-        return false;
-      }
+      if (!user) return false;
       try {
         const res = await user.getIdTokenResult(force);
-        isEmailVerifiedClaim = Boolean(user.emailVerified || (res && res.claims && res.claims.email_verified === true));
+        return Boolean(user.emailVerified || (res && res.claims && res.claims.email_verified === true));
       } catch (_) {
-        isEmailVerifiedClaim = Boolean(user.emailVerified);
+        return Boolean(user.emailVerified);
       }
-      const badge = $("email-verified-badge");
-      badge.className = isEmailVerifiedClaim ? "badge-on" : "badge-off";
-      badge.textContent = isEmailVerifiedClaim ? "البريد مفعّل" : "البريد غير مفعّل";
-      return isEmailVerifiedClaim;
     }
 
     async function runWithPermissionRetry(fn) {
@@ -583,7 +573,7 @@
     function formatFirestoreError(err) {
       const code = err && err.code ? err.code : "";
       if (code === "permission-denied") {
-        return "permission-denied (تحقق من نشر قواعد Firestore وتفعيل البريد في Firebase Auth ثم اضغط تحديث الصلاحية)";
+        return "permission-denied (تحقق من نشر قواعد Firestore ثم اضغط تحديث الصلاحية)";
       }
       return code || (err && err.message) || "خطأ غير معروف";
     }
@@ -766,7 +756,7 @@
       const user = auth.currentUser;
       if (!user) return;
       try {
-        const verified = await syncTokenClaims(user, true);
+        await syncTokenClaims(user, true);
         teachersLoaded = false;
         allStudentsLoaded = false;
         currentSchoolLoaded = "";
@@ -774,9 +764,7 @@
         if (!$("tab-teachers").classList.contains("hidden")) {
           await loadTeachersList(true);
         }
-        showWorkspaceMsg(verified
-          ? "تم تحديث الصلاحية وإعادة تحميل البيانات."
-          : "تم تحديث التوكن، لكن البريد ما زال يظهر غير مفعّل في Firebase Auth.");
+        showWorkspaceMsg("تم تحديث الصلاحية وإعادة تحميل البيانات.");
       } catch (err) {
         showWorkspaceMsg("تعذر تحديث الصلاحية: " + formatFirestoreError(err), true);
       }
@@ -1423,12 +1411,8 @@
         $("sticky-students-summary").classList.toggle("hidden", !ok);
         $("central-workspace").classList.toggle("hidden", !ok);
         if (ok) {
-          const verified = await syncTokenClaims(user, true);
-          if (!verified) {
-            showWorkspaceMsg("البريد الإلكتروني يظهر غير مفعّل في التوكن؛ إن كان مفعّلاً في Firebase Auth فاضغط «تحديث الصلاحية» أو تأكد من نشر قواعد Firestore.", true);
-          } else {
-            $("workspace-msg").classList.add("hidden");
-          }
+          await syncTokenClaims(user, true);
+          $("workspace-msg").classList.add("hidden");
           refreshCollectionCounts();
           if (!$("tab-teachers").classList.contains("hidden")) {
             loadTeachersList(true);
