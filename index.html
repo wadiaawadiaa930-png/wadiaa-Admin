@@ -204,7 +204,7 @@
           <div class="space-y-1">
             <label for="st-name-search" class="block text-xs font-extrabold" style="color: var(--navy);">بحث مباشر بالاسم واللقب</label>
             <div class="flex gap-2">
-              <input id="st-name-search" type="text" placeholder="اكتب الاسم أو اللقب للبحث عن التلاميذ..."
+              <input id="st-name-search" type="text" placeholder="اكتب الاسم أو اللقب للبحث عن التلاميذ بدون أرقام..."
                 class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border);" />
               <button id="refresh-students-btn" type="button" class="px-3.5 py-2 rounded-xl border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer shrink-0" style="border-color: var(--border);">تحديث</button>
             </div>
@@ -217,19 +217,19 @@
                 class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
             </div>
             <div class="space-y-1">
-              <label for="st-pin" class="block text-xs font-extrabold" style="color: var(--navy);">2. رقم PIN (اختياري)</label>
+              <label for="st-pin" class="block text-xs font-extrabold" style="color: var(--navy);">2. رقم PIN</label>
               <input id="st-pin" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 01"
                 class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
             </div>
             <div class="space-y-1">
-              <label for="st-num" class="block text-xs font-extrabold" style="color: var(--navy);">3. رقم التلميذ (اختياري)</label>
+              <label for="st-num" class="block text-xs font-extrabold" style="color: var(--navy);">3. رقم التلميذ</label>
               <input id="st-num" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 0001"
                 class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
             </div>
           </div>
 
           <div class="text-xs font-bold text-slate-600">
-            <span id="students-count-label">أدخل رقم المدرسة لعرض جميع تلاميذها أو اكتب اسماً للبحث</span>
+            <span id="students-count-label">اكتب اسماً للبحث مباشرة أو أدخل رقم المدرسة لعرض تلاميذها</span>
           </div>
         </div>
         <div id="students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
@@ -299,6 +299,12 @@
               <span class="block text-[11px] font-bold text-slate-600">مخصصة للتلاميذ فقط ولا تمس حسابات المعلمين أو المدراء</span>
             </div>
             <span id="all-students-status" class="text-[11px] font-extrabold text-rose-900">جاهز</span>
+          </div>
+
+          <div class="space-y-1">
+            <label for="all-students-search" class="block text-xs font-extrabold text-rose-950">بحث مباشر بالاسم أو اللقب</label>
+            <input id="all-students-search" type="text" placeholder="اكتب الاسم أو اللقب لتصفية الحسابات..."
+              class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border);" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -466,6 +472,8 @@
     let pinStudentsCache = [];
     let schoolStudentsCache = [];
     let allStudentsCache = [];
+    let allStudentsLoaded = false;
+    let isLoadingAllStudents = false;
 
     function showAuthMsg(text, isErr = false) {
       const m = $("auth-msg");
@@ -716,6 +724,24 @@
       $("student-detail-view").classList.remove("hidden");
     }
 
+    async function ensureGlobalStudentsIndex(force = false) {
+      if (allStudentsLoaded && !force) return allStudentsCache;
+      if (isLoadingAllStudents) return allStudentsCache;
+      isLoadingAllStudents = true;
+      $("students-count-label").textContent = "جاري تحميل التلاميذ للبحث...";
+      try {
+        const snap = await getDocs(query(collection(db, "parent_cards"), limit(1500)));
+        allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
+        allStudentsLoaded = true;
+        return allStudentsCache;
+      } catch (err) {
+        $("students-count-label").textContent = "تعذر الجلب: " + (err.code || err.message);
+        return allStudentsCache;
+      } finally {
+        isLoadingAllStudents = false;
+      }
+    }
+
     function renderFilteredStudents() {
       const school = cleanDigits($("st-school").value);
       const pin = cleanDigits($("st-pin").value);
@@ -724,10 +750,20 @@
       const list = $("students-list");
       list.innerHTML = "";
 
-      const filtered = studentsCache.filter((item) => {
-        const d = item.data;
+      const hasAnyFilter = Boolean(school || pin || studentNum || nameQuery);
+      if (!hasAnyFilter) {
+        $("students-count-label").textContent = "اكتب اسماً للبحث مباشرة أو أدخل رقم المدرسة لعرض تلاميذها";
+        return;
+      }
+
+      const source = school && !nameQuery && !pin && !studentNum && school === currentSchoolLoaded
+        ? studentsCache
+        : (allStudentsLoaded ? allStudentsCache : studentsCache);
+
+      const filtered = source.filter((item) => {
+        const d = item.data || {};
         const st = d.student || {};
-        const fullName = normText(`${st.firstName || ""} ${st.lastName || ""}`);
+        const fullName = normText(`${st.firstName || ""} ${st.lastName || ""} ${d.fullName || ""}`);
         if (school && cleanDigits(d.schoolNum) !== school) return false;
         if (pin && cleanDigits(d.teacherPin) !== pin) return false;
         if (studentNum && cleanDigits(d.studentNum) !== studentNum) return false;
@@ -741,10 +777,10 @@
         return;
       }
 
-      filtered.forEach((item) => {
-        const d = item.data;
+      filtered.slice(0, 100).forEach((item) => {
+        const d = item.data || {};
         const st = d.student || {};
-        const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+        const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || d.fullName || "تلميذ بدون اسم";
         const active = isStudentActive(d);
         const row = document.createElement("div");
         row.className = "list-item";
@@ -767,11 +803,20 @@
 
     async function fetchSchoolStudents(force = false) {
       const school = cleanDigits($("st-school").value);
+      const pin = cleanDigits($("st-pin").value);
+      const studentNum = cleanDigits($("st-num").value);
+      const nameQuery = normText($("st-name-search").value);
+
+      if (nameQuery || pin || studentNum) {
+        await ensureGlobalStudentsIndex(force);
+        renderFilteredStudents();
+        return;
+      }
+
       if (!school) {
         studentsCache = [];
         currentSchoolLoaded = "";
         renderFilteredStudents();
-        $("students-count-label").textContent = "أدخل رقم المدرسة لعرض جميع تلاميذها أو اكتب اسماً للبحث";
         return;
       }
       if (!force && school === currentSchoolLoaded) {
@@ -912,12 +957,27 @@
 
     function renderAllStudentsList() {
       const list = $("all-students-list");
+      const qText = normText($("all-students-search").value);
       list.innerHTML = "";
       if (!allStudentsCache.length) {
         list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">لا توجد حسابات تلاميذ معروضة.</div>`;
         return;
       }
-      allStudentsCache.forEach((item) => {
+      const filtered = allStudentsCache.filter((item) => {
+        if (!qText) return true;
+        const d = item.data || {};
+        const st = d.student || {};
+        const fullName = normText(`${st.firstName || ""} ${st.lastName || ""} ${d.fullName || ""} ${d.schoolNum || ""} ${d.studentNum || ""}`);
+        return fullName.includes(qText);
+      });
+      $("all-students-status").textContent = qText
+        ? `النتائج: ${filtered.length} / ${allStudentsCache.length}`
+        : `عدد التلاميذ: ${allStudentsCache.length}`;
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">لا توجد حسابات مطابقة للبحث.</div>`;
+        return;
+      }
+      filtered.slice(0, 150).forEach((item) => {
         list.appendChild(buildStudentToggleRow(item, true, "تحكم كل التلاميذ"));
       });
     }
@@ -925,8 +985,9 @@
     async function loadAllStudents() {
       $("all-students-status").textContent = "جاري التحميل...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(1000)));
+        const snap = await getDocs(query(collection(db, "parent_cards"), limit(1500)));
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
+        allStudentsLoaded = true;
         $("all-students-status").textContent = `عدد التلاميذ: ${allStudentsCache.length}`;
         renderAllStudentsList();
       } catch (err) {
@@ -944,12 +1005,14 @@
         const snap = await getDocs(collection(db, "parent_cards"));
         if (snap.empty) {
           allStudentsCache = [];
+          allStudentsLoaded = true;
           renderAllStudentsList();
           $("all-students-status").textContent = "0 تلميذ";
           return showWorkspaceMsg("لا توجد حسابات تلاميذ مسجلة.", true);
         }
 
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
+        allStudentsLoaded = true;
         const count = await applyBatchStudentSuspension(snap.docs, targetActive);
         $("all-students-status").textContent = `${targetActive ? "مفعّل" : "موقوف"} (${count})`;
         refreshCollectionCounts();
@@ -1044,11 +1107,33 @@
 
     $("workspace-logout-btn").addEventListener("click", () => signOut(auth));
 
-    $("st-school").addEventListener("input", () => { $("st-school").value = cleanDigits($("st-school").value); fetchSchoolStudents(false); });
-    $("st-pin").addEventListener("input", () => { $("st-pin").value = cleanDigits($("st-pin").value); renderFilteredStudents(); });
-    $("st-num").addEventListener("input", () => { $("st-num").value = cleanDigits($("st-num").value); renderFilteredStudents(); });
-    $("st-name-search").addEventListener("input", renderFilteredStudents);
-    $("refresh-students-btn").addEventListener("click", () => fetchSchoolStudents(true));
+    $("st-school").addEventListener("input", () => {
+      $("st-school").value = cleanDigits($("st-school").value);
+      fetchSchoolStudents(false);
+    });
+    $("st-pin").addEventListener("input", async () => {
+      $("st-pin").value = cleanDigits($("st-pin").value);
+      if ($("st-pin").value && !allStudentsLoaded) await ensureGlobalStudentsIndex(false);
+      renderFilteredStudents();
+    });
+    $("st-num").addEventListener("input", async () => {
+      $("st-num").value = cleanDigits($("st-num").value);
+      if ($("st-num").value && !allStudentsLoaded) await ensureGlobalStudentsIndex(false);
+      renderFilteredStudents();
+    });
+    $("st-name-search").addEventListener("input", async () => {
+      const qVal = $("st-name-search").value.trim();
+      if (qVal && !allStudentsLoaded) await ensureGlobalStudentsIndex(false);
+      renderFilteredStudents();
+    });
+    $("refresh-students-btn").addEventListener("click", () => {
+      const hasExtra = Boolean(normText($("st-name-search").value) || cleanDigits($("st-pin").value) || cleanDigits($("st-num").value));
+      if (hasExtra) {
+        ensureGlobalStudentsIndex(true).then(renderFilteredStudents);
+      } else {
+        fetchSchoolStudents(true);
+      }
+    });
     $("refresh-counts-btn").addEventListener("click", refreshCollectionCounts);
 
     $("tch-name-search").addEventListener("input", renderTeachersList);
@@ -1058,6 +1143,13 @@
     $("school-enable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(true));
     $("school-disable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(false));
 
+    $("all-students-search").addEventListener("input", async () => {
+      if (!allStudentsLoaded && !isLoadingAllStudents) {
+        await loadAllStudents();
+        return;
+      }
+      renderAllStudentsList();
+    });
     $("all-students-load-btn").addEventListener("click", loadAllStudents);
     $("all-students-enable-btn").addEventListener("click", () => setAllStudentsState(true));
     $("all-students-disable-btn").addEventListener("click", () => setAllStudentsState(false));
