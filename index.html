@@ -59,7 +59,7 @@
       background: #fff;
       color: var(--navy);
       cursor: pointer;
-      transition: 0.15s ease;
+      transition: 0.12s ease;
       white-space: nowrap;
       text-align: center;
     }
@@ -109,7 +109,7 @@
       font-size: 0.8rem;
       font-weight: 800;
       text-decoration: none;
-      transition: 0.15s ease;
+      transition: 0.12s ease;
     }
     .contact-btn:hover:not(.off) {
       background: #eef4f9;
@@ -139,7 +139,6 @@
       </p>
     </header>
 
-    <!-- شريط إجمالي التلاميذ الثابت بعد الدخول -->
     <section id="sticky-students-summary" class="hidden rounded-2xl border bg-slate-50/90 p-3.5 space-y-2.5" style="border-color: var(--border);">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2">
@@ -158,7 +157,6 @@
       </div>
     </section>
 
-    <!-- بوابة الدخول -->
     <section id="auth-panel" class="rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
       <div id="auth-top-info" class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border);">
         <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">مقفل</span>
@@ -187,7 +185,6 @@
       <p id="auth-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
     </section>
 
-    <!-- الواجهة الرئيسية (4 خانات في صف واحد) -->
     <section id="central-workspace" class="hidden space-y-4">
       <div class="tabs-row">
         <button type="button" class="tab-btn active" data-tab="students">التلاميذ</button>
@@ -198,13 +195,12 @@
 
       <p id="workspace-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
 
-      <!-- 1) خانة التلاميذ -->
       <div id="tab-students" class="space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-3" style="border-color: var(--border);">
           <div class="space-y-1">
-            <label for="st-name-search" class="block text-xs font-extrabold" style="color: var(--navy);">بحث مباشر بالاسم واللقب</label>
+            <label for="st-name-search" class="block text-xs font-extrabold" style="color: var(--navy);">بحث بالاسم واللقب (داخل المدرسة المحددة أو بعد التحميل)</label>
             <div class="flex gap-2">
-              <input id="st-name-search" type="text" placeholder="اكتب الاسم أو اللقب للبحث عن التلاميذ بدون أرقام..."
+              <input id="st-name-search" type="text" placeholder="اكتب الاسم أو اللقب..."
                 class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border);" />
               <button id="refresh-students-btn" type="button" class="px-3.5 py-2 rounded-xl border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer shrink-0" style="border-color: var(--border);">تحديث</button>
             </div>
@@ -228,14 +224,14 @@
             </div>
           </div>
 
-          <div class="text-xs font-bold text-slate-600">
-            <span id="students-count-label">اكتب اسماً للبحث مباشرة أو أدخل رقم المدرسة لعرض تلاميذها</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap text-xs font-bold text-slate-600">
+            <span id="students-count-label">أدخل رقم المدرسة لعرض تلاميذها بسرعة، أو اضغط «تحميل الكل» للبحث الشامل</span>
+            <button id="load-global-search-btn" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">تحميل الكل للبحث</button>
           </div>
         </div>
         <div id="students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 2) خانة المعلمين -->
       <div id="tab-teachers" class="hidden space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/80 space-y-3" style="border-color: var(--border);">
           <div class="space-y-1">
@@ -267,7 +263,6 @@
         <div id="pin-students-list" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 3) خانة بالمدرسة -->
       <div id="tab-school-control" class="hidden space-y-3">
         <div class="rounded-2xl border border-amber-300 p-3.5 bg-amber-50/50 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -290,7 +285,6 @@
         <div id="school-students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 4) خانة كل التلاميذ -->
       <div id="tab-all-students-control" class="hidden space-y-3">
         <div class="rounded-2xl border border-rose-300 p-3.5 bg-rose-50/40 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -318,7 +312,6 @@
       </div>
     </section>
 
-    <!-- ملف التلميذ -->
     <section id="student-detail-view" class="hidden space-y-4 pt-2 border-t" style="border-color: var(--border);">
       <div id="detail-controls-bar" class="flex items-center justify-between gap-2 flex-wrap bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
         <div>
@@ -385,6 +378,14 @@
     const $ = (id) => document.getElementById(id);
     const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
     const normText = (v) => String(v || "").trim().toLowerCase();
+
+    function debounce(fn, wait = 260) {
+      let timer = null;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), wait);
+      };
+    }
 
     function getStudentNumField(d = {}) {
       return cleanDigits(d.studentNum || d.studentNumber || "");
@@ -462,25 +463,27 @@
     }
 
     async function deletePublicCardsForStudent(docId, schoolNum, pin, studentNum) {
-      try { await deleteDoc(doc(db, "public_cards", docId)); } catch (_) {}
+      const tasks = [deleteDoc(doc(db, "public_cards", docId)).catch(() => {})];
       const s = cleanDigits(schoolNum);
       const p = cleanDigits(pin);
       const n = cleanDigits(studentNum);
       if (s && p && n) {
-        try {
-          const pubSnap = await getDocs(query(
-            collection(db, "public_cards"),
-            where("schoolNum", "==", s),
-            where("teacherPin", "==", p)
-          ));
-          for (const docSnap of pubSnap.docs) {
-            const pd = docSnap.data() || {};
-            if (getStudentNumField(pd) === n || docSnap.id === docId) {
-              await deleteDoc(docSnap.ref);
-            }
-          }
-        } catch (_) {}
+        tasks.push((async () => {
+          try {
+            const pubSnap = await getDocs(query(
+              collection(db, "public_cards"),
+              where("schoolNum", "==", s),
+              where("teacherPin", "==", p),
+              limit(100)
+            ));
+            const delTasks = pubSnap.docs
+              .filter((docSnap) => getStudentNumField(docSnap.data() || {}) === n || docSnap.id === docId)
+              .map((docSnap) => deleteDoc(docSnap.ref).catch(() => {}));
+            await Promise.all(delTasks);
+          } catch (_) {}
+        })());
       }
+      await Promise.all(tasks);
     }
 
     let studentsCache = [];
@@ -493,6 +496,7 @@
     let allStudentsCache = [];
     let allStudentsLoaded = false;
     let isLoadingAllStudents = false;
+    const publicCardCache = new Map();
 
     function showAuthMsg(text, isErr = false) {
       const m = $("auth-msg");
@@ -526,18 +530,11 @@
 
     function syncCachesWithPatch(docIdsSet, patch) {
       if (!docIdsSet.size) return;
-      studentsCache = studentsCache.map((item) =>
-        docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
-      );
-      pinStudentsCache = pinStudentsCache.map((item) =>
-        docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
-      );
-      schoolStudentsCache = schoolStudentsCache.map((item) =>
-        docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
-      );
-      allStudentsCache = allStudentsCache.map((item) =>
-        docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
-      );
+      const mapFn = (item) => docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item;
+      studentsCache = studentsCache.map(mapFn);
+      pinStudentsCache = pinStudentsCache.map(mapFn);
+      schoolStudentsCache = schoolStudentsCache.map(mapFn);
+      allStudentsCache = allStudentsCache.map(mapFn);
       if (currentStudentDoc && docIdsSet.has(currentStudentDoc.id)) {
         Object.assign(currentStudentDoc.data, patch);
       }
@@ -549,10 +546,10 @@
       const nextState = !isStudentActive(d);
       const patch = buildSuspensionPatch(nextState);
       await updateDoc(doc(db, "parent_cards", item.id), patch);
-      await syncParentUserSuspension(d, patch);
-      if (!nextState) {
-        await deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, getStudentNumField(d));
-      }
+      await Promise.allSettled([
+        syncParentUserSuspension(d, patch),
+        !nextState ? deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, getStudentNumField(d)) : Promise.resolve()
+      ]);
       syncCachesWithPatch(new Set([item.id]), patch);
       renderPinStudentsList();
       renderSchoolStudentsList();
@@ -586,10 +583,13 @@
       toggleBtn.style.background = active ? "#dc2626" : "var(--teal)";
       toggleBtn.textContent = active ? "إيقاف" : "تفعيل";
       toggleBtn.addEventListener("click", async () => {
+        toggleBtn.disabled = true;
         try {
           await toggleSingleStudentSuspension(item, sourceLabel);
         } catch (err) {
           showWorkspaceMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
+        } finally {
+          toggleBtn.disabled = false;
         }
       });
 
@@ -614,13 +614,17 @@
         await batch.commit();
       }
 
-      for (const docSnap of docsList) {
-        const d = docSnap.data() || {};
-        await syncParentUserSuspension(d, patch);
-        if (!targetActive) {
-          await deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, getStudentNumField(d));
-        }
-      }
+      await Promise.allSettled(
+        docsList.map((docSnap) => {
+          const d = docSnap.data() || {};
+          return Promise.all([
+            syncParentUserSuspension(d, patch),
+            !targetActive
+              ? deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, getStudentNumField(d))
+              : Promise.resolve()
+          ]);
+        })
+      );
 
       syncCachesWithPatch(ids, patch);
       renderPinStudentsList();
@@ -645,7 +649,7 @@
         return;
       }
       try {
-        const snap = await getDocs(query(collection(db, "school_teachers"), limit(500)));
+        const snap = await getDocs(query(collection(db, "school_teachers"), limit(300)));
         teachersCache = snap.docs.map((docSnap) => ({ id: docSnap.id, data: docSnap.data() || {} }));
         teachersLoaded = true;
         renderTeachersList();
@@ -670,6 +674,7 @@
         return;
       }
 
+      const frag = document.createDocumentFragment();
       filtered.slice(0, 40).forEach((item) => {
         const d = item.data || {};
         const name = `${d.firstName || ""} ${d.lastName || ""}`.trim() || d.fullName || "معلم";
@@ -692,8 +697,9 @@
           loadStudentsByPin();
         });
         row.appendChild(btn);
-        list.appendChild(row);
+        frag.appendChild(row);
       });
+      list.appendChild(frag);
     }
 
     async function openStudentDetail(item, isDirectMode = false) {
@@ -747,7 +753,7 @@
       isLoadingAllStudents = true;
       $("students-count-label").textContent = "جاري تحميل التلاميذ للبحث...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(1500)));
+        const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         allStudentsLoaded = true;
         return allStudentsCache;
@@ -769,21 +775,20 @@
 
       const hasAnyFilter = Boolean(school || pin || studentNum || nameQuery);
       if (!hasAnyFilter) {
-        $("students-count-label").textContent = "اكتب اسماً للبحث مباشرة أو أدخل رقم المدرسة لعرض تلاميذها";
+        $("students-count-label").textContent = "أدخل رقم المدرسة لعرض تلاميذها بسرعة، أو اضغط «تحميل الكل» للبحث الشامل";
         return;
       }
 
-      const source = school && !nameQuery && !pin && !studentNum && school === currentSchoolLoaded
+      const source = school && school === currentSchoolLoaded
         ? studentsCache
         : (allStudentsLoaded ? allStudentsCache : studentsCache);
 
       const filtered = source.filter((item) => {
         const d = item.data || {};
-        const fullName = normText(getStudentName(d));
         if (school && cleanDigits(d.schoolNum) !== school) return false;
         if (pin && cleanDigits(d.teacherPin) !== pin) return false;
         if (studentNum && getStudentNumField(d) !== studentNum) return false;
-        if (nameQuery && !fullName.includes(nameQuery)) return false;
+        if (nameQuery && !normText(getStudentName(d)).includes(nameQuery)) return false;
         return true;
       });
 
@@ -793,7 +798,8 @@
         return;
       }
 
-      filtered.slice(0, 100).forEach((item) => {
+      const frag = document.createDocumentFragment();
+      filtered.slice(0, 80).forEach((item) => {
         const d = item.data || {};
         const name = getStudentName(d);
         const active = isStudentActive(d);
@@ -812,8 +818,9 @@
         btn.textContent = "فتح الملف";
         btn.addEventListener("click", () => openStudentDetail(item, false));
         row.appendChild(btn);
-        list.appendChild(row);
+        frag.appendChild(row);
       });
+      list.appendChild(frag);
     }
 
     async function fetchSchoolStudents(force = false) {
@@ -821,12 +828,6 @@
       const pin = cleanDigits($("st-pin").value);
       const studentNum = cleanDigits($("st-num").value);
       const nameQuery = normText($("st-name-search").value);
-
-      if (nameQuery || pin || studentNum) {
-        await ensureGlobalStudentsIndex(force);
-        renderFilteredStudents();
-        return;
-      }
 
       if (!school) {
         studentsCache = [];
@@ -841,11 +842,10 @@
 
       $("students-count-label").textContent = "جاري جلب التلاميذ...";
       try {
-        const snap = await getDocs(query(
-          collection(db, "parent_cards"),
-          where("schoolNum", "==", school),
-          limit(500)
-        ));
+        const constraints = [collection(db, "parent_cards"), where("schoolNum", "==", school)];
+        if (pin && !nameQuery && !studentNum) constraints.push(where("teacherPin", "==", pin));
+        constraints.push(limit(300));
+        const snap = await getDocs(query(...constraints));
         studentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         currentSchoolLoaded = school;
         renderFilteredStudents();
@@ -862,9 +862,9 @@
         list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">لا توجد حسابات تلاميذ لهذا الـ PIN.</div>`;
         return;
       }
-      pinStudentsCache.forEach((item) => {
-        list.appendChild(buildStudentToggleRow(item, false, "تحكم الـ PIN"));
-      });
+      const frag = document.createDocumentFragment();
+      pinStudentsCache.forEach((item) => frag.appendChild(buildStudentToggleRow(item, false, "تحكم الـ PIN")));
+      list.appendChild(frag);
     }
 
     async function loadStudentsByPin() {
@@ -878,7 +878,7 @@
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
           where("teacherPin", "==", pin),
-          limit(500)
+          limit(300)
         ));
         pinStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         renderPinStudentsList();
@@ -898,7 +898,8 @@
         const snap = await getDocs(query(
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
-          where("teacherPin", "==", pin)
+          where("teacherPin", "==", pin),
+          limit(400)
         ));
         if (snap.empty) return showWorkspaceMsg("لا توجد حسابات تلاميذ مطابقة لهذا الـ PIN.", true);
         const count = await applyBatchStudentSuspension(snap.docs, targetActive);
@@ -915,9 +916,9 @@
         list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">لا توجد حسابات تلاميذ معروضة لهذه المدرسة.</div>`;
         return;
       }
-      schoolStudentsCache.forEach((item) => {
-        list.appendChild(buildStudentToggleRow(item, true, "تحكم المدرسة"));
-      });
+      const frag = document.createDocumentFragment();
+      schoolStudentsCache.forEach((item) => frag.appendChild(buildStudentToggleRow(item, true, "تحكم المدرسة")));
+      list.appendChild(frag);
     }
 
     async function loadStudentsBySchool() {
@@ -929,7 +930,7 @@
         const snap = await getDocs(query(
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
-          limit(500)
+          limit(400)
         ));
         schoolStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         $("school-batch-status").textContent = `عدد التلاميذ: ${schoolStudentsCache.length}`;
@@ -951,7 +952,8 @@
       try {
         const snap = await getDocs(query(
           collection(db, "parent_cards"),
-          where("schoolNum", "==", school)
+          where("schoolNum", "==", school),
+          limit(400)
         ));
         if (snap.empty) {
           schoolStudentsCache = [];
@@ -991,15 +993,15 @@
         list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">لا توجد حسابات مطابقة للبحث.</div>`;
         return;
       }
-      filtered.slice(0, 150).forEach((item) => {
-        list.appendChild(buildStudentToggleRow(item, true, "تحكم كل التلاميذ"));
-      });
+      const frag = document.createDocumentFragment();
+      filtered.slice(0, 120).forEach((item) => frag.appendChild(buildStudentToggleRow(item, true, "تحكم كل التلاميذ")));
+      list.appendChild(frag);
     }
 
     async function loadAllStudents() {
       $("all-students-status").textContent = "جاري التحميل...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(1500)));
+        const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         allStudentsLoaded = true;
         $("all-students-status").textContent = `عدد التلاميذ: ${allStudentsCache.length}`;
@@ -1016,7 +1018,7 @@
 
       $("all-students-status").textContent = "جاري التنفيذ...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(1500)));
+        const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
         if (snap.empty) {
           allStudentsCache = [];
           allStudentsLoaded = true;
@@ -1044,10 +1046,10 @@
         const nextState = !isStudentActive(d);
         const patch = buildSuspensionPatch(nextState);
         await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), patch);
-        await syncParentUserSuspension(d, patch);
-        if (!nextState) {
-          await deletePublicCardsForStudent(currentStudentDoc.id, d.schoolNum, d.teacherPin, getStudentNumField(d));
-        }
+        await Promise.allSettled([
+          syncParentUserSuspension(d, patch),
+          !nextState ? deletePublicCardsForStudent(currentStudentDoc.id, d.schoolNum, d.teacherPin, getStudentNumField(d)) : Promise.resolve()
+        ]);
         syncCachesWithPatch(new Set([currentStudentDoc.id]), patch);
         await openStudentDetail(currentStudentDoc, false);
         renderFilteredStudents();
@@ -1071,25 +1073,28 @@
       if (!confirm("هل أنت متأكد من حذف حساب التلميذ نهائياً وتحرير رقم التلميذ والـ PIN؟")) return;
 
       try {
-        await deleteDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id));
-        await deletePublicCardsForStudent(currentStudentDoc.id, s, p, numStr);
-
+        const ops = [
+          deleteDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id)),
+          deletePublicCardsForStudent(currentStudentDoc.id, s, p, numStr)
+        ];
         if (s && p && Number.isInteger(num) && num >= 1) {
           const slotId = `${sanitizeCounterPart(s)}_${sanitizeCounterPart(p)}_${sanitizeCounterPart(level)}_${num}`;
-          await setDoc(doc(db, "reserved_student_numbers", slotId), {
+          ops.push(setDoc(doc(db, "reserved_student_numbers", slotId), {
             schoolNum: s,
             teacherPin: p,
             studyLevel: level,
             studentNumber: num,
             releasedByUid: auth.currentUser ? auth.currentUser.uid : "",
             releasedAt: Date.now()
-          });
+          }));
         }
+        await Promise.all(ops);
 
-        studentsCache = studentsCache.filter((x) => x.id !== currentStudentDoc.id);
-        pinStudentsCache = pinStudentsCache.filter((x) => x.id !== currentStudentDoc.id);
-        schoolStudentsCache = schoolStudentsCache.filter((x) => x.id !== currentStudentDoc.id);
-        allStudentsCache = allStudentsCache.filter((x) => x.id !== currentStudentDoc.id);
+        const rmFn = (x) => x.id !== currentStudentDoc.id;
+        studentsCache = studentsCache.filter(rmFn);
+        pinStudentsCache = pinStudentsCache.filter(rmFn);
+        schoolStudentsCache = schoolStudentsCache.filter(rmFn);
+        allStudentsCache = allStudentsCache.filter(rmFn);
         currentStudentDoc = null;
         $("student-detail-view").classList.add("hidden");
         $("central-workspace").classList.remove("hidden");
@@ -1121,49 +1126,45 @@
 
     $("workspace-logout-btn").addEventListener("click", () => signOut(auth));
 
+    const debouncedSchoolFetch = debounce(() => fetchSchoolStudents(false), 260);
+    const debouncedFilterRender = debounce(() => renderFilteredStudents(), 140);
+
     $("st-school").addEventListener("input", () => {
       $("st-school").value = cleanDigits($("st-school").value);
-      fetchSchoolStudents(false);
+      debouncedSchoolFetch();
     });
-    $("st-pin").addEventListener("input", async () => {
+    $("st-pin").addEventListener("input", () => {
       $("st-pin").value = cleanDigits($("st-pin").value);
-      if ($("st-pin").value && !allStudentsLoaded) await ensureGlobalStudentsIndex(false);
-      renderFilteredStudents();
+      debouncedFilterRender();
     });
-    $("st-num").addEventListener("input", async () => {
+    $("st-num").addEventListener("input", () => {
       $("st-num").value = cleanDigits($("st-num").value);
-      if ($("st-num").value && !allStudentsLoaded) await ensureGlobalStudentsIndex(false);
+      debouncedFilterRender();
+    });
+    $("st-name-search").addEventListener("input", debouncedFilterRender);
+
+    $("load-global-search-btn").addEventListener("click", async () => {
+      await ensureGlobalStudentsIndex(true);
       renderFilteredStudents();
     });
-    $("st-name-search").addEventListener("input", async () => {
-      const qVal = $("st-name-search").value.trim();
-      if (qVal && !allStudentsLoaded) await ensureGlobalStudentsIndex(false);
-      renderFilteredStudents();
-    });
+
     $("refresh-students-btn").addEventListener("click", () => {
-      const hasExtra = Boolean(normText($("st-name-search").value) || cleanDigits($("st-pin").value) || cleanDigits($("st-num").value));
-      if (hasExtra) {
-        ensureGlobalStudentsIndex(true).then(renderFilteredStudents);
-      } else {
+      if (cleanDigits($("st-school").value)) {
         fetchSchoolStudents(true);
+      } else {
+        ensureGlobalStudentsIndex(true).then(renderFilteredStudents);
       }
     });
     $("refresh-counts-btn").addEventListener("click", refreshCollectionCounts);
 
-    $("tch-name-search").addEventListener("input", renderTeachersList);
+    $("tch-name-search").addEventListener("input", debounce(renderTeachersList, 140));
 
     $("school-mgr-code").addEventListener("input", () => { $("school-mgr-code").value = cleanDigits($("school-mgr-code").value); });
     $("school-load-btn").addEventListener("click", loadStudentsBySchool);
     $("school-enable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(true));
     $("school-disable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(false));
 
-    $("all-students-search").addEventListener("input", async () => {
-      if (!allStudentsLoaded && !isLoadingAllStudents) {
-        await loadAllStudents();
-        return;
-      }
-      renderAllStudentsList();
-    });
+    $("all-students-search").addEventListener("input", debounce(renderAllStudentsList, 140));
     $("all-students-load-btn").addEventListener("click", loadAllStudents);
     $("all-students-enable-btn").addEventListener("click", () => setAllStudentsState(true));
     $("all-students-disable-btn").addEventListener("click", () => setAllStudentsState(false));
@@ -1227,15 +1228,23 @@
           const s = cleanDigits(params.get("school"));
           const p = cleanDigits(params.get("pin"));
           const n = cleanDigits(params.get("student"));
-          const snap = await getDocs(query(
-            collection(db, "public_cards"),
-            where("schoolNum", "==", s),
-            where("teacherPin", "==", p),
-            limit(50)
-          ));
-          const matchDoc = snap.docs.find((docSnap) => getStudentNumField(docSnap.data() || {}) === n);
-          if (matchDoc) {
-            await openStudentDetail({ id: matchDoc.id, col: "public_cards", data: matchDoc.data() || {} }, true);
+          const cacheKey = `${s}_${p}_${n}`;
+          let match = publicCardCache.get(cacheKey);
+          if (!match) {
+            const snap = await getDocs(query(
+              collection(db, "public_cards"),
+              where("schoolNum", "==", s),
+              where("teacherPin", "==", p),
+              limit(25)
+            ));
+            const matchDoc = snap.docs.find((docSnap) => getStudentNumField(docSnap.data() || {}) === n);
+            if (matchDoc) {
+              match = { id: matchDoc.id, col: "public_cards", data: matchDoc.data() || {} };
+              publicCardCache.set(cacheKey, match);
+            }
+          }
+          if (match) {
+            await openStudentDetail(match, true);
           } else {
             showSuspendedDirectView();
           }
