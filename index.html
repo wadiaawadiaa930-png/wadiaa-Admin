@@ -219,7 +219,6 @@
           </div>
         </div>
 
-        <!-- عدادات Firestore (تلاميذ ومعلمين فقط بدون خانة أعداد للمدراء) -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="rounded-xl border bg-white p-3 text-center" style="border-color: var(--border);">
             <span class="block text-[11px] font-bold text-slate-500">إجمالي التلاميذ في Firebase</span>
@@ -230,16 +229,6 @@
             <strong id="count-teachers-total" class="text-xl font-extrabold" style="color: var(--teal);">—</strong>
           </div>
         </div>
-
-        <!-- إعداد اختياري لحذف ملفات GitHub نهائياً -->
-        <details class="rounded-xl border bg-white p-2.5 text-xs" style="border-color: var(--border);">
-          <summary class="font-extrabold text-[#0c3559] cursor-pointer">إعداد حذف ملفات GitHub نهائياً (اختياري)</summary>
-          <div class="mt-2 flex gap-2">
-            <input id="gh-token-input" type="password" dir="ltr" placeholder="GitHub Personal Access Token (contents:write)"
-              class="w-full px-2.5 py-1.5 rounded-lg border text-xs outline-none" style="border-color: var(--border);" />
-            <button id="save-gh-token-btn" type="button" class="px-3 py-1.5 rounded-lg text-white font-bold shrink-0 cursor-pointer" style="background: var(--navy);">حفظ</button>
-          </div>
-        </details>
       </div>
 
       <p id="auth-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
@@ -320,7 +309,7 @@
       </div>
     </section>
 
-    <!-- بطاقة التلميذ التفصيلية + التعديل والحذف والتفعيل -->
+    <!-- بطاقة التلميذ التفصيلية (عرض المعلم + تفعيل/إيقاف + حذف الرمز المشفر + حذف نهائي + عودة) -->
     <section id="student-detail-view" class="hidden space-y-4 pt-2 border-t" style="border-color: var(--border);">
       <div class="no-print flex items-center justify-between gap-2 flex-wrap bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
         <div>
@@ -328,34 +317,14 @@
           <span id="r-codes" class="text-xs font-bold text-slate-500" dir="ltr">—</span>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button id="toggle-student-active-btn" type="button" class="px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تفعيل / إيقاف</button>
-          <button id="toggle-edit-student-btn" type="button" class="px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">تعديل</button>
+          <button id="toggle-student-active-btn" type="button" class="px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">إيقاف الحساب</button>
+          <button id="clear-qr-code-btn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-extrabold cursor-pointer">حذف الرمز المشفر</button>
           <button id="delete-student-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold cursor-pointer">حذف نهائي</button>
           <button id="back-to-list-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">عودة</button>
         </div>
       </div>
 
-      <!-- نموذج التعديل المباشر -->
-      <form id="edit-student-form" class="no-print hidden rounded-xl border p-3.5 bg-amber-50/40 space-y-2.5" style="border-color: #f59e0b;">
-        <strong class="block text-xs text-amber-900">تعديل بيانات التلميذ وحفظها في Firestore</strong>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <input id="ed-first" type="text" placeholder="الاسم" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-last" type="text" placeholder="اللقب" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-school" type="text" dir="ltr" placeholder="رقم المدرسة" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-pin" type="text" dir="ltr" placeholder="رقم PIN" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-num" type="text" dir="ltr" placeholder="رقم التلميذ" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-phone" type="text" dir="ltr" placeholder="الهاتف" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-wa" type="text" dir="ltr" placeholder="واتساب" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-email" type="email" dir="ltr" placeholder="البريد الإلكتروني" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-blood" type="text" placeholder="فصيلة الدم" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-allergy" type="text" placeholder="الحساسية" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-          <input id="ed-diseases" type="text" placeholder="الأمراض" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
-        </div>
-        <div class="flex gap-2">
-          <button type="submit" class="px-4 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">حفظ التعديلات</button>
-          <button id="cancel-edit-student-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-bold cursor-pointer" style="border-color: var(--border);">إلغاء</button>
-        </div>
-      </form>
+      <p id="detail-msg" class="no-print hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
 
       <div class="printable-qr-card" id="printable-card">
         <div class="printable-qr-title">WADIAA • بطاقة حضور مشفرة</div>
@@ -417,7 +386,7 @@
       setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
-      getFirestore, collection, query, where, getDocs, doc, updateDoc, deleteDoc, limit, getCountFromServer
+      getFirestore, collection, query, where, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, limit, getCountFromServer
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const GH_OWNER = "wadiaawadiaa930-png";
@@ -457,14 +426,18 @@
     let currentStudentDoc = null;
     let currentCardMeta = { fullName: "", school: "", pin: "", studentNum: "" };
 
-    function getGhToken() {
-      return localStorage.getItem("wadiaa_gh_token") || "";
-    }
-
     function showAuthMsg(text, isErr = false) {
       const m = $("auth-msg");
       m.textContent = text;
       m.className = "text-xs font-bold text-center rounded-lg px-2.5 py-2 " +
+        (isErr ? "bg-rose-50 text-rose-800 border border-rose-300" : "bg-emerald-50 text-emerald-800 border border-emerald-300");
+      m.classList.remove("hidden");
+    }
+
+    function showDetailMsg(text, isErr = false) {
+      const m = $("detail-msg");
+      m.textContent = text;
+      m.className = "no-print text-xs font-bold text-center rounded-lg px-2.5 py-2 " +
         (isErr ? "bg-rose-50 text-rose-800 border border-rose-300" : "bg-emerald-50 text-emerald-800 border border-emerald-300");
       m.classList.remove("hidden");
     }
@@ -491,7 +464,7 @@
           ]);
           $("count-students-total").textContent = String(stDocs.size);
           $("count-teachers-total").textContent = String(tchDocs.size);
-        } catch (err) {
+        } catch (_) {
           $("count-students-total").textContent = "—";
           $("count-teachers-total").textContent = "—";
         }
@@ -546,7 +519,11 @@
     function renderQr(encodedText) {
       const holder = $("qr-holder");
       holder.innerHTML = "";
-      $("qr-url-input").value = encodedText;
+      $("qr-url-input").value = encodedText || "";
+      if (!encodedText) {
+        holder.innerHTML = `<span class="text-xs font-extrabold text-rose-700">تم حذف الرمز المشفر</span>`;
+        return;
+      }
       if (window.QRCode) {
         new QRCode(holder, {
           text: encodedText, width: 196, height: 196,
@@ -583,24 +560,6 @@
       if (qrImg && !qrImg.complete) qrImg.onload = draw; else draw();
     }
 
-    async function deleteGitHubFile(filePath, sha) {
-      const token = getGhToken();
-      if (!token) return showAuthMsg("أدخل GitHub Token أولاً لحذف الملف نهائياً من المستودع.", true);
-      if (!confirm(`هل أنت متأكد من حذف الملف نهائياً: ${filePath}؟`)) return;
-      try {
-        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${filePath}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ message: `Delete ${filePath} via WADIAA Central`, sha, branch: GH_BRANCH })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        showAuthMsg("تم حذف الملف نهائياً من GitHub.");
-        if (currentStudentDoc) loadFiles(currentStudentDoc.schoolNum, currentStudentDoc.teacherPin, currentStudentDoc.studentNum);
-      } catch (err) {
-        showAuthMsg("فشل حذف الملف: " + err.message, true);
-      }
-    }
-
     async function loadFiles(school, pin, student) {
       try {
         const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FOLDER}?ref=${encodeURIComponent(GH_BRANCH)}`);
@@ -614,16 +573,13 @@
         list.innerHTML = "";
         matches.forEach((f) => {
           const url = `${GH_PAGES_BASE}/${GH_FOLDER}/${encodeURIComponent(f.name)}`;
-          const row = document.createElement("div");
-          row.className = "flex items-center justify-between gap-2 bg-white border border-teal-200 rounded-lg px-3 py-2";
-          row.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-teal-800 break-all">📄 ${f.name}</a>`;
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-extrabold cursor-pointer shrink-0";
-          delBtn.textContent = "حذف";
-          delBtn.addEventListener("click", () => deleteGitHubFile(f.path, f.sha));
-          row.appendChild(delBtn);
-          list.appendChild(row);
+          const a = document.createElement("a");
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "block text-xs font-extrabold text-teal-800 bg-white border border-teal-200 rounded-lg px-3 py-2 hover:bg-teal-50 break-all";
+          a.textContent = `📄 ${f.name}`;
+          list.appendChild(a);
         });
         $("files-group").classList.remove("hidden");
       } catch (_) {}
@@ -631,6 +587,7 @@
 
     async function openStudentDetail(item, isQrMode = false) {
       currentStudentDoc = item;
+      $("detail-msg").classList.add("hidden");
       const d = item.data || item;
       const st = d.student || {};
       const pa = d.parents || {};
@@ -665,20 +622,12 @@
       setContact("a-mail", `mailto:${mail}`, Boolean(mail));
       setContact("a-map", mapHref, Boolean(mapHref));
 
-      $("ed-first").value = st.firstName || "";
-      $("ed-last").value = st.lastName || "";
-      $("ed-school").value = s;
-      $("ed-pin").value = p;
-      $("ed-num").value = num;
-      $("ed-phone").value = co.phone || "";
-      $("ed-wa").value = co.whatsapp || "";
-      $("ed-email").value = co.email || d.parentEmail || "";
-      $("ed-blood").value = me.bloodType || "";
-      $("ed-allergy").value = me.allergy || "";
-      $("ed-diseases").value = me.diseases || "";
-      $("edit-student-form").classList.add("hidden");
+      if (d.qrDeleted) {
+        renderQr("");
+      } else {
+        renderQr(await buildEncryptedQrPayload(d));
+      }
 
-      renderQr(await buildEncryptedQrPayload(d));
       $("back-to-list-btn").classList.toggle("hidden", isQrMode);
       $("central-workspace").classList.add("hidden");
       $("student-detail-view").classList.remove("hidden");
@@ -824,13 +773,18 @@
         toggleBtn.style.background = "var(--teal)";
         toggleBtn.textContent = active ? "إيقاف" : "تفعيل";
         toggleBtn.addEventListener("click", async () => {
-          const nextState = !active;
-          await updateDoc(doc(db, item.col, item.id), { emailVerified: nextState, active: nextState });
-          d.emailVerified = nextState;
-          d.active = nextState;
-          row.querySelector("span").className = nextState ? "badge-on" : "badge-off";
-          row.querySelector("span").textContent = nextState ? "مفعّل" : "موقوف";
-          toggleBtn.textContent = nextState ? "إيقاف" : "تفعيل";
+          try {
+            const nextState = !active;
+            await updateDoc(doc(db, item.col, item.id), { emailVerified: nextState, active: nextState });
+            d.emailVerified = nextState;
+            d.active = nextState;
+            row.querySelector("span").className = nextState ? "badge-on" : "badge-off";
+            row.querySelector("span").textContent = nextState ? "مفعّل" : "موقوف";
+            toggleBtn.textContent = nextState ? "إيقاف" : "تفعيل";
+            showAuthMsg(nextState ? "تم تفعيل الحساب." : "تم إيقاف الحساب.");
+          } catch (err) {
+            showAuthMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
+          }
         });
 
         const delBtn = document.createElement("button");
@@ -839,9 +793,14 @@
         delBtn.textContent = "حذف";
         delBtn.addEventListener("click", async () => {
           if (!confirm(`حذف ${name} نهائياً من Firestore؟`)) return;
-          await deleteDoc(doc(db, item.col, item.id));
-          row.remove();
-          refreshCollectionCounts();
+          try {
+            await deleteDoc(doc(db, item.col, item.id));
+            row.remove();
+            refreshCollectionCounts();
+            showAuthMsg("تم حذف السجل نهائياً.");
+          } catch (err) {
+            showAuthMsg("تعذر حذف السجل: " + (err.code || err.message), true);
+          }
         });
 
         actions.appendChild(toggleBtn);
@@ -853,48 +812,85 @@
 
     $("toggle-student-active-btn").addEventListener("click", async () => {
       if (!currentStudentDoc) return;
-      const d = currentStudentDoc.data;
-      const nextState = d.emailVerified === false;
-      await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), { emailVerified: nextState });
-      d.emailVerified = nextState;
-      openStudentDetail(currentStudentDoc, false);
-      renderFilteredStudents();
+      try {
+        const d = currentStudentDoc.data;
+        const nextState = d.emailVerified === false;
+        await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), { emailVerified: nextState });
+        d.emailVerified = nextState;
+        await openStudentDetail(currentStudentDoc, false);
+        renderFilteredStudents();
+        showDetailMsg(nextState ? "تم تفعيل الحساب." : "تم إيقاف الحساب.");
+      } catch (err) {
+        showDetailMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
+      }
     });
 
-    $("toggle-edit-student-btn").addEventListener("click", () => $("edit-student-form").classList.toggle("hidden"));
-    $("cancel-edit-student-btn").addEventListener("click", () => $("edit-student-form").classList.add("hidden"));
-
-    $("edit-student-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    $("clear-qr-code-btn").addEventListener("click", async () => {
       if (!currentStudentDoc) return;
-      const d = currentStudentDoc.data;
-      const patch = {
-        schoolNum: cleanDigits($("ed-school").value),
-        teacherPin: cleanDigits($("ed-pin").value),
-        studentNum: cleanDigits($("ed-num").value),
-        parentEmail: $("ed-email").value.trim(),
-        student: { ...(d.student || {}), firstName: $("ed-first").value.trim(), lastName: $("ed-last").value.trim() },
-        contacts: { ...(d.contacts || {}), phone: $("ed-phone").value.trim(), whatsapp: $("ed-wa").value.trim(), email: $("ed-email").value.trim() },
-        medical: { ...(d.medical || {}), bloodType: $("ed-blood").value.trim(), allergy: $("ed-allergy").value.trim(), diseases: $("ed-diseases").value.trim() }
-      };
-      await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), patch);
-      currentStudentDoc.data = { ...d, ...patch };
-      openStudentDetail(currentStudentDoc, false);
-      renderFilteredStudents();
-      showAuthMsg("تم حفظ تعديلات التلميذ بنجاح.");
+      if (!confirm("حذف الرمز المشفر لهذا التلميذ من السجل؟")) return;
+      try {
+        const d = currentStudentDoc.data;
+        await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), {
+          qrDeleted: true,
+          encryptedQr: deleteField(),
+          qrPayload: deleteField()
+        });
+        d.qrDeleted = true;
+        delete d.encryptedQr;
+        delete d.qrPayload;
+        renderQr("");
+        showDetailMsg("تم حذف الرمز المشفر.");
+      } catch (err) {
+        showDetailMsg("تعذر حذف الرمز المشفر: " + (err.code || err.message), true);
+      }
     });
 
     $("delete-student-btn").addEventListener("click", async () => {
       if (!currentStudentDoc) return;
-      if (!confirm("هل أنت متأكد من حذف حساب التلميذ نهائياً من Firestore؟")) return;
-      await deleteDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id));
-      studentsCache = studentsCache.filter((x) => x.id !== currentStudentDoc.id);
-      currentStudentDoc = null;
-      $("student-detail-view").classList.add("hidden");
-      $("central-workspace").classList.remove("hidden");
-      renderFilteredStudents();
-      refreshCollectionCounts();
-      showAuthMsg("تم حذف حساب التلميذ نهائياً.");
+      const d = currentStudentDoc.data;
+      const s = cleanDigits(d.schoolNum);
+      const p = cleanDigits(d.teacherPin);
+      const numStr = cleanDigits(d.studentNum);
+      const num = Number(numStr);
+      if (!confirm("هل أنت متأكد من حذف حساب التلميذ نهائياً وتحرير رقم التلميذ والـ PIN؟")) return;
+
+      try {
+        await deleteDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id));
+
+        try { await deleteDoc(doc(db, "public_cards", currentStudentDoc.id)); } catch (_) {}
+        if (s && p && numStr) {
+          const pubSnap = await getDocs(query(
+            collection(db, "public_cards"),
+            where("schoolNum", "==", s),
+            where("teacherPin", "==", p),
+            where("studentNum", "==", numStr)
+          ));
+          for (const docSnap of pubSnap.docs) {
+            await deleteDoc(docSnap.ref);
+          }
+        }
+
+        if (s && p && Number.isInteger(num) && num >= 1) {
+          const slotId = `${s}_${p}_${num}`;
+          await setDoc(doc(db, "reserved_student_numbers", slotId), {
+            schoolNum: s,
+            teacherPin: p,
+            studentNumber: num,
+            releasedByUid: auth.currentUser?.uid || "",
+            releasedAt: Date.now()
+          });
+        }
+
+        studentsCache = studentsCache.filter((x) => x.id !== currentStudentDoc.id);
+        currentStudentDoc = null;
+        $("student-detail-view").classList.add("hidden");
+        $("central-workspace").classList.remove("hidden");
+        renderFilteredStudents();
+        refreshCollectionCounts();
+        showAuthMsg("تم حذف حساب التلميذ نهائياً.");
+      } catch (err) {
+        showDetailMsg("تعذر الحذف النهائي: " + (err.code || err.message), true);
+      }
     });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -915,11 +911,6 @@
     $("st-name-search").addEventListener("input", () => { if (!cleanDigits($("st-school").value) && !studentsCache.length) fetchSchoolStudents(false); else renderFilteredStudents(); });
     $("refresh-students-btn").addEventListener("click", () => fetchSchoolStudents(true));
     $("refresh-counts-btn").addEventListener("click", refreshCollectionCounts);
-
-    $("save-gh-token-btn").addEventListener("click", () => {
-      localStorage.setItem("wadiaa_gh_token", $("gh-token-input").value.trim());
-      showAuthMsg("تم حفظ رمز GitHub محلياً.");
-    });
 
     $("dir-search-btn").addEventListener("click", () =>
       searchRoleRecords(["school_directors", "director_users"], $("dir-school").value, $("dir-id").value, $("dir-name").value, "directors-list", "المدراء")
@@ -987,7 +978,6 @@
         $("auth-session-bar").classList.toggle("hidden", !ok);
         $("central-workspace").classList.toggle("hidden", !ok);
         if (ok) {
-          $("gh-token-input").value = getGhToken();
           refreshCollectionCounts();
         } else {
           $("student-detail-view").classList.add("hidden");
