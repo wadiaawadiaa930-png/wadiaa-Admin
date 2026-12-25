@@ -141,11 +141,13 @@
 
     <section id="sticky-students-summary" class="hidden rounded-2xl border bg-slate-50/90 p-3.5 space-y-2.5" style="border-color: var(--border);">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 shrink-0"></span>
           <span class="text-xs font-extrabold text-emerald-950">متصل بالإدارة المركزية</span>
+          <span id="email-verified-badge" class="badge-off">غير مفعّل</span>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="refresh-token-btn" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">تحديث الصلاحية</button>
           <button id="refresh-counts-btn" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">تحديث</button>
           <button id="workspace-logout-btn" type="button" class="text-xs font-extrabold px-3 py-1 rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer shrink-0">قفل</button>
         </div>
@@ -535,6 +537,21 @@
     let isLoadingAllStudents = false;
     const publicCardCache = new Map();
 
+    function updateVerifiedBadge(user) {
+      const badge = $("email-verified-badge");
+      const verified = Boolean(user && user.emailVerified);
+      badge.className = verified ? "badge-on" : "badge-off";
+      badge.textContent = verified ? "البريد مفعّل" : "البريد غير مفعّل";
+    }
+
+    function formatFirestoreError(err) {
+      const code = err && err.code ? err.code : "";
+      if (code === "permission-denied") {
+        return "permission-denied (تأكد من تفعيل البريد في Firebase Auth ثم اضغط تحديث الصلاحية)";
+      }
+      return code || (err && err.message) || "خطأ غير معروف";
+    }
+
     function showAuthMsg(text, isErr = false) {
       const m = $("auth-msg");
       m.textContent = text;
@@ -632,7 +649,7 @@
         try {
           await toggleSingleStudentSuspension(item, sourceLabel);
         } catch (err) {
-          showWorkspaceMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
+          showWorkspaceMsg("تعذر تحديث حالة الحساب: " + formatFirestoreError(err), true);
         } finally {
           toggleBtn.disabled = false;
         }
@@ -688,22 +705,43 @@
         $("count-students-meta").textContent = allStudentsLoaded
           ? `مفعّل: ${allStudentsCache.filter((item) => isStudentActive(item.data || {})).length} • موقوف: ${allStudentsCache.length - allStudentsCache.filter((item) => isStudentActive(item.data || {})).length}`
           : "العدد الكلي المسجل في قاعدة البيانات";
-      } catch (_) {
+      } catch (err) {
         try {
           const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
           allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
           allStudentsLoaded = true;
           $("count-students-total").textContent = snap.size >= 800 ? "800+" : String(snap.size);
           updateSummaryMetaFromCache();
-        } catch (err) {
+        } catch (fallbackErr) {
           if (allStudentsLoaded) {
             $("count-students-total").textContent = String(allStudentsCache.length);
             updateSummaryMetaFromCache();
           } else {
             $("count-students-total").textContent = "0";
-            $("count-students-meta").textContent = "تعذر قراءة العدد: " + (err.code || err.message);
+            $("count-students-meta").textContent = "تعذر قراءة العدد: " + formatFirestoreError(fallbackErr || err);
           }
         }
+      }
+    }
+
+    async function refreshAuthTokenAndReload() {
+      const user = auth.currentUser;
+      if (!user) return;
+      try {
+        await user.getIdToken(true);
+        updateVerifiedBadge(user);
+        teachersLoaded = false;
+        allStudentsLoaded = false;
+        currentSchoolLoaded = "";
+        await refreshCollectionCounts();
+        if (!$("tab-teachers").classList.contains("hidden")) {
+          await loadTeachersList(true);
+        }
+        showWorkspaceMsg(user.emailVerified
+          ? "تم تحديث الصلاحية بنجاح (البريد مفعّل)."
+          : "تم تحديث التوكن، لكن البريد ما زال غير مفعّل في Firebase Auth.");
+      } catch (err) {
+        showWorkspaceMsg("تعذر تحديث الصلاحية: " + formatFirestoreError(err), true);
       }
     }
 
@@ -718,7 +756,7 @@
         teachersLoaded = true;
         renderTeachersList();
       } catch (err) {
-        $("teachers-list").innerHTML = `<div class="text-xs font-bold text-rose-700 text-center py-2">تعذر جلب المعلمين: ${err.code || err.message}</div>`;
+        $("teachers-list").innerHTML = `<div class="text-xs font-bold text-rose-700 text-center py-2">تعذر جلب المعلمين: ${formatFirestoreError(err)}</div>`;
       }
     }
 
@@ -823,7 +861,7 @@
         updateSummaryMetaFromCache();
         return allStudentsCache;
       } catch (err) {
-        $("students-count-label").textContent = "تعذر الجلب: " + (err.code || err.message);
+        $("students-count-label").textContent = "تعذر الجلب: " + formatFirestoreError(err);
         return allStudentsCache;
       } finally {
         isLoadingAllStudents = false;
@@ -915,7 +953,7 @@
         currentSchoolLoaded = school;
         renderFilteredStudents();
       } catch (err) {
-        $("students-count-label").textContent = "تعذر الجلب: " + (err.code || err.message);
+        $("students-count-label").textContent = "تعذر الجلب: " + formatFirestoreError(err);
       }
     }
 
@@ -948,7 +986,7 @@
         pinStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         renderPinStudentsList();
       } catch (err) {
-        showWorkspaceMsg("تعذر جلب تلاميذ الـ PIN: " + (err.code || err.message), true);
+        showWorkspaceMsg("تعذر جلب تلاميذ الـ PIN: " + formatFirestoreError(err), true);
       }
     }
 
@@ -970,7 +1008,7 @@
         const count = await applyBatchStudentSuspension(snap.docs, targetActive);
         showWorkspaceMsg(`تم ${actionLabel} ${count} حساب بنجاح.`);
       } catch (err) {
-        showWorkspaceMsg(`تعذر ${actionLabel} البينات: ` + (err.code || err.message), true);
+        showWorkspaceMsg(`تعذر ${actionLabel} البينات: ` + formatFirestoreError(err), true);
       }
     }
 
@@ -1002,7 +1040,7 @@
         renderSchoolStudentsList();
       } catch (err) {
         $("school-batch-status").textContent = "خطأ";
-        showWorkspaceMsg("تعذر جلب تلاميذ المدرسة: " + (err.code || err.message), true);
+        showWorkspaceMsg("تعذر جلب تلاميذ المدرسة: " + formatFirestoreError(err), true);
       }
     }
 
@@ -1033,7 +1071,7 @@
         showWorkspaceMsg(`تم ${actionLabel} ${count} حساب تلميذ في المدرسة ${school} دون المساس بالمعلمين.`);
       } catch (err) {
         $("school-batch-status").textContent = "خطأ";
-        showWorkspaceMsg(`تعذر ${actionLabel} حسابات المدرسة: ` + (err.code || err.message), true);
+        showWorkspaceMsg(`تعذر ${actionLabel} حسابات المدرسة: ` + formatFirestoreError(err), true);
       }
     }
 
@@ -1075,7 +1113,7 @@
         renderAllStudentsList();
       } catch (err) {
         $("all-students-status").textContent = "خطأ";
-        showWorkspaceMsg("تعذر جلب كل التلاميذ: " + (err.code || err.message), true);
+        showWorkspaceMsg("تعذر جلب كل التلاميذ: " + formatFirestoreError(err), true);
       }
     }
 
@@ -1102,7 +1140,7 @@
         showWorkspaceMsg(`تم ${actionLabel} ${count} حساب تلميذ على مستوى النظام دون المساس بالمعلمين أو المدراء.`);
       } catch (err) {
         $("all-students-status").textContent = "خطأ";
-        showWorkspaceMsg(`تعذر ${actionLabel} كل التلاميذ: ` + (err.code || err.message), true);
+        showWorkspaceMsg(`تعذر ${actionLabel} كل التلاميذ: ` + formatFirestoreError(err), true);
       }
     }
 
@@ -1125,7 +1163,7 @@
         renderAllStudentsList();
         showDetailMsg(nextState ? "تم تفعيل الحساب." : SUSPENSION_REASON);
       } catch (err) {
-        showDetailMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
+        showDetailMsg("تعذر تحديث حالة الحساب: " + formatFirestoreError(err), true);
       }
     });
 
@@ -1173,7 +1211,7 @@
         refreshCollectionCounts();
         showWorkspaceMsg("تم حذف حساب التلميذ نهائياً.");
       } catch (err) {
-        showDetailMsg("تعذر الحذف النهائي: " + (err.code || err.message), true);
+        showDetailMsg("تعذر الحذف النهائي: " + formatFirestoreError(err), true);
       }
     });
 
@@ -1193,6 +1231,7 @@
     });
 
     $("workspace-logout-btn").addEventListener("click", () => signOut(auth));
+    $("refresh-token-btn").addEventListener("click", refreshAuthTokenAndReload);
 
     const debouncedSchoolFetch = debounce(() => fetchSchoolStudents(false), 260);
     const debouncedFilterRender = debounce(() => renderFilteredStudents(), 140);
@@ -1260,7 +1299,7 @@
         await sendPasswordResetEmail(auth, REQUIRED_EMAIL);
         showAuthMsg(`تم إرسال رابط إعادة تعيين كلمة السر إلى ${REQUIRED_EMAIL}.`);
       } catch (err) {
-        showAuthMsg("تعذر إرسال رابط كلمة السر: " + (err.code || err.message), true);
+        showAuthMsg("تعذر إرسال رابط كلمة السر: " + formatFirestoreError(err), true);
       }
     });
 
@@ -1272,6 +1311,7 @@
           await signOut(auth);
           return showAuthMsg("هذا الحساب غير معتمد.", true);
         }
+        await cred.user.getIdToken(true).catch(() => {});
         $("auth-password").value = "";
         $("auth-msg").classList.add("hidden");
       } catch (_) {
@@ -1337,13 +1377,21 @@
         }
       })();
     } else {
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
         const ok = Boolean(user && ((user.email || "").trim().toLowerCase() === REQUIRED_EMAIL));
         $("auth-panel").classList.toggle("hidden", ok);
         $("sticky-students-summary").classList.toggle("hidden", !ok);
         $("central-workspace").classList.toggle("hidden", !ok);
         if (ok) {
+          await user.getIdToken(true).catch(() => {});
+          updateVerifiedBadge(user);
+          if (!user.emailVerified) {
+            showWorkspaceMsg("البريد الإلكتروني غير مفعّل في Firebase Auth؛ فعّله ثم اضغط «تحديث الصلاحية» لإزالة permission-denied.", true);
+          }
           refreshCollectionCounts();
+          if (!$("tab-teachers").classList.contains("hidden")) {
+            loadTeachersList(true);
+          }
         } else {
           $("student-detail-view").classList.add("hidden");
         }
