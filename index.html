@@ -269,6 +269,14 @@
             <button id="refresh-students-btn" type="button" class="px-3.5 py-2 rounded-xl border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer shrink-0" style="border-color: var(--border);">تحديث</button>
           </div>
 
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t" style="border-color: var(--border);">
+            <span class="text-[11px] font-bold text-slate-600">التحكم الجماعي حسب PIN المعلم:</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="bulk-enable-pin-btn" type="button" class="px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تفعيل الكل (PIN)</button>
+              <button id="bulk-disable-pin-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold cursor-pointer">إيقاف الكل (PIN)</button>
+            </div>
+          </div>
+
           <div class="text-xs font-bold text-slate-600">
             <span id="students-count-label">أدخل رقم المدرسة لعرض جميع تلاميذها أو اكتب اسماً للبحث</span>
           </div>
@@ -326,23 +334,29 @@
 
       <p id="detail-msg" class="no-print hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
 
-      <div class="printable-qr-card" id="printable-card">
-        <div class="printable-qr-title">WADIAA • بطاقة حضور مشفرة</div>
-        <div id="qr-holder" class="printable-qr-box"></div>
-        <div id="card-student-fullname" class="printable-student-name">الاسم واللقب</div>
-        <div id="card-student-meta" class="printable-student-meta">SCHOOL — PIN — ID</div>
+      <div id="suspended-notice" class="no-print hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-center text-xs font-extrabold text-rose-800">
+        الحساب موقوف — بطاقة QR والرمز المشفر مخفيان. فعّل الحساب لإظهارهما.
       </div>
 
-      <div class="no-print bg-slate-50 border rounded-xl p-3 space-y-2" style="border-color: var(--border);">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <strong class="text-xs" style="color: var(--navy);">الرمز المشفر (AES-GCM — غير مقروء بالماسح العادي)</strong>
-          <div class="flex gap-2">
-            <button id="download-qr-png-btn" type="button" class="px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">تحميل البطاقة PNG</button>
-            <button id="print-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">طباعة</button>
-          </div>
+      <div id="qr-section-wrap" class="space-y-3">
+        <div class="printable-qr-card" id="printable-card">
+          <div class="printable-qr-title">WADIAA • بطاقة حضور مشفرة</div>
+          <div id="qr-holder" class="printable-qr-box"></div>
+          <div id="card-student-fullname" class="printable-student-name">الاسم واللقب</div>
+          <div id="card-student-meta" class="printable-student-meta">SCHOOL — PIN — ID</div>
         </div>
-        <input id="qr-url-input" type="text" readonly dir="ltr" class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border bg-white font-mono" style="border-color: var(--border);" />
-        <button id="copy-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">نسخ الرمز المشفر</button>
+
+        <div id="qr-code-box" class="no-print bg-slate-50 border rounded-xl p-3 space-y-2" style="border-color: var(--border);">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <strong class="text-xs" style="color: var(--navy);">الرمز المشفر (AES-GCM — غير مقروء بالماسح العادي)</strong>
+            <div class="flex gap-2">
+              <button id="download-qr-png-btn" type="button" class="px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">تحميل البطاقة PNG</button>
+              <button id="print-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">طباعة</button>
+            </div>
+          </div>
+          <input id="qr-url-input" type="text" readonly dir="ltr" class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border bg-white font-mono" style="border-color: var(--border);" />
+          <button id="copy-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">نسخ الرمز المشفر</button>
+        </div>
       </div>
 
       <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -386,7 +400,7 @@
       setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
-      getFirestore, collection, query, where, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, limit, getCountFromServer
+      getFirestore, collection, query, where, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, writeBatch, limit, getCountFromServer
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const GH_OWNER = "wadiaawadiaa930-png";
@@ -516,6 +530,11 @@
       return `${WADIAA_QR_CRYPTO.PREFIX}${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
     }
 
+    function clearQrUi() {
+      $("qr-holder").innerHTML = "";
+      $("qr-url-input").value = "";
+    }
+
     function renderQr(encodedText) {
       const holder = $("qr-holder");
       holder.innerHTML = "";
@@ -622,10 +641,18 @@
       setContact("a-mail", `mailto:${mail}`, Boolean(mail));
       setContact("a-map", mapHref, Boolean(mapHref));
 
-      if (d.qrDeleted) {
-        renderQr("");
+      if (!active) {
+        clearQrUi();
+        $("qr-section-wrap").classList.add("hidden");
+        $("suspended-notice").classList.remove("hidden");
       } else {
-        renderQr(await buildEncryptedQrPayload(d));
+        $("suspended-notice").classList.add("hidden");
+        $("qr-section-wrap").classList.remove("hidden");
+        if (d.qrDeleted) {
+          renderQr("");
+        } else {
+          renderQr(await buildEncryptedQrPayload(d));
+        }
       }
 
       $("back-to-list-btn").classList.toggle("hidden", isQrMode);
@@ -709,6 +736,41 @@
         renderFilteredStudents();
       } catch (err) {
         $("students-count-label").textContent = "تعذر الجلب: " + (err.code || err.message);
+      }
+    }
+
+    async function setStudentsStateByPin(targetActive) {
+      const school = cleanDigits($("st-school").value);
+      const pin = cleanDigits($("st-pin").value);
+      if (!pin) {
+        return showAuthMsg("أدخل رقم PIN المعلم أولاً لتفعيل أو إيقاف حسابات تلاميذه.", true);
+      }
+      const actionLabel = targetActive ? "تفعيل" : "إيقاف";
+      if (!confirm(`هل أنت متأكد من ${actionLabel} جميع حسابات التلاميذ المرتبطة بـ PIN: ${pin}${school ? ` في المدرسة ${school}` : ""}؟`)) return;
+
+      try {
+        const constraints = [where("teacherPin", "==", pin), limit(450)];
+        if (school) constraints.unshift(where("schoolNum", "==", school));
+        const snap = await getDocs(query(collection(db, "parent_cards"), ...constraints));
+        if (snap.empty) {
+          return showAuthMsg("لا توجد حسابات تلاميذ مطابقة لهذا الـ PIN.", true);
+        }
+
+        const batch = writeBatch(db);
+        const ids = new Set();
+        snap.docs.forEach((docSnap) => {
+          batch.update(docSnap.ref, { emailVerified: targetActive });
+          ids.add(docSnap.id);
+        });
+        await batch.commit();
+
+        studentsCache = studentsCache.map((item) =>
+          ids.has(item.id) ? { ...item, data: { ...item.data, emailVerified: targetActive } } : item
+        );
+        renderFilteredStudents();
+        showAuthMsg(`تم ${actionLabel} ${ids.size} حساب تلميذ بنجاح.`);
+      } catch (err) {
+        showAuthMsg(`تعذر ${actionLabel} الحسابات: ` + (err.code || err.message), true);
       }
     }
 
@@ -892,6 +954,9 @@
         showDetailMsg("تعذر الحذف النهائي: " + (err.code || err.message), true);
       }
     });
+
+    $("bulk-enable-pin-btn").addEventListener("click", () => setStudentsStateByPin(true));
+    $("bulk-disable-pin-btn").addEventListener("click", () => setStudentsStateByPin(false));
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
