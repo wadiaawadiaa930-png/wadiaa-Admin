@@ -653,7 +653,9 @@
       renderSchoolStudentsList();
       renderAllStudentsList();
       renderFilteredStudents();
-      showWorkspaceMsg(nextState ? `تم تفعيل حساب ${name} (${sourceLabel}).` : `تم إيقاف حساب ${name} بسبب الاشتراك السنوي.`);
+      showWorkspaceMsg(nextState
+        ? `تم تفعيل حساب ${name} (${sourceLabel}).`
+        : `تم إيقاف حساب ${name} بسبب الاشتراك السنوي (${sourceLabel}).`);
     }
 
     function buildStudentToggleRow(item, showPinInfo, sourceLabel) {
@@ -1033,12 +1035,12 @@
       if (!confirm(`هل أنت متأكد من ${actionLabel} جميع البينات (PIN: ${pin}) في المدرسة ${school}؟`)) return;
 
       try {
-        const snap = await getDocs(query(
+        const snap = await runWithPermissionRetry(() => getDocs(query(
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
           where("teacherPin", "==", pin),
           limit(400)
-        ));
+        )));
         if (snap.empty) return showWorkspaceMsg("لا توجد حسابات تلاميذ مطابقة لهذا الـ PIN.", true);
         const count = await applyBatchStudentSuspension(snap.docs, targetActive);
         showWorkspaceMsg(`تم ${actionLabel} ${count} حساب بنجاح.`);
@@ -1088,11 +1090,11 @@
 
       $("school-batch-status").textContent = "جاري التنفيذ...";
       try {
-        const snap = await getDocs(query(
+        const snap = await runWithPermissionRetry(() => getDocs(query(
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
           limit(400)
-        ));
+        )));
         if (snap.empty) {
           schoolStudentsCache = [];
           renderSchoolStudentsList();
@@ -1158,7 +1160,7 @@
 
       $("all-students-status").textContent = "جاري التنفيذ...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
+        const snap = await runWithPermissionRetry(() => getDocs(query(collection(db, "parent_cards"), limit(800))));
         if (snap.empty) {
           allStudentsCache = [];
           allStudentsLoaded = true;
