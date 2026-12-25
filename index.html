@@ -27,9 +27,7 @@
       --muted: #5d6d7e;
       --border: #d9e2ec;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -37,13 +35,11 @@
       background-color: var(--bg);
       color: var(--text);
     }
-
     .app-card {
       background-color: var(--card);
       border: 1px solid var(--border);
       box-shadow: 0 12px 32px rgba(12, 53, 89, 0.08);
     }
-
     .tab-btn {
       padding: 0.65rem 0.5rem;
       border-radius: 0.75rem;
@@ -55,13 +51,11 @@
       cursor: pointer;
       transition: 0.15s ease;
     }
-
     .tab-btn.active {
       background: var(--navy);
       color: #fff;
       border-color: var(--navy);
     }
-
     .list-item {
       display: flex;
       align-items: center;
@@ -73,7 +67,6 @@
       border-radius: 0.9rem;
       padding: 0.75rem 0.9rem;
     }
-
     .badge-on {
       background: #d1fae5;
       color: #065f46;
@@ -82,7 +75,6 @@
       font-size: 11px;
       font-weight: 800;
     }
-
     .badge-off {
       background: #fee2e2;
       color: #991b1b;
@@ -91,7 +83,6 @@
       font-size: 11px;
       font-weight: 800;
     }
-
     .contact-btn {
       display: flex;
       flex-direction: column;
@@ -107,13 +98,7 @@
       font-weight: 800;
       text-decoration: none;
     }
-
-    .contact-btn.off {
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    /* بطاقة الطباعة الاحترافية أبيض وأسود */
+    .contact-btn.off { opacity: 0.35; pointer-events: none; }
     .printable-qr-card {
       width: 260px;
       margin: 0 auto;
@@ -124,7 +109,6 @@
       padding: 16px;
       text-align: center;
     }
-
     .printable-qr-title {
       font-size: 11px;
       font-weight: 800;
@@ -133,7 +117,6 @@
       padding-bottom: 6px;
       margin-bottom: 12px;
     }
-
     .printable-qr-box {
       width: 196px;
       height: 196px;
@@ -143,7 +126,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .printable-qr-box canvas,
     .printable-qr-box img {
       width: 196px !important;
@@ -151,7 +133,6 @@
       display: block;
       image-rendering: pixelated;
     }
-
     .printable-student-name {
       margin-top: 12px;
       padding-top: 8px;
@@ -160,7 +141,6 @@
       font-weight: 800;
       color: #000000;
     }
-
     .printable-student-meta {
       margin-top: 3px;
       font-size: 11px;
@@ -168,7 +148,6 @@
       color: #222222;
       direction: ltr;
     }
-
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
       .no-print { display: none !important; }
@@ -179,15 +158,13 @@
 </head>
 <body class="flex items-start justify-center p-4 sm:p-6">
 
-  <main class="app-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-5 my-4">
+  <main class="app-card w-full max-w-3xl rounded-2xl p-5 sm:p-6 space-y-5 my-4">
 
     <header class="no-print flex flex-col items-center text-center pb-4 border-b" style="border-color: var(--border);">
       <div class="w-14 h-14 mb-2 flex items-center justify-center" aria-label="شعار وديعة">
         <svg viewBox="0 0 120 120" class="w-14 h-14 select-none" role="img">
-          <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z"
-                fill="none" stroke="#0c3559" stroke-width="5.5" stroke-linejoin="round" />
-          <path d="M22 72 C32 88 46 96 60 100 C74 96 88 88 98 72 C92 80 80 85 60 89 C40 85 28 80 22 72 Z"
-                fill="#0c3559" />
+          <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z" fill="none" stroke="#0c3559" stroke-width="5.5" stroke-linejoin="round" />
+          <path d="M22 72 C32 88 46 96 60 100 C74 96 88 88 98 72 C92 80 80 85 60 89 C40 85 28 80 22 72 Z" fill="#0c3559" />
           <rect x="44" y="34" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
           <rect x="47" y="37" width="4" height="4" fill="#0c3559" />
           <rect x="66" y="34" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
@@ -205,11 +182,11 @@
         وديعة — التطبيق المركزي
       </h1>
       <p class="text-xs font-medium mt-1" style="color: var(--muted);">
-        عرض وإدارة التلاميذ • المدراء • المعلمين • توليد QR مشفر للبطاقات
+        عرض وإدارة التلاميذ • المدراء • المعلمين • الإحصاءات • توليد QR مشفر
       </p>
     </header>
 
-    <!-- بوابة الدخول المحمية عبر Firebase (تُخفى تلقائياً في وضع QR) -->
+    <!-- بوابة الدخول -->
     <section id="auth-panel" class="no-print rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
       <div id="auth-top-info" class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border);">
         <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">مقفل</span>
@@ -220,55 +197,55 @@
         <div class="space-y-1">
           <label for="auth-password" class="block text-xs font-extrabold" style="color: var(--navy);">كلمة السر</label>
           <div class="relative">
-            <input
-              id="auth-password"
-              type="password"
-              required
-              autocomplete="current-password"
-              placeholder="أدخل كلمة السر لفتح التطبيق المركزي"
-              class="w-full px-3 py-2 pl-16 text-sm rounded-xl border outline-none bg-white focus:ring-2 focus:ring-[#0c3559]/20"
-              style="border-color: var(--border);"
-            />
-            <button
-              id="toggle-password-btn"
-              type="button"
-              class="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-bold text-slate-600 hover:text-[#0c3559] cursor-pointer"
-            >
-              إظهار
-            </button>
+            <input id="auth-password" type="password" required autocomplete="current-password" placeholder="أدخل كلمة السر لفتح التطبيق المركزي"
+              class="w-full px-3 py-2 pl-16 text-sm rounded-xl border outline-none bg-white focus:ring-2 focus:ring-[#0c3559]/20" style="border-color: var(--border);" />
+            <button id="toggle-password-btn" type="button" class="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-bold text-slate-600 hover:text-[#0c3559] cursor-pointer">إظهار</button>
           </div>
         </div>
-
-        <button
-          id="auth-submit-btn"
-          type="submit"
-          class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs cursor-pointer transition hover:opacity-95"
-          style="background-color: var(--navy);"
-        >
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs cursor-pointer transition hover:opacity-95" style="background-color: var(--navy);">
           فتح التطبيق المركزي
         </button>
       </form>
 
-      <div id="auth-session-bar" class="hidden">
+      <div id="auth-session-bar" class="hidden space-y-2">
         <div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
           <div class="flex items-center gap-2 min-w-0">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 shrink-0"></span>
             <span class="text-xs font-extrabold text-emerald-900 truncate">متصل بقاعدة البيانات المركزية</span>
           </div>
-          <button
-            id="auth-logout-btn"
-            type="button"
-            class="text-xs font-extrabold px-3 py-1 rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer shrink-0"
-          >
-            قفل
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button id="refresh-counts-btn" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">تحديث الأعداد</button>
+            <button id="auth-logout-btn" type="button" class="text-xs font-extrabold px-3 py-1 rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer shrink-0">قفل</button>
+          </div>
         </div>
+
+        <!-- عدادات Firestore (تلاميذ ومعلمين فقط بدون خانة أعداد للمدراء) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl border bg-white p-3 text-center" style="border-color: var(--border);">
+            <span class="block text-[11px] font-bold text-slate-500">إجمالي التلاميذ في Firebase</span>
+            <strong id="count-students-total" class="text-xl font-extrabold" style="color: var(--navy);">—</strong>
+          </div>
+          <div class="rounded-xl border bg-white p-3 text-center" style="border-color: var(--border);">
+            <span class="block text-[11px] font-bold text-slate-500">إجمالي المعلمين في Firebase</span>
+            <strong id="count-teachers-total" class="text-xl font-extrabold" style="color: var(--teal);">—</strong>
+          </div>
+        </div>
+
+        <!-- إعداد اختياري لحذف ملفات GitHub نهائياً -->
+        <details class="rounded-xl border bg-white p-2.5 text-xs" style="border-color: var(--border);">
+          <summary class="font-extrabold text-[#0c3559] cursor-pointer">إعداد حذف ملفات GitHub نهائياً (اختياري)</summary>
+          <div class="mt-2 flex gap-2">
+            <input id="gh-token-input" type="password" dir="ltr" placeholder="GitHub Personal Access Token (contents:write)"
+              class="w-full px-2.5 py-1.5 rounded-lg border text-xs outline-none" style="border-color: var(--border);" />
+            <button id="save-gh-token-btn" type="button" class="px-3 py-1.5 rounded-lg text-white font-bold shrink-0 cursor-pointer" style="background: var(--navy);">حفظ</button>
+          </div>
+        </details>
       </div>
 
       <p id="auth-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
     </section>
 
-    <!-- الواجهة الرئيسية بعد تسجيل الدخول -->
+    <!-- الواجهة الرئيسية -->
     <section id="central-workspace" class="no-print hidden space-y-4">
       <div class="grid grid-cols-3 gap-2">
         <button type="button" class="tab-btn active" data-tab="students">التلاميذ</button>
@@ -276,79 +253,110 @@
         <button type="button" class="tab-btn" data-tab="teachers">المعلمين</button>
       </div>
 
-      <!-- 1) واجهة التلاميذ المتدرجة -->
+      <!-- 1) التلاميذ -->
       <div id="tab-students" class="space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-3" style="border-color: var(--border);">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="space-y-1">
               <label for="st-school" class="block text-xs font-extrabold" style="color: var(--navy);">1. رقم المدرسة</label>
               <input id="st-school" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 123456"
-                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none focus:ring-2 focus:ring-[#0c3559]/20"
-                style="border-color: var(--border); font-family: 'Inter', monospace;" />
+                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
             </div>
             <div class="space-y-1">
-              <label for="st-pin" class="block text-xs font-extrabold" style="color: var(--navy);">2. رقم PIN (اختياري للتصفية)</label>
+              <label for="st-pin" class="block text-xs font-extrabold" style="color: var(--navy);">2. رقم PIN (اختياري)</label>
               <input id="st-pin" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 01"
-                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none focus:ring-2 focus:ring-[#0c3559]/20"
-                style="border-color: var(--border); font-family: 'Inter', monospace;" />
+                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
             </div>
             <div class="space-y-1">
               <label for="st-num" class="block text-xs font-extrabold" style="color: var(--navy);">3. رقم التلميذ (اختياري)</label>
               <input id="st-num" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 0001"
-                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none focus:ring-2 focus:ring-[#0c3559]/20"
-                style="border-color: var(--border); font-family: 'Inter', monospace;" />
+                class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
-            <span id="students-count-label">أدخل رقم المدرسة لعرض جميع تلاميذها</span>
-            <button id="refresh-students-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-[#0c3559] hover:bg-slate-100 cursor-pointer" style="border-color: var(--border);">تحديث</button>
+          <div class="flex gap-2">
+            <input id="st-name-search" type="text" placeholder="بحث مباشر بالاسم أو اللقب..."
+              class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border);" />
+            <button id="refresh-students-btn" type="button" class="px-3.5 py-2 rounded-xl border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer shrink-0" style="border-color: var(--border);">تحديث</button>
+          </div>
+
+          <div class="text-xs font-bold text-slate-600">
+            <span id="students-count-label">أدخل رقم المدرسة لعرض جميع تلاميذها أو اكتب اسماً للبحث</span>
           </div>
         </div>
-
         <div id="students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 2) واجهة المدراء -->
+      <!-- 2) المدراء (بدون عدّاد إجمالي) -->
       <div id="tab-directors" class="hidden space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-2.5" style="border-color: var(--border);">
-          <label for="dir-school" class="block text-xs font-extrabold" style="color: var(--navy);">أدخل رقم المدرسة لعرض مديرها</label>
-          <div class="flex gap-2">
-            <input id="dir-school" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 123456"
-              class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none"
-              style="border-color: var(--border); font-family: 'Inter', monospace;" />
-            <button id="dir-search-btn" type="button" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer shrink-0" style="background: var(--navy);">بحث</button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="dir-school" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة"
+              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <input id="dir-id" type="text" dir="ltr" placeholder="رقم المدير (اختياري)"
+              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <input id="dir-name" type="text" placeholder="الاسم (اختياري)"
+              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border);" />
           </div>
+          <button id="dir-search-btn" type="button" class="w-full py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">بحث عن المدير</button>
         </div>
         <div id="directors-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 3) واجهة المعلمين -->
+      <!-- 3) المعلمين -->
       <div id="tab-teachers" class="hidden space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-2.5" style="border-color: var(--border);">
-          <label for="tch-school" class="block text-xs font-extrabold" style="color: var(--navy);">أدخل رقم المدرسة لعرض جميع معلميها</label>
-          <div class="flex gap-2">
-            <input id="tch-school" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 123456"
-              class="w-full px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none"
-              style="border-color: var(--border); font-family: 'Inter', monospace;" />
-            <button id="tch-search-btn" type="button" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer shrink-0" style="background: var(--teal);">بحث</button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="tch-school" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة"
+              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <input id="tch-pin" type="text" inputmode="numeric" dir="ltr" placeholder="رقم PIN المعلم"
+              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <input id="tch-name" type="text" placeholder="الاسم (اختياري)"
+              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border);" />
           </div>
+          <button id="tch-search-btn" type="button" class="w-full py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">بحث عن المعلمين</button>
         </div>
         <div id="teachers-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
     </section>
 
-    <!-- بطاقة التلميذ التفصيلية + بطاقة الطباعة المشفرة -->
+    <!-- بطاقة التلميذ التفصيلية + التعديل والحذف والتفعيل -->
     <section id="student-detail-view" class="hidden space-y-4 pt-2 border-t" style="border-color: var(--border);">
-      <div class="no-print flex items-center justify-between gap-2 bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
+      <div class="no-print flex items-center justify-between gap-2 flex-wrap bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
         <div>
           <strong id="r-name" class="block text-base" style="color: var(--navy);">اسم التلميذ</strong>
           <span id="r-codes" class="text-xs font-bold text-slate-500" dir="ltr">—</span>
         </div>
-        <button id="back-to-list-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">عودة للقائمة</button>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="toggle-student-active-btn" type="button" class="px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تفعيل / إيقاف</button>
+          <button id="toggle-edit-student-btn" type="button" class="px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">تعديل</button>
+          <button id="delete-student-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold cursor-pointer">حذف نهائي</button>
+          <button id="back-to-list-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">عودة</button>
+        </div>
       </div>
 
-      <!-- بطاقة الطباعة الاحترافية (أبيض وأسود + أعلى تشفير + الاسم واللقب أسفل الكود) -->
+      <!-- نموذج التعديل المباشر -->
+      <form id="edit-student-form" class="no-print hidden rounded-xl border p-3.5 bg-amber-50/40 space-y-2.5" style="border-color: #f59e0b;">
+        <strong class="block text-xs text-amber-900">تعديل بيانات التلميذ وحفظها في Firestore</strong>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <input id="ed-first" type="text" placeholder="الاسم" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-last" type="text" placeholder="اللقب" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-school" type="text" dir="ltr" placeholder="رقم المدرسة" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-pin" type="text" dir="ltr" placeholder="رقم PIN" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-num" type="text" dir="ltr" placeholder="رقم التلميذ" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-phone" type="text" dir="ltr" placeholder="الهاتف" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-wa" type="text" dir="ltr" placeholder="واتساب" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-email" type="email" dir="ltr" placeholder="البريد الإلكتروني" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-blood" type="text" placeholder="فصيلة الدم" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-allergy" type="text" placeholder="الحساسية" class="px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+          <input id="ed-diseases" type="text" placeholder="الأمراض" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg border bg-white" style="border-color: var(--border);" />
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">حفظ التعديلات</button>
+          <button id="cancel-edit-student-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-bold cursor-pointer" style="border-color: var(--border);">إلغاء</button>
+        </div>
+      </form>
+
       <div class="printable-qr-card" id="printable-card">
         <div class="printable-qr-title">WADIAA • بطاقة حضور مشفرة</div>
         <div id="qr-holder" class="printable-qr-box"></div>
@@ -358,7 +366,7 @@
 
       <div class="no-print bg-slate-50 border rounded-xl p-3 space-y-2" style="border-color: var(--border);">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <strong class="text-xs" style="color: var(--navy);">الرمز المشفر (AES-GCM / HMAC — غير مقروء بالماسح العادي)</strong>
+          <strong class="text-xs" style="color: var(--navy);">الرمز المشفر (AES-GCM — غير مقروء بالماسح العادي)</strong>
           <div class="flex gap-2">
             <button id="download-qr-png-btn" type="button" class="px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">تحميل البطاقة PNG</button>
             <button id="print-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">طباعة</button>
@@ -409,7 +417,7 @@
       setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
-      getFirestore, collection, query, where, getDocs, limit
+      getFirestore, collection, query, where, getDocs, doc, updateDoc, deleteDoc, limit, getCountFromServer
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const GH_OWNER = "wadiaawadiaa930-png";
@@ -417,10 +425,8 @@
     const GH_BRANCH = "main";
     const GH_FOLDER = "pdfs";
     const GH_PAGES_BASE = `https://${GH_OWNER}.github.io/${GH_REPO}`;
-
     const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
 
-    // مفاتيح التشفير المشتركة مع تطبيق المعلم ومنبه الحضور
     const WADIAA_QR_CRYPTO = Object.freeze({
       PREFIX: "WADIAA_AES_V1:",
       SECRET_PASSPHRASE: "WADIAA_ULTRA_SECURE_2026_KEY",
@@ -444,10 +450,16 @@
 
     const $ = (id) => document.getElementById(id);
     const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
+    const normText = (v) => String(v || "").trim().toLowerCase();
 
     let studentsCache = [];
     let currentSchoolLoaded = "";
+    let currentStudentDoc = null;
     let currentCardMeta = { fullName: "", school: "", pin: "", studentNum: "" };
+
+    function getGhToken() {
+      return localStorage.getItem("wadiaa_gh_token") || "";
+    }
 
     function showAuthMsg(text, isErr = false) {
       const m = $("auth-msg");
@@ -461,6 +473,29 @@
       const a = $(id);
       a.href = ok && href ? href : "#";
       a.classList.toggle("off", !(ok && href));
+    }
+
+    async function refreshCollectionCounts() {
+      try {
+        const [stSnap, tchSnap] = await Promise.all([
+          getCountFromServer(collection(db, "parent_cards")),
+          getCountFromServer(collection(db, "school_teachers"))
+        ]);
+        $("count-students-total").textContent = String(stSnap.data().count);
+        $("count-teachers-total").textContent = String(tchSnap.data().count);
+      } catch (_) {
+        try {
+          const [stDocs, tchDocs] = await Promise.all([
+            getDocs(collection(db, "parent_cards")),
+            getDocs(collection(db, "school_teachers"))
+          ]);
+          $("count-students-total").textContent = String(stDocs.size);
+          $("count-teachers-total").textContent = String(tchDocs.size);
+        } catch (err) {
+          $("count-students-total").textContent = "—";
+          $("count-teachers-total").textContent = "—";
+        }
+      }
     }
 
     function bytesToBase64Url(bytes) {
@@ -482,7 +517,6 @@
       );
     }
 
-    // تشفير عالي الدرجة يشمل: البريد المعتمد + رقم PIN + رقم المدرسة + رقم التلميذ + الاسم
     async function buildEncryptedQrPayload(d) {
       const st = d.student || {};
       const co = d.contacts || {};
@@ -494,15 +528,8 @@
       const studentName = `${st.firstName || ""} ${st.lastName || ""}`.trim() || `تلميذ ${studentNum}`;
 
       const payloadObj = {
-        v: 1,
-        authorizedEmail,
-        schoolNum,
-        pin,
-        studentNum,
-        studentId: `${schoolNum}_${pin}_${studentNum}`,
-        studentName,
-        parentEmail,
-        ts: Date.now()
+        v: 1, authorizedEmail, schoolNum, pin, studentNum,
+        studentId: `${schoolNum}_${pin}_${studentNum}`, studentName, parentEmail, ts: Date.now()
       };
 
       const enc = new TextEncoder();
@@ -513,7 +540,6 @@
         key,
         enc.encode(JSON.stringify(payloadObj))
       );
-
       return `${WADIAA_QR_CRYPTO.PREFIX}${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
     }
 
@@ -523,12 +549,8 @@
       $("qr-url-input").value = encodedText;
       if (window.QRCode) {
         new QRCode(holder, {
-          text: encodedText,
-          width: 196,
-          height: 196,
-          colorDark: "#000000",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.H
+          text: encodedText, width: 196, height: 196,
+          colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
         });
       }
     }
@@ -541,58 +563,41 @@
 
       const draw = () => {
         const out = document.createElement("canvas");
-        out.width = 600;
-        out.height = 760;
+        out.width = 600; out.height = 760;
         const ctx = out.getContext("2d");
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, out.width, out.height);
-
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 8;
-        ctx.strokeRect(20, 20, out.width - 40, out.height - 40);
-
-        ctx.fillStyle = "#000000";
-        ctx.font = "bold 28px Tajawal, Arial, sans-serif";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.strokeStyle = "#000000"; ctx.lineWidth = 8; ctx.strokeRect(20, 20, out.width - 40, out.height - 40);
+        ctx.fillStyle = "#000000"; ctx.font = "bold 28px Tajawal, Arial, sans-serif"; ctx.textAlign = "center";
         ctx.fillText("WADIAA • بطاقة حضور مشفرة", out.width / 2, 82);
-
-        ctx.beginPath();
-        ctx.moveTo(45, 108);
-        ctx.lineTo(out.width - 45, 108);
-        ctx.lineWidth = 4;
-        ctx.stroke();
-
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(source, 110, 145, 380, 380);
-
-        ctx.beginPath();
-        ctx.moveTo(45, 560);
-        ctx.lineTo(out.width - 45, 560);
-        ctx.lineWidth = 4;
-        ctx.stroke();
-
-        ctx.font = "bold 36px Tajawal, Arial, sans-serif";
-        ctx.fillText(currentCardMeta.fullName || "الاسم واللقب", out.width / 2, 625);
-
+        ctx.beginPath(); ctx.moveTo(45, 108); ctx.lineTo(out.width - 45, 108); ctx.lineWidth = 4; ctx.stroke();
+        ctx.imageSmoothingEnabled = false; ctx.drawImage(source, 110, 145, 380, 380);
+        ctx.beginPath(); ctx.moveTo(45, 560); ctx.lineTo(out.width - 45, 560); ctx.lineWidth = 4; ctx.stroke();
+        ctx.font = "bold 36px Tajawal, Arial, sans-serif"; ctx.fillText(currentCardMeta.fullName || "الاسم واللقب", out.width / 2, 625);
         ctx.font = "bold 24px Inter, monospace";
-        ctx.fillText(
-          `SCHOOL: ${currentCardMeta.school} | PIN: ${currentCardMeta.pin} | ID: ${currentCardMeta.studentNum}`,
-          out.width / 2,
-          685
-        );
-
+        ctx.fillText(`SCHOOL: ${currentCardMeta.school} | PIN: ${currentCardMeta.pin} | ID: ${currentCardMeta.studentNum}`, out.width / 2, 685);
         const link = document.createElement("a");
-        const safeName = `${currentCardMeta.school}_${currentCardMeta.pin}_${currentCardMeta.studentNum}_QR.png`;
-        link.download = safeName;
+        link.download = `${currentCardMeta.school}_${currentCardMeta.pin}_${currentCardMeta.studentNum}_QR.png`;
         link.href = out.toDataURL("image/png");
         link.click();
       };
+      if (qrImg && !qrImg.complete) qrImg.onload = draw; else draw();
+    }
 
-      if (qrImg && !qrImg.complete) {
-        qrImg.onload = draw;
-      } else {
-        draw();
+    async function deleteGitHubFile(filePath, sha) {
+      const token = getGhToken();
+      if (!token) return showAuthMsg("أدخل GitHub Token أولاً لحذف الملف نهائياً من المستودع.", true);
+      if (!confirm(`هل أنت متأكد من حذف الملف نهائياً: ${filePath}؟`)) return;
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${filePath}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ message: `Delete ${filePath} via WADIAA Central`, sha, branch: GH_BRANCH })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showAuthMsg("تم حذف الملف نهائياً من GitHub.");
+        if (currentStudentDoc) loadFiles(currentStudentDoc.schoolNum, currentStudentDoc.teacherPin, currentStudentDoc.studentNum);
+      } catch (err) {
+        showAuthMsg("فشل حذف الملف: " + err.message, true);
       }
     }
 
@@ -604,27 +609,29 @@
         const matches = (Array.isArray(items) ? items : []).filter((f) =>
           f.type === "file" && (f.name.startsWith(`${school}_${pin}_${student}_`) || f.name.startsWith(`card_${school}_${pin}_${student}`))
         );
-        if (!matches.length) {
-          $("files-group").classList.add("hidden");
-          return;
-        }
+        if (!matches.length) { $("files-group").classList.add("hidden"); return; }
         const list = $("files-list");
         list.innerHTML = "";
         matches.forEach((f) => {
           const url = `${GH_PAGES_BASE}/${GH_FOLDER}/${encodeURIComponent(f.name)}`;
-          const a = document.createElement("a");
-          a.href = url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.className = "block text-xs font-extrabold text-teal-800 bg-white border border-teal-200 rounded-lg px-3 py-2 hover:bg-teal-50 break-all";
-          a.textContent = `📄 ${f.name}`;
-          list.appendChild(a);
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-2 bg-white border border-teal-200 rounded-lg px-3 py-2";
+          row.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-teal-800 break-all">📄 ${f.name}</a>`;
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-extrabold cursor-pointer shrink-0";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", () => deleteGitHubFile(f.path, f.sha));
+          row.appendChild(delBtn);
+          list.appendChild(row);
         });
         $("files-group").classList.remove("hidden");
       } catch (_) {}
     }
 
-    async function openStudentDetail(d, isQrMode = false) {
+    async function openStudentDetail(item, isQrMode = false) {
+      currentStudentDoc = item;
+      const d = item.data || item;
       const st = d.student || {};
       const pa = d.parents || {};
       const me = d.medical || {};
@@ -633,13 +640,14 @@
       const p = cleanDigits(d.teacherPin);
       const num = cleanDigits(d.studentNum);
       const fullName = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+      const active = d.emailVerified !== false;
 
       currentCardMeta = { fullName, school: s, pin: p, studentNum: num };
-
-      $("r-name").textContent = fullName;
+      $("r-name").innerHTML = `${fullName} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "موقوف"}</span>`;
       $("r-codes").textContent = `مدرسة: ${s} | PIN: ${p} | تلميذ: ${num}`;
       $("card-student-fullname").textContent = fullName;
       $("card-student-meta").textContent = `SCHOOL: ${s} | PIN: ${p} | ID: ${num}`;
+      $("toggle-student-active-btn").textContent = active ? "إيقاف الحساب" : "تفعيل الحساب";
 
       $("r-dob").textContent = `${st.dob || "—"} ${st.birthPlace ? `— ${st.birthPlace}` : ""}`;
       $("r-parents").textContent = `الأب: ${pa.fatherName || "—"} | الأم: ${(pa.motherFirstName || "")} ${(pa.motherLastName || "")}`.trim();
@@ -657,9 +665,20 @@
       setContact("a-mail", `mailto:${mail}`, Boolean(mail));
       setContact("a-map", mapHref, Boolean(mapHref));
 
-      const encryptedToken = await buildEncryptedQrPayload(d);
-      renderQr(encryptedToken);
+      $("ed-first").value = st.firstName || "";
+      $("ed-last").value = st.lastName || "";
+      $("ed-school").value = s;
+      $("ed-pin").value = p;
+      $("ed-num").value = num;
+      $("ed-phone").value = co.phone || "";
+      $("ed-wa").value = co.whatsapp || "";
+      $("ed-email").value = co.email || d.parentEmail || "";
+      $("ed-blood").value = me.bloodType || "";
+      $("ed-allergy").value = me.allergy || "";
+      $("ed-diseases").value = me.diseases || "";
+      $("edit-student-form").classList.add("hidden");
 
+      renderQr(await buildEncryptedQrPayload(d));
       $("back-to-list-btn").classList.toggle("hidden", isQrMode);
       $("central-workspace").classList.add("hidden");
       $("student-detail-view").classList.remove("hidden");
@@ -670,29 +689,29 @@
       const school = cleanDigits($("st-school").value);
       const pin = cleanDigits($("st-pin").value);
       const studentNum = cleanDigits($("st-num").value);
+      const nameQuery = normText($("st-name-search").value);
       const list = $("students-list");
       list.innerHTML = "";
 
-      if (!school) {
-        $("students-count-label").textContent = "أدخل رقم المدرسة لعرض جميع تلاميذها";
-        return;
-      }
-
-      const filtered = studentsCache.filter((d) => {
-        if (cleanDigits(d.schoolNum) !== school) return false;
+      const filtered = studentsCache.filter((item) => {
+        const d = item.data;
+        const st = d.student || {};
+        const fullName = normText(`${st.firstName || ""} ${st.lastName || ""}`);
+        if (school && cleanDigits(d.schoolNum) !== school) return false;
         if (pin && cleanDigits(d.teacherPin) !== pin) return false;
         if (studentNum && cleanDigits(d.studentNum) !== studentNum) return false;
+        if (nameQuery && !fullName.includes(nameQuery)) return false;
         return true;
       });
 
-      $("students-count-label").textContent = `عدد النتائج: ${filtered.length} تلميذ`;
-
+      $("students-count-label").textContent = `عدد النتائج المعروضة: ${filtered.length} تلميذ`;
       if (!filtered.length) {
-        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">لا توجد حسابات مطابقة لهذه الأرقام.</div>`;
+        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">لا توجد حسابات مطابقة.</div>`;
         return;
       }
 
-      filtered.forEach((d) => {
+      filtered.forEach((item) => {
+        const d = item.data;
         const st = d.student || {};
         const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
         const active = d.emailVerified !== false;
@@ -700,16 +719,16 @@
         row.className = "list-item";
         row.innerHTML = `
           <div>
-            <strong class="text-sm text-[#0c3559]">${name} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "غير مفعّل"}</span></strong>
-            <div class="text-xs font-bold text-slate-500" dir="ltr">PIN: ${d.teacherPin || "—"} | تلميذ: ${d.studentNum || "—"}</div>
+            <strong class="text-sm text-[#0c3559]">${name} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "موقوف"}</span></strong>
+            <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"} | PIN: ${d.teacherPin || "—"} | تلميذ: ${d.studentNum || "—"}</div>
           </div>
         `;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer";
         btn.style.background = "var(--teal)";
-        btn.textContent = "بطاقة QR مشفرة";
-        btn.addEventListener("click", () => openStudentDetail(d, false));
+        btn.textContent = "فتح / إدارة / QR";
+        btn.addEventListener("click", () => openStudentDetail(item, false));
         row.appendChild(btn);
         list.appendChild(row);
       });
@@ -717,21 +736,26 @@
 
     async function fetchSchoolStudents(force = false) {
       const school = cleanDigits($("st-school").value);
-      if (!school) {
+      const nameQuery = normText($("st-name-search").value);
+
+      if (!school && !nameQuery) {
         studentsCache = [];
         currentSchoolLoaded = "";
         renderFilteredStudents();
         return;
       }
-      if (!force && school === currentSchoolLoaded) {
+      if (!force && school && school === currentSchoolLoaded) {
         renderFilteredStudents();
         return;
       }
 
-      $("students-count-label").textContent = "جاري جلب تلاميذ المدرسة...";
+      $("students-count-label").textContent = "جاري جلب التلاميذ...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), where("schoolNum", "==", school), limit(300)));
-        studentsCache = snap.docs.map((doc) => doc.data() || {});
+        const qRef = school
+          ? query(collection(db, "parent_cards"), where("schoolNum", "==", school), limit(300))
+          : query(collection(db, "parent_cards"), limit(300));
+        const snap = await getDocs(qRef);
+        studentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         currentSchoolLoaded = school;
         renderFilteredStudents();
       } catch (err) {
@@ -739,52 +763,139 @@
       }
     }
 
-    async function searchRoleBySchool(schoolInputId, listId, collectionsToTry, roleFilter) {
-      const school = cleanDigits($(schoolInputId).value);
+    async function searchRoleRecords(collectionsToTry, schoolVal, idOrPinVal, nameVal, listId, roleLabel) {
+      const school = cleanDigits(schoolVal);
+      const code = String(idOrPinVal || "").trim();
+      const nameQuery = normText(nameVal);
       const list = $(listId);
-      list.innerHTML = "";
-      if (!school) {
-        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">أدخل رقم المدرسة أولاً.</div>`;
-        return;
-      }
-      list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">جاري البحث في قاعدة البيانات...</div>`;
+      list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">جاري البحث...</div>`;
 
-      const results = [];
+      const items = [];
       for (const colName of collectionsToTry) {
         try {
-          const snap = await getDocs(query(collection(db, colName), where("schoolNum", "==", school), limit(100)));
-          snap.forEach((doc) => {
-            const d = doc.data() || {};
-            if (!roleFilter || !d.role || String(d.role).toLowerCase().includes(roleFilter)) {
-              results.push({ colName, ...d });
-            }
+          const qRef = school
+            ? query(collection(db, colName), where("schoolNum", "==", school), limit(100))
+            : query(collection(db, colName), limit(100));
+          const snap = await getDocs(qRef);
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            const fullName = normText(d.fullName || d.name || `${d.firstName || ""} ${d.lastName || ""}`);
+            const pinOrId = String(d.pin || d.teacherPin || d.directorId || docSnap.id || "");
+            if (code && !pinOrId.includes(code)) return;
+            if (nameQuery && !fullName.includes(nameQuery) && !normText(d.email).includes(nameQuery)) return;
+            items.push({ id: docSnap.id, col: colName, data: d });
           });
         } catch (_) {}
       }
 
       list.innerHTML = "";
-      if (!results.length) {
-        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">لم يتم العثور على سجلات مرتبطة برقم المدرسة ${school}.</div>`;
+      if (!items.length) {
+        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">لا توجد سجلات مطابقة لـ ${roleLabel}.</div>`;
         return;
       }
 
-      results.forEach((d) => {
+      items.forEach((item) => {
+        const d = item.data;
+        const active = d.emailVerified !== false && d.active !== false;
         const name = d.fullName || d.name || `${d.firstName || ""} ${d.lastName || ""}`.trim() || d.email || "حساب مسجل";
-        const pinTxt = d.pin || d.teacherPin ? ` | PIN: ${d.pin || d.teacherPin}` : "";
+        const pinTxt = (d.pin || d.teacherPin) ? ` | PIN: ${d.pin || d.teacherPin}` : "";
         const emailTxt = d.email ? ` | ${d.email}` : "";
-        const phoneTxt = d.phone || (d.contacts && d.contacts.phone) || "";
+        const phoneTxt = (d.phone || (d.contacts && d.contacts.phone) || "").replace(/[^\d+]/g, "");
+
         const row = document.createElement("div");
         row.className = "list-item";
         row.innerHTML = `
           <div>
-            <strong class="text-sm text-[#0c3559]">${name}</strong>
-            <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || school}${pinTxt}${emailTxt}</div>
+            <strong class="text-sm text-[#0c3559]">${name} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "موقوف"}</span></strong>
+            <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"}${pinTxt}${emailTxt}</div>
           </div>
-          ${phoneTxt ? `<a href="tel:${phoneTxt}" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559]">📞 اتصال</a>` : ""}
         `;
+
+        const actions = document.createElement("div");
+        actions.className = "flex items-center gap-1.5 flex-wrap";
+
+        if (phoneTxt) {
+          actions.innerHTML += `<a href="tel:${phoneTxt}" class="px-2.5 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559]">📞</a>`;
+        }
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "px-2.5 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer";
+        toggleBtn.style.background = "var(--teal)";
+        toggleBtn.textContent = active ? "إيقاف" : "تفعيل";
+        toggleBtn.addEventListener("click", async () => {
+          const nextState = !active;
+          await updateDoc(doc(db, item.col, item.id), { emailVerified: nextState, active: nextState });
+          d.emailVerified = nextState;
+          d.active = nextState;
+          row.querySelector("span").className = nextState ? "badge-on" : "badge-off";
+          row.querySelector("span").textContent = nextState ? "مفعّل" : "موقوف";
+          toggleBtn.textContent = nextState ? "إيقاف" : "تفعيل";
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold cursor-pointer";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", async () => {
+          if (!confirm(`حذف ${name} نهائياً من Firestore؟`)) return;
+          await deleteDoc(doc(db, item.col, item.id));
+          row.remove();
+          refreshCollectionCounts();
+        });
+
+        actions.appendChild(toggleBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
         list.appendChild(row);
       });
     }
+
+    $("toggle-student-active-btn").addEventListener("click", async () => {
+      if (!currentStudentDoc) return;
+      const d = currentStudentDoc.data;
+      const nextState = d.emailVerified === false;
+      await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), { emailVerified: nextState });
+      d.emailVerified = nextState;
+      openStudentDetail(currentStudentDoc, false);
+      renderFilteredStudents();
+    });
+
+    $("toggle-edit-student-btn").addEventListener("click", () => $("edit-student-form").classList.toggle("hidden"));
+    $("cancel-edit-student-btn").addEventListener("click", () => $("edit-student-form").classList.add("hidden"));
+
+    $("edit-student-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentStudentDoc) return;
+      const d = currentStudentDoc.data;
+      const patch = {
+        schoolNum: cleanDigits($("ed-school").value),
+        teacherPin: cleanDigits($("ed-pin").value),
+        studentNum: cleanDigits($("ed-num").value),
+        parentEmail: $("ed-email").value.trim(),
+        student: { ...(d.student || {}), firstName: $("ed-first").value.trim(), lastName: $("ed-last").value.trim() },
+        contacts: { ...(d.contacts || {}), phone: $("ed-phone").value.trim(), whatsapp: $("ed-wa").value.trim(), email: $("ed-email").value.trim() },
+        medical: { ...(d.medical || {}), bloodType: $("ed-blood").value.trim(), allergy: $("ed-allergy").value.trim(), diseases: $("ed-diseases").value.trim() }
+      };
+      await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), patch);
+      currentStudentDoc.data = { ...d, ...patch };
+      openStudentDetail(currentStudentDoc, false);
+      renderFilteredStudents();
+      showAuthMsg("تم حفظ تعديلات التلميذ بنجاح.");
+    });
+
+    $("delete-student-btn").addEventListener("click", async () => {
+      if (!currentStudentDoc) return;
+      if (!confirm("هل أنت متأكد من حذف حساب التلميذ نهائياً من Firestore؟")) return;
+      await deleteDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id));
+      studentsCache = studentsCache.filter((x) => x.id !== currentStudentDoc.id);
+      currentStudentDoc = null;
+      $("student-detail-view").classList.add("hidden");
+      $("central-workspace").classList.remove("hidden");
+      renderFilteredStudents();
+      refreshCollectionCounts();
+      showAuthMsg("تم حذف حساب التلميذ نهائياً.");
+    });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -798,25 +909,23 @@
       });
     });
 
-    $("st-school").addEventListener("input", () => {
-      $("st-school").value = cleanDigits($("st-school").value);
-      fetchSchoolStudents(false);
-    });
-    $("st-pin").addEventListener("input", () => {
-      $("st-pin").value = cleanDigits($("st-pin").value);
-      renderFilteredStudents();
-    });
-    $("st-num").addEventListener("input", () => {
-      $("st-num").value = cleanDigits($("st-num").value);
-      renderFilteredStudents();
-    });
+    $("st-school").addEventListener("input", () => { $("st-school").value = cleanDigits($("st-school").value); fetchSchoolStudents(false); });
+    $("st-pin").addEventListener("input", () => { $("st-pin").value = cleanDigits($("st-pin").value); renderFilteredStudents(); });
+    $("st-num").addEventListener("input", () => { $("st-num").value = cleanDigits($("st-num").value); renderFilteredStudents(); });
+    $("st-name-search").addEventListener("input", () => { if (!cleanDigits($("st-school").value) && !studentsCache.length) fetchSchoolStudents(false); else renderFilteredStudents(); });
     $("refresh-students-btn").addEventListener("click", () => fetchSchoolStudents(true));
+    $("refresh-counts-btn").addEventListener("click", refreshCollectionCounts);
+
+    $("save-gh-token-btn").addEventListener("click", () => {
+      localStorage.setItem("wadiaa_gh_token", $("gh-token-input").value.trim());
+      showAuthMsg("تم حفظ رمز GitHub محلياً.");
+    });
 
     $("dir-search-btn").addEventListener("click", () =>
-      searchRoleBySchool("dir-school", "directors-list", ["school_directors", "director_users"], "director")
+      searchRoleRecords(["school_directors", "director_users"], $("dir-school").value, $("dir-id").value, $("dir-name").value, "directors-list", "المدراء")
     );
     $("tch-search-btn").addEventListener("click", () =>
-      searchRoleBySchool("tch-school", "teachers-list", ["school_teachers", "users"], "teacher")
+      searchRoleRecords(["school_teachers", "users"], $("tch-school").value, $("tch-pin").value, $("tch-name").value, "teachers-list", "المعلمين")
     );
 
     $("back-to-list-btn").addEventListener("click", () => {
@@ -826,11 +935,8 @@
 
     $("download-qr-png-btn").addEventListener("click", downloadCardPng);
     $("print-qr-btn").addEventListener("click", () => window.print());
-
     $("copy-qr-btn").addEventListener("click", async () => {
-      const val = $("qr-url-input").value;
-      if (!val) return;
-      try { await navigator.clipboard.writeText(val); } catch (_) {}
+      if ($("qr-url-input").value) { try { await navigator.clipboard.writeText($("qr-url-input").value); } catch (_) {} }
     });
 
     $("toggle-password-btn").addEventListener("click", () => {
@@ -850,7 +956,7 @@
         }
         $("auth-password").value = "";
         $("auth-msg").classList.add("hidden");
-      } catch (err) {
+      } catch (_) {
         showAuthMsg("كلمة السر غير صحيحة أو تعذر الاتصال.", true);
       }
     });
@@ -858,23 +964,18 @@
     $("auth-logout-btn").addEventListener("click", () => signOut(auth));
 
     const params = new URLSearchParams(window.location.search);
-    const isQr = params.get("qr") === "1";
-    const qrSchool = params.get("school") || "";
-    const qrPin = params.get("pin") || "";
-    const qrStudent = params.get("student") || "";
-
-    if (isQr && qrSchool && qrPin && qrStudent) {
+    if (params.get("qr") === "1" && params.get("school") && params.get("pin") && params.get("student")) {
       $("auth-panel").classList.add("hidden");
       (async () => {
         try {
           const snap = await getDocs(query(
             collection(db, "parent_cards"),
-            where("schoolNum", "==", cleanDigits(qrSchool)),
-            where("teacherPin", "==", cleanDigits(qrPin)),
-            where("studentNum", "==", cleanDigits(qrStudent))
+            where("schoolNum", "==", cleanDigits(params.get("school"))),
+            where("teacherPin", "==", cleanDigits(params.get("pin"))),
+            where("studentNum", "==", cleanDigits(params.get("student")))
           ));
           if (!snap.empty) {
-            await openStudentDetail(snap.docs[0].data() || {}, true);
+            await openStudentDetail({ id: snap.docs[0].id, col: "parent_cards", data: snap.docs[0].data() || {} }, true);
           }
         } catch (_) {}
       })();
@@ -885,7 +986,10 @@
         $("auth-login-form").classList.toggle("hidden", Boolean(ok));
         $("auth-session-bar").classList.toggle("hidden", !ok);
         $("central-workspace").classList.toggle("hidden", !ok);
-        if (!ok) {
+        if (ok) {
+          $("gh-token-input").value = getGhToken();
+          refreshCollectionCounts();
+        } else {
           $("student-detail-view").classList.add("hidden");
         }
       });
