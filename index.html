@@ -42,7 +42,7 @@
     .tab-btn {
       padding: 0.65rem 0.5rem;
       border-radius: 0.75rem;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       border: 1px solid var(--border);
       background: #fff;
@@ -122,7 +122,7 @@
         وديعة — التطبيق المركزي
       </h1>
       <p class="text-xs font-medium mt-1" style="color: var(--muted);">
-        عرض وإدارة التلاميذ • المدراء • الإحصاءات • التحكم الجماعي بالمدرسة والـ PIN
+        عرض وإدارة التلاميذ • التحكم عبر الـ PIN • التحكم الجماعي بالمدرسة
       </p>
     </header>
 
@@ -174,14 +174,15 @@
       <p id="auth-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
     </section>
 
-    <!-- الواجهة الرئيسية -->
+    <!-- الواجهة الرئيسية (3 خانات) -->
     <section id="central-workspace" class="hidden space-y-4">
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-3 gap-2">
         <button type="button" class="tab-btn active" data-tab="students">التلاميذ</button>
-        <button type="button" class="tab-btn" data-tab="directors">المدراء</button>
+        <button type="button" class="tab-btn" data-tab="pin-control">تفعيل/إيقاف بالـ PIN</button>
+        <button type="button" class="tab-btn" data-tab="school-control">تفعيل/إيقاف بالمدرسة</button>
       </div>
 
-      <!-- 1) التلاميذ -->
+      <!-- 1) خانة التلاميذ -->
       <div id="tab-students" class="space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-3" style="border-color: var(--border);">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -215,40 +216,8 @@
         <div id="students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 2) المدراء + التحكم الجماعي بالمدرسة والـ PIN -->
-      <div id="tab-directors" class="hidden space-y-3">
-        <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-2.5" style="border-color: var(--border);">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="dir-school" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة"
-              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
-            <input id="dir-id" type="text" dir="ltr" placeholder="رقم المدير (اختياري)"
-              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
-            <input id="dir-name" type="text" placeholder="الاسم (اختياري)"
-              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border);" />
-          </div>
-          <button id="dir-search-btn" type="button" class="w-full py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">بحث عن المدير</button>
-        </div>
-        <div id="directors-list" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
-
-        <!-- خانة توقيف / تفعيل جميع حسابات التلاميذ في المدرسة (بدون المعلمين) -->
-        <div class="rounded-2xl border border-amber-300 p-3.5 bg-amber-50/50 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <strong class="block text-xs font-extrabold" style="color: var(--navy);">توقيف / تفعيل جميع حسابات التلاميذ في المدرسة</strong>
-              <span class="block text-[11px] font-bold text-slate-600">يؤثر على حسابات التلاميذ فقط ولا يوقف حسابات المعلمين أو المدراء</span>
-            </div>
-            <span id="school-batch-status" class="text-[11px] font-extrabold text-amber-900">أدخل رقم المدرسة</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="school-mgr-code" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة"
-              class="sm:col-span-1 px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
-            <button id="school-enable-all-btn" type="button" class="py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تفعيل تلاميذ المدرسة</button>
-            <button id="school-disable-all-btn" type="button" class="py-2 rounded-xl bg-rose-700 text-white text-xs font-extrabold cursor-pointer">توقيف تلاميذ المدرسة</button>
-          </div>
-        </div>
-
-        <!-- مكان مخصص للبينات -->
+      <!-- 2) خانة تفعيل وإيقاف الحسابات عبر الـ PIN للمعلم -->
+      <div id="tab-pin-control" class="hidden space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/80 space-y-3" style="border-color: var(--border);">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <strong class="text-xs font-extrabold" style="color: var(--navy);">إدارة البينات (PIN) للتلاميذ</strong>
@@ -267,9 +236,32 @@
             <button id="pin-enable-all-btn" type="button" class="py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تفعيل جميع البينات</button>
             <button id="pin-disable-all-btn" type="button" class="py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">إيقاف جميع البينات</button>
           </div>
-
-          <div id="pin-students-list" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
         </div>
+
+        <div id="pin-students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- 3) خانة تفعيل وإيقاف جميع الحسابات في المدرسة + لائحة أسماء التلاميذ -->
+      <div id="tab-school-control" class="hidden space-y-3">
+        <div class="rounded-2xl border border-amber-300 p-3.5 bg-amber-50/50 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <strong class="block text-xs font-extrabold" style="color: var(--navy);">توقيف / تفعيل جميع حسابات التلاميذ في المدرسة</strong>
+              <span class="block text-[11px] font-bold text-slate-600">يؤثر على حسابات التلاميذ فقط ولا يوقف حسابات المعلمين أو المدراء</span>
+            </div>
+            <span id="school-batch-status" class="text-[11px] font-extrabold text-amber-900">أدخل رقم المدرسة</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input id="school-mgr-code" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة"
+              class="px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <button id="school-load-btn" type="button" class="py-2 rounded-xl border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">عرض التلاميذ</button>
+            <button id="school-enable-all-btn" type="button" class="py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تفعيل تلاميذ المدرسة</button>
+            <button id="school-disable-all-btn" type="button" class="py-2 rounded-xl bg-rose-700 text-white text-xs font-extrabold cursor-pointer">توقيف تلاميذ المدرسة</button>
+          </div>
+        </div>
+
+        <div id="school-students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
     </section>
 
@@ -423,6 +415,7 @@
     let currentSchoolLoaded = "";
     let currentStudentDoc = null;
     let pinStudentsCache = [];
+    let schoolStudentsCache = [];
 
     function showAuthMsg(text, isErr = false) {
       const m = $("auth-msg");
@@ -454,9 +447,68 @@
       pinStudentsCache = pinStudentsCache.map((item) =>
         docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
       );
+      schoolStudentsCache = schoolStudentsCache.map((item) =>
+        docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
+      );
       if (currentStudentDoc && docIdsSet.has(currentStudentDoc.id)) {
         Object.assign(currentStudentDoc.data, patch);
       }
+    }
+
+    async function toggleSingleStudentSuspension(item, sourceLabel) {
+      const d = item.data || {};
+      const st = d.student || {};
+      const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+      const nextState = !isStudentActive(d);
+      const patch = buildSuspensionPatch(nextState);
+      await updateDoc(doc(db, "parent_cards", item.id), patch);
+      await syncParentUserSuspension(d, patch);
+      if (!nextState) {
+        await deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, d.studentNum);
+      }
+      syncCachesWithPatch(new Set([item.id]), patch);
+      renderPinStudentsList();
+      renderSchoolStudentsList();
+      renderFilteredStudents();
+      showAuthMsg(nextState ? `تم تفعيل حساب ${name} (${sourceLabel}).` : `تم إيقاف حساب ${name} بسبب الاشتراك السنوي.`);
+    }
+
+    function buildStudentToggleRow(item, showPinInfo, sourceLabel) {
+      const d = item.data || {};
+      const st = d.student || {};
+      const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+      const active = isStudentActive(d);
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.innerHTML = `
+        <div>
+          <strong class="text-sm text-[#0c3559]">${name}</strong>
+          <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"} | رقم التلميذ: ${d.studentNum || "—"}${showPinInfo ? ` | PIN: ${d.teacherPin || "—"}` : ""}</div>
+        </div>
+      `;
+      const actions = document.createElement("div");
+      actions.className = "flex items-center gap-2";
+      const badge = document.createElement("span");
+      badge.className = active ? "badge-on" : "badge-off";
+      badge.textContent = active ? "مفعّل" : "موقوف بسبب الاشتراك السنوي";
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer";
+      toggleBtn.style.background = active ? "#dc2626" : "var(--teal)";
+      toggleBtn.textContent = active ? "إيقاف" : "تفعيل";
+      toggleBtn.addEventListener("click", async () => {
+        try {
+          await toggleSingleStudentSuspension(item, sourceLabel);
+        } catch (err) {
+          showAuthMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
+        }
+      });
+
+      actions.appendChild(badge);
+      actions.appendChild(toggleBtn);
+      row.appendChild(actions);
+      return row;
     }
 
     async function applyBatchStudentSuspension(docsList, targetActive) {
@@ -484,6 +536,7 @@
 
       syncCachesWithPatch(ids, patch);
       renderPinStudentsList();
+      renderSchoolStudentsList();
       renderFilteredStudents();
       return ids.size;
     }
@@ -625,107 +678,6 @@
       }
     }
 
-    async function searchDirectors() {
-      const school = cleanDigits($("dir-school").value);
-      const code = String($("dir-id").value || "").trim();
-      const nameQuery = normText($("dir-name").value);
-      const list = $("directors-list");
-
-      if (!school) {
-        list.innerHTML = `<div class="text-xs font-bold text-amber-800 text-center py-3">أدخل رقم المدرسة للبحث عن المدراء.</div>`;
-        return;
-      }
-
-      list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">جاري البحث...</div>`;
-
-      const items = [];
-      for (const colName of ["school_directors", "director_users"]) {
-        try {
-          const snap = await getDocs(query(
-            collection(db, colName),
-            where("schoolNum", "==", school),
-            limit(100)
-          ));
-          snap.forEach((docSnap) => {
-            const d = docSnap.data() || {};
-            const fullName = normText(d.fullName || d.name || `${d.firstName || ""} ${d.lastName || ""}`);
-            const dirId = String(d.directorId || docSnap.id || "");
-            if (code && !dirId.includes(code)) return;
-            if (nameQuery && !fullName.includes(nameQuery) && !normText(d.email).includes(nameQuery)) return;
-            items.push({ id: docSnap.id, col: colName, data: d });
-          });
-        } catch (_) {}
-      }
-
-      list.innerHTML = "";
-      if (!items.length) {
-        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-4">لا توجد سجلات مطابقة للمدراء.</div>`;
-        return;
-      }
-
-      items.forEach((item) => {
-        const d = item.data;
-        const active = d.emailVerified !== false && d.active !== false;
-        const name = d.fullName || d.name || `${d.firstName || ""} ${d.lastName || ""}`.trim() || d.email || "مدير";
-        const row = document.createElement("div");
-        row.className = "list-item";
-        row.innerHTML = `
-          <div>
-            <strong class="text-sm text-[#0c3559]">${name} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "موقوف"}</span></strong>
-            <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"} ${d.email ? `| ${d.email}` : ""}</div>
-          </div>
-        `;
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "px-2.5 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer";
-        toggleBtn.style.background = "var(--teal)";
-        toggleBtn.textContent = active ? "إيقاف" : "تفعيل";
-        toggleBtn.addEventListener("click", async () => {
-          try {
-            const nextState = !active;
-            await updateDoc(doc(db, item.col, item.id), { emailVerified: nextState, active: nextState });
-            d.emailVerified = nextState;
-            d.active = nextState;
-            row.querySelector("span").className = nextState ? "badge-on" : "badge-off";
-            row.querySelector("span").textContent = nextState ? "مفعّل" : "موقوف";
-            toggleBtn.textContent = nextState ? "إيقاف" : "تفعيل";
-            showAuthMsg(nextState ? "تم تفعيل حساب المدير." : "تم إيقاف حساب المدير.");
-          } catch (err) {
-            showAuthMsg("تعذر تحديث حالة المدير: " + (err.code || err.message), true);
-          }
-        });
-        row.appendChild(toggleBtn);
-        list.appendChild(row);
-      });
-    }
-
-    async function setAllSchoolStudentsState(targetActive) {
-      const school = cleanDigits($("school-mgr-code").value || $("dir-school").value || $("st-school").value);
-      if (!school) return showAuthMsg("أدخل رقم المدرسة أولاً.", true);
-      $("school-mgr-code").value = school;
-      const actionLabel = targetActive ? "تفعيل" : "توقيف";
-      if (!confirm(`هل أنت متأكد من ${actionLabel} جميع حسابات التلاميذ في المدرسة ${school} فقط (بدون المعلمين)؟`)) return;
-
-      $("school-batch-status").textContent = "جاري التنفيذ...";
-      try {
-        const snap = await getDocs(query(
-          collection(db, "parent_cards"),
-          where("schoolNum", "==", school)
-        ));
-        if (snap.empty) {
-          $("school-batch-status").textContent = "0 تلميذ";
-          return showAuthMsg("لا توجد حسابات تلاميذ مسجلة لهذه المدرسة.", true);
-        }
-
-        const count = await applyBatchStudentSuspension(snap.docs, targetActive);
-        $("school-batch-status").textContent = `${targetActive ? "مفعّل" : "موقوف"} (${count})`;
-        showAuthMsg(`تم ${actionLabel} ${count} حساب تلميذ في المدرسة ${school} دون المساس بالمعلمين.`);
-      } catch (err) {
-        $("school-batch-status").textContent = "خطأ";
-        showAuthMsg(`تعذر ${actionLabel} حسابات المدرسة: ` + (err.code || err.message), true);
-      }
-    }
-
     function renderPinStudentsList() {
       const list = $("pin-students-list");
       list.innerHTML = "";
@@ -734,58 +686,13 @@
         list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">لا توجد حسابات تلاميذ لهذا الـ PIN.</div>`;
         return;
       }
-
       pinStudentsCache.forEach((item) => {
-        const d = item.data || {};
-        const st = d.student || {};
-        const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
-        const active = isStudentActive(d);
-        const row = document.createElement("div");
-        row.className = "list-item";
-        row.innerHTML = `
-          <div>
-            <strong class="text-sm text-[#0c3559]">${name}</strong>
-            <div class="text-xs font-bold text-slate-500" dir="ltr">رقم التلميذ: ${d.studentNum || "—"} | PIN: ${d.teacherPin || "—"}</div>
-          </div>
-        `;
-        const actions = document.createElement("div");
-        actions.className = "flex items-center gap-2";
-        const badge = document.createElement("span");
-        badge.className = active ? "badge-on" : "badge-off";
-        badge.textContent = active ? "مفعّل" : "موقوف بسبب الاشتراك السنوي";
-
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer";
-        toggleBtn.style.background = active ? "#dc2626" : "var(--teal)";
-        toggleBtn.textContent = active ? "إيقاف" : "تفعيل";
-        toggleBtn.addEventListener("click", async () => {
-          try {
-            const nextState = !active;
-            const patch = buildSuspensionPatch(nextState);
-            await updateDoc(doc(db, "parent_cards", item.id), patch);
-            await syncParentUserSuspension(d, patch);
-            if (!nextState) {
-              await deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, d.studentNum);
-            }
-            syncCachesWithPatch(new Set([item.id]), patch);
-            renderPinStudentsList();
-            renderFilteredStudents();
-            showAuthMsg(nextState ? `تم تفعيل حساب ${name}.` : `تم إيقاف حساب ${name} بسبب الاشتراك السنوي.`);
-          } catch (err) {
-            showAuthMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
-          }
-        });
-
-        actions.appendChild(badge);
-        actions.appendChild(toggleBtn);
-        row.appendChild(actions);
-        list.appendChild(row);
+        list.appendChild(buildStudentToggleRow(item, false, "تحكم الـ PIN"));
       });
     }
 
     async function loadStudentsByPin() {
-      const school = cleanDigits($("pin-mgr-school").value || $("school-mgr-code").value || $("dir-school").value);
+      const school = cleanDigits($("pin-mgr-school").value || $("school-mgr-code").value || $("st-school").value);
       const pin = cleanDigits($("pin-mgr-code").value);
       if (!school || !pin) return showAuthMsg("أدخل رقم المدرسة ورقم PIN أولاً.", true);
       $("pin-mgr-school").value = school;
@@ -805,7 +712,7 @@
     }
 
     async function setAllPinStudentsState(targetActive) {
-      const school = cleanDigits($("pin-mgr-school").value || $("school-mgr-code").value || $("dir-school").value);
+      const school = cleanDigits($("pin-mgr-school").value || $("school-mgr-code").value || $("st-school").value);
       const pin = cleanDigits($("pin-mgr-code").value);
       if (!school || !pin) return showAuthMsg("أدخل رقم المدرسة ورقم PIN أولاً.", true);
       const actionLabel = targetActive ? "تفعيل" : "إيقاف";
@@ -825,6 +732,68 @@
       }
     }
 
+    function renderSchoolStudentsList() {
+      const list = $("school-students-list");
+      list.innerHTML = "";
+      if (!schoolStudentsCache.length) {
+        list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">لا توجد حسابات تلاميذ معروضة لهذه المدرسة.</div>`;
+        return;
+      }
+      schoolStudentsCache.forEach((item) => {
+        list.appendChild(buildStudentToggleRow(item, true, "تحكم المدرسة"));
+      });
+    }
+
+    async function loadStudentsBySchool() {
+      const school = cleanDigits($("school-mgr-code").value || $("st-school").value);
+      if (!school) return showAuthMsg("أدخل رقم المدرسة أولاً.", true);
+      $("school-mgr-code").value = school;
+      $("school-batch-status").textContent = "جاري التحميل...";
+      try {
+        const snap = await getDocs(query(
+          collection(db, "parent_cards"),
+          where("schoolNum", "==", school),
+          limit(500)
+        ));
+        schoolStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
+        $("school-batch-status").textContent = `عدد التلاميذ: ${schoolStudentsCache.length}`;
+        renderSchoolStudentsList();
+      } catch (err) {
+        $("school-batch-status").textContent = "خطأ";
+        showAuthMsg("تعذر جلب تلاميذ المدرسة: " + (err.code || err.message), true);
+      }
+    }
+
+    async function setAllSchoolStudentsState(targetActive) {
+      const school = cleanDigits($("school-mgr-code").value || $("st-school").value);
+      if (!school) return showAuthMsg("أدخل رقم المدرسة أولاً.", true);
+      $("school-mgr-code").value = school;
+      const actionLabel = targetActive ? "تفعيل" : "توقيف";
+      if (!confirm(`هل أنت متأكد من ${actionLabel} جميع حسابات التلاميذ في المدرسة ${school} فقط (بدون المعلمين)؟`)) return;
+
+      $("school-batch-status").textContent = "جاري التنفيذ...";
+      try {
+        const snap = await getDocs(query(
+          collection(db, "parent_cards"),
+          where("schoolNum", "==", school)
+        ));
+        if (snap.empty) {
+          schoolStudentsCache = [];
+          renderSchoolStudentsList();
+          $("school-batch-status").textContent = "0 تلميذ";
+          return showAuthMsg("لا توجد حسابات تلاميذ مسجلة لهذه المدرسة.", true);
+        }
+
+        schoolStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
+        const count = await applyBatchStudentSuspension(snap.docs, targetActive);
+        $("school-batch-status").textContent = `${targetActive ? "مفعّل" : "موقوف"} (${count})`;
+        showAuthMsg(`تم ${actionLabel} ${count} حساب تلميذ في المدرسة ${school} دون المساس بالمعلمين.`);
+      } catch (err) {
+        $("school-batch-status").textContent = "خطأ";
+        showAuthMsg(`تعذر ${actionLabel} حسابات المدرسة: ` + (err.code || err.message), true);
+      }
+    }
+
     $("toggle-student-active-btn").addEventListener("click", async () => {
       if (!currentStudentDoc) return;
       try {
@@ -840,6 +809,7 @@
         await openStudentDetail(currentStudentDoc, false);
         renderFilteredStudents();
         renderPinStudentsList();
+        renderSchoolStudentsList();
         showDetailMsg(nextState ? "تم تفعيل الحساب." : SUSPENSION_REASON);
       } catch (err) {
         showDetailMsg("تعذر تحديث حالة الحساب: " + (err.code || err.message), true);
@@ -874,11 +844,13 @@
 
         studentsCache = studentsCache.filter((x) => x.id !== currentStudentDoc.id);
         pinStudentsCache = pinStudentsCache.filter((x) => x.id !== currentStudentDoc.id);
+        schoolStudentsCache = schoolStudentsCache.filter((x) => x.id !== currentStudentDoc.id);
         currentStudentDoc = null;
         $("student-detail-view").classList.add("hidden");
         $("central-workspace").classList.remove("hidden");
         renderFilteredStudents();
         renderPinStudentsList();
+        renderSchoolStudentsList();
         refreshCollectionCounts();
         showAuthMsg("تم حذف حساب التلميذ نهائياً.");
       } catch (err) {
@@ -891,7 +863,8 @@
         const target = btn.dataset.tab;
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
         $("tab-students").classList.toggle("hidden", target !== "students");
-        $("tab-directors").classList.toggle("hidden", target !== "directors");
+        $("tab-pin-control").classList.toggle("hidden", target !== "pin-control");
+        $("tab-school-control").classList.toggle("hidden", target !== "school-control");
         $("student-detail-view").classList.add("hidden");
         $("central-workspace").classList.remove("hidden");
       });
@@ -904,8 +877,8 @@
     $("refresh-students-btn").addEventListener("click", () => fetchSchoolStudents(true));
     $("refresh-counts-btn").addEventListener("click", refreshCollectionCounts);
 
-    $("dir-search-btn").addEventListener("click", searchDirectors);
     $("school-mgr-code").addEventListener("input", () => { $("school-mgr-code").value = cleanDigits($("school-mgr-code").value); });
+    $("school-load-btn").addEventListener("click", loadStudentsBySchool);
     $("school-enable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(true));
     $("school-disable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(false));
 
