@@ -122,7 +122,7 @@
         وديعة — التطبيق المركزي
       </h1>
       <p class="text-xs font-medium mt-1" style="color: var(--muted);">
-        عرض وإدارة التلاميذ • المدراء • الإحصاءات • التحكم الجماعي بالـ PIN
+        عرض وإدارة التلاميذ • المدراء • الإحصاءات • التحكم الجماعي بالمدرسة والـ PIN
       </p>
     </header>
 
@@ -215,7 +215,7 @@
         <div id="students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 2) المدراء + إدارة البينات الجماعية والفردية -->
+      <!-- 2) المدراء + التحكم الجماعي بالمدرسة والـ PIN -->
       <div id="tab-directors" class="hidden space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/70 space-y-2.5" style="border-color: var(--border);">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -229,6 +229,24 @@
           <button id="dir-search-btn" type="button" class="w-full py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">بحث عن المدير</button>
         </div>
         <div id="directors-list" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+
+        <!-- خانة توقيف / تفعيل جميع حسابات التلاميذ في المدرسة (بدون المعلمين) -->
+        <div class="rounded-2xl border border-amber-300 p-3.5 bg-amber-50/50 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <strong class="block text-xs font-extrabold" style="color: var(--navy);">توقيف / تفعيل جميع حسابات التلاميذ في المدرسة</strong>
+              <span class="block text-[11px] font-bold text-slate-600">يؤثر على حسابات التلاميذ فقط ولا يوقف حسابات المعلمين أو المدراء</span>
+            </div>
+            <span id="school-batch-status" class="text-[11px] font-extrabold text-amber-900">أدخل رقم المدرسة</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="school-mgr-code" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة"
+              class="sm:col-span-1 px-3 py-2 text-sm font-bold rounded-xl border bg-white outline-none" style="border-color: var(--border); font-family: 'Inter', monospace;" />
+            <button id="school-enable-all-btn" type="button" class="py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تفعيل تلاميذ المدرسة</button>
+            <button id="school-disable-all-btn" type="button" class="py-2 rounded-xl bg-rose-700 text-white text-xs font-extrabold cursor-pointer">توقيف تلاميذ المدرسة</button>
+          </div>
+        </div>
 
         <!-- مكان مخصص للبينات -->
         <div class="rounded-2xl border p-3.5 bg-slate-50/80 space-y-3" style="border-color: var(--border);">
@@ -424,6 +442,48 @@
       a.classList.toggle("off", !(ok && href));
     }
 
+    function syncCachesWithPatch(docIdsSet, patch) {
+      if (!docIdsSet.size) return;
+      studentsCache = studentsCache.map((item) =>
+        docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
+      );
+      pinStudentsCache = pinStudentsCache.map((item) =>
+        docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
+      );
+      if (currentStudentDoc && docIdsSet.has(currentStudentDoc.id)) {
+        Object.assign(currentStudentDoc.data, patch);
+      }
+    }
+
+    async function applyBatchStudentSuspension(docsList, targetActive) {
+      const patch = buildSuspensionPatch(targetActive);
+      const ids = new Set();
+      const CHUNK_SIZE = 400;
+
+      for (let i = 0; i < docsList.length; i += CHUNK_SIZE) {
+        const chunk = docsList.slice(i, i + CHUNK_SIZE);
+        const batch = writeBatch(db);
+        for (const docSnap of chunk) {
+          batch.update(docSnap.ref, patch);
+          ids.add(docSnap.id);
+        }
+        await batch.commit();
+      }
+
+      for (const docSnap of docsList) {
+        const d = docSnap.data() || {};
+        await syncParentUserSuspension(d, patch);
+        if (!targetActive) {
+          await deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, d.studentNum);
+        }
+      }
+
+      syncCachesWithPatch(ids, patch);
+      renderPinStudentsList();
+      renderFilteredStudents();
+      return ids.size;
+    }
+
     async function refreshCollectionCounts() {
       try {
         const [stSnap, tchSnap] = await Promise.all([
@@ -559,8 +619,8 @@
       $("students-count-label").textContent = "جاري جلب التلاميذ...";
       try {
         const qRef = school
-          ? query(collection(db, "parent_cards"), where("schoolNum", "==", school), limit(300))
-          : query(collection(db, "parent_cards"), limit(300));
+          ? query(collection(db, "parent_cards"), where("schoolNum", "==", school), limit(500))
+          : query(collection(db, "parent_cards"), limit(500));
         const snap = await getDocs(qRef);
         studentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         currentSchoolLoaded = school;
@@ -637,6 +697,35 @@
       });
     }
 
+    async function setAllSchoolStudentsState(targetActive) {
+      const school = cleanDigits($("school-mgr-code").value || $("dir-school").value || $("st-school").value);
+      if (!school) {
+        return showAuthMsg("أدخل رقم المدرسة أولاً.", true);
+      }
+      $("school-mgr-code").value = school;
+      const actionLabel = targetActive ? "تفعيل" : "توقيف";
+      if (!confirm(`هل أنت متأكد من ${actionLabel} جميع حسابات التلاميذ في المدرسة ${school} فقط (بدون المعلمين)؟`)) return;
+
+      $("school-batch-status").textContent = "جاري التنفيذ...";
+      try {
+        const snap = await getDocs(query(
+          collection(db, "parent_cards"),
+          where("schoolNum", "==", school)
+        ));
+        if (snap.empty) {
+          $("school-batch-status").textContent = "0 تلميذ";
+          return showAuthMsg("لا توجد حسابات تلاميذ مسجلة لهذه المدرسة.", true);
+        }
+
+        const count = await applyBatchStudentSuspension(snap.docs, targetActive);
+        $("school-batch-status").textContent = `${targetActive ? "مفعّل" : "موقوف"} (${count})`;
+        showAuthMsg(`تم ${actionLabel} ${count} حساب تلميذ في المدرسة ${school} دون المساس بالمعلمين.`);
+      } catch (err) {
+        $("school-batch-status").textContent = "خطأ";
+        showAuthMsg(`تعذر ${actionLabel} حسابات المدرسة: ` + (err.code || err.message), true);
+      }
+    }
+
     function renderPinStudentsList() {
       const list = $("pin-students-list");
       list.innerHTML = "";
@@ -679,10 +768,7 @@
             if (!nextState) {
               await deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, d.studentNum);
             }
-            Object.assign(d, patch);
-            studentsCache = studentsCache.map((sItem) =>
-              sItem.id === item.id ? { ...sItem, data: { ...sItem.data, ...patch } } : sItem
-            );
+            syncCachesWithPatch(new Set([item.id]), patch);
             renderPinStudentsList();
             renderFilteredStudents();
             showAuthMsg(nextState ? `تم تفعيل حساب ${name}.` : `تم إيقاف حساب ${name} بسبب الاشتراك السنوي.`);
@@ -699,7 +785,7 @@
     }
 
     async function loadStudentsByPin() {
-      const school = cleanDigits($("pin-mgr-school").value || $("dir-school").value);
+      const school = cleanDigits($("pin-mgr-school").value || $("school-mgr-code").value || $("dir-school").value);
       const pin = cleanDigits($("pin-mgr-code").value);
       if (!school || !pin) {
         return showAuthMsg("أدخل رقم المدرسة ورقم PIN أولاً.", true);
@@ -711,7 +797,7 @@
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
           where("teacherPin", "==", pin),
-          limit(450)
+          limit(500)
         ));
         pinStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         renderPinStudentsList();
@@ -721,7 +807,7 @@
     }
 
     async function setAllPinStudentsState(targetActive) {
-      const school = cleanDigits($("pin-mgr-school").value || $("dir-school").value);
+      const school = cleanDigits($("pin-mgr-school").value || $("school-mgr-code").value || $("dir-school").value);
       const pin = cleanDigits($("pin-mgr-code").value);
       if (!school || !pin) {
         return showAuthMsg("أدخل رقم المدرسة ورقم PIN أولاً.", true);
@@ -733,36 +819,14 @@
         const snap = await getDocs(query(
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
-          where("teacherPin", "==", pin),
-          limit(450)
+          where("teacherPin", "==", pin)
         ));
         if (snap.empty) {
           return showAuthMsg("لا توجد حسابات تلاميذ مطابقة لهذا الـ PIN.", true);
         }
 
-        const patch = buildSuspensionPatch(targetActive);
-        const batch = writeBatch(db);
-        const ids = new Set();
-        for (const docSnap of snap.docs) {
-          batch.update(docSnap.ref, patch);
-          ids.add(docSnap.id);
-          const d = docSnap.data() || {};
-          await syncParentUserSuspension(d, patch);
-          if (!targetActive) {
-            await deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, d.studentNum);
-          }
-        }
-        await batch.commit();
-
-        pinStudentsCache = pinStudentsCache.map((item) =>
-          ids.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
-        );
-        studentsCache = studentsCache.map((item) =>
-          ids.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item
-        );
-        renderPinStudentsList();
-        renderFilteredStudents();
-        showAuthMsg(`تم ${actionLabel} ${ids.size} حساب بنجاح.`);
+        const count = await applyBatchStudentSuspension(snap.docs, targetActive);
+        showAuthMsg(`تم ${actionLabel} ${count} حساب بنجاح.`);
       } catch (err) {
         showAuthMsg(`تعذر ${actionLabel} البينات: ` + (err.code || err.message), true);
       }
@@ -779,7 +843,7 @@
         if (!nextState) {
           await deletePublicCardsForStudent(currentStudentDoc.id, d.schoolNum, d.teacherPin, d.studentNum);
         }
-        Object.assign(d, patch);
+        syncCachesWithPatch(new Set([currentStudentDoc.id]), patch);
         await openStudentDetail(currentStudentDoc, false);
         renderFilteredStudents();
         renderPinStudentsList();
@@ -848,6 +912,10 @@
     $("refresh-counts-btn").addEventListener("click", refreshCollectionCounts);
 
     $("dir-search-btn").addEventListener("click", searchDirectors);
+    $("school-mgr-code").addEventListener("input", () => { $("school-mgr-code").value = cleanDigits($("school-mgr-code").value); });
+    $("school-enable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(true));
+    $("school-disable-all-btn").addEventListener("click", () => setAllSchoolStudentsState(false));
+
     $("pin-mgr-school").addEventListener("input", () => { $("pin-mgr-school").value = cleanDigits($("pin-mgr-school").value); });
     $("pin-mgr-code").addEventListener("input", () => { $("pin-mgr-code").value = cleanDigits($("pin-mgr-code").value); });
     $("pin-load-btn").addEventListener("click", loadStudentsByPin);
