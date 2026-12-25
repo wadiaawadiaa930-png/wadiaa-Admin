@@ -143,7 +143,7 @@
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 shrink-0"></span>
-          <span class="text-xs font-extrabold text-emerald-950">متصل بالإدارة المركزية</span>
+          <span id="admin-session-label" class="text-xs font-extrabold text-emerald-950">متصل بالإدارة المركزية (admin)</span>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="refresh-token-btn" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">تحديث الصلاحية</button>
@@ -161,28 +161,66 @@
       </div>
     </section>
 
-    <section id="auth-panel" class="rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
+    <!-- المرحلة 1: بوابة كلمة السر الداخلية أولاً -->
+    <section id="gate-panel" class="rounded-2xl border p-4 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
+      <div class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border);">
+        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">مقفل — المرحلة 1</span>
+        <span class="text-[11px] font-bold text-slate-600">كلمة السر الداخلية للتطبيق المركزي</span>
+      </div>
+
+      <form id="gate-form" class="space-y-2.5">
+        <div class="space-y-1">
+          <label for="gate-password" class="block text-xs font-extrabold" style="color: var(--navy);">كلمة السر</label>
+          <div class="relative">
+            <input id="gate-password" type="password" required autocomplete="off" placeholder="أدخل كلمة السر الداخلية"
+              class="w-full px-3 py-2 pl-16 text-sm rounded-xl border outline-none bg-white focus:ring-2 focus:ring-[#0c3559]/20" style="border-color: var(--border);" />
+            <button id="toggle-gate-btn" type="button" class="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-bold text-slate-600 hover:text-[#0c3559] cursor-pointer">إظهار</button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs cursor-pointer transition hover:opacity-95" style="background-color: var(--navy);">
+          متابعة إلى حساب الأدمن
+        </button>
+      </form>
+      <p id="gate-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
+    </section>
+
+    <!-- المرحلة 2: إنشاء حساب أو تسجيل دخول كـ admin وتفعيل الرابط عبر الإيميل -->
+    <section id="auth-panel" class="hidden rounded-2xl border p-4 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
       <div id="auth-top-info" class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border);">
-        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">مقفل</span>
-        <span class="text-[11px] font-bold text-slate-600">دخول الإدارة المركزي</span>
+        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">بوابة الأدمن</span>
+        <button id="relock-gate-btn" type="button" class="text-[11px] font-extrabold text-[#0c3559] underline cursor-pointer">العودة لكلمة السر</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="mode-login-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer" style="background: var(--navy);">تسجيل دخول admin</button>
+        <button id="mode-register-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">إنشاء حساب admin</button>
       </div>
 
       <form id="auth-login-form" class="space-y-2.5">
         <div class="space-y-1">
-          <label for="auth-password" class="block text-xs font-extrabold" style="color: var(--navy);">كلمة السر</label>
+          <label for="auth-email" class="block text-xs font-extrabold" style="color: var(--navy);">البريد الإلكتروني (admin)</label>
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="example@domain.com"
+            class="w-full px-3 py-2 text-sm rounded-xl border outline-none bg-white focus:ring-2 focus:ring-[#0c3559]/20" style="border-color: var(--border);" />
+        </div>
+        <div class="space-y-1">
+          <label for="auth-password" class="block text-xs font-extrabold" style="color: var(--navy);">كلمة مرور الحساب</label>
           <div class="relative">
-            <input id="auth-password" type="password" required autocomplete="current-password" placeholder="أدخل كلمة السر لفتح التطبيق المركزي"
+            <input id="auth-password" type="password" required autocomplete="current-password" placeholder="أدخل كلمة مرور الحساب"
               class="w-full px-3 py-2 pl-16 text-sm rounded-xl border outline-none bg-white focus:ring-2 focus:ring-[#0c3559]/20" style="border-color: var(--border);" />
             <button id="toggle-password-btn" type="button" class="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-bold text-slate-600 hover:text-[#0c3559] cursor-pointer">إظهار</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <button id="auth-submit-btn" type="submit" class="sm:col-span-2 py-2.5 px-4 rounded-xl text-white font-bold text-xs cursor-pointer transition hover:opacity-95" style="background-color: var(--navy);">
-            فتح التطبيق المركزي
+            دخول كـ admin
           </button>
           <button id="reset-password-btn" type="button" class="py-2.5 px-3 rounded-xl border bg-white text-[#0c3559] font-extrabold text-xs cursor-pointer hover:bg-slate-100" style="border-color: var(--border);">
-            إرسال رابط كلمة السر
+            إعادة تعيين كلمة السر
           </button>
+        </div>
+        <div id="verify-actions" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button id="resend-verify-btn" type="button" class="py-2 px-3 rounded-xl border bg-white text-[#0c3559] font-extrabold text-xs cursor-pointer">إعادة إرسال رابط التفعيل</button>
+          <button id="check-verify-btn" type="button" class="py-2 px-3 rounded-xl text-white font-extrabold text-xs cursor-pointer" style="background: var(--teal);">تحققت من الرابط — دخول</button>
         </div>
       </form>
 
@@ -195,6 +233,7 @@
         <button type="button" class="tab-btn" data-tab="teachers">المعلمين</button>
         <button type="button" class="tab-btn" data-tab="school-control">بالمدرسة</button>
         <button type="button" class="tab-btn" data-tab="all-students-control">كل التلاميذ</button>
+        <button type="button" class="tab-btn" data-tab="storage-files">ملفات التخزين</button>
       </div>
 
       <p id="workspace-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
@@ -314,6 +353,22 @@
 
         <div id="all-students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
+
+      <div id="tab-storage-files" class="hidden space-y-3">
+        <div class="rounded-2xl border p-3.5 bg-slate-50/80 space-y-3" style="border-color: var(--border);">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <strong class="block text-xs font-extrabold" style="color: var(--navy);">ملفات قاعدة التخزين (Firebase Storage)</strong>
+              <span id="storage-path-label" class="block text-[11px] font-bold text-slate-500" dir="ltr">/</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="storage-up-btn" type="button" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">رجوع</button>
+              <button id="storage-refresh-btn" type="button" class="px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">جلب الملفات</button>
+            </div>
+          </div>
+          <div id="storage-files-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
     </section>
 
     <section id="student-detail-view" class="hidden space-y-4 pt-2 border-t" style="border-color: var(--border);">
@@ -354,14 +409,20 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import {
-      getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged,
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification,
+      sendPasswordResetEmail, signInAnonymously, signOut, onAuthStateChanged,
       setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
       getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, limit, getCountFromServer, deleteField
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import {
+      getStorage, ref as storageRef, listAll, getDownloadURL, deleteObject
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
-    const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
+    const GATE_PASS = "Wadiaa..002231";
+    const GATE_KEY = "wadiaa_central_unlocked";
+    const ROOT_ADMIN_EMAIL = "wadiaawadiaa930@gmail.com";
     const SUSPENSION_REASON = "هذا الحساب متوقف بسبب الاشتراك السنوي";
     const STUDY_LEVELS = [
       "تحضيري",
@@ -385,11 +446,22 @@
     const app = getApps().find((a) => a.name === "wadiaa-central-app") || initializeApp(firebaseConfig, "wadiaa-central-app");
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const storage = getStorage(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     const $ = (id) => document.getElementById(id);
     const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
     const normText = (v) => String(v || "").trim().toLowerCase();
+
+    function isGateUnlocked() {
+      try { return sessionStorage.getItem(GATE_KEY) === "1"; } catch (_) { return false; }
+    }
+    function setGateUnlocked(val) {
+      try {
+        if (val) sessionStorage.setItem(GATE_KEY, "1");
+        else sessionStorage.removeItem(GATE_KEY);
+      } catch (_) {}
+    }
 
     function debounce(fn, wait = 260) {
       let timer = null;
@@ -524,6 +596,7 @@
       } catch (_) {}
     }
 
+    let authMode = "login";
     let studentsCache = [];
     let teachersCache = [];
     let teachersLoaded = false;
@@ -534,6 +607,7 @@
     let allStudentsCache = [];
     let allStudentsLoaded = false;
     let isLoadingAllStudents = false;
+    let currentStoragePath = "";
     const publicCardCache = new Map();
 
     function resetMemoryCaches() {
@@ -546,6 +620,37 @@
       schoolStudentsCache = [];
       allStudentsCache = [];
       allStudentsLoaded = false;
+    }
+
+    async function registerAdminInFirestore(user) {
+      if (!user || !user.email || !user.emailVerified) return;
+      const emailLower = user.email.trim().toLowerCase();
+      const payload = {
+        uid: user.uid,
+        email: emailLower,
+        role: "admin",
+        active: true,
+        verifiedAt: Date.now()
+      };
+      await Promise.allSettled([
+        setDoc(doc(db, "admins", user.uid), payload, { merge: true }),
+        setDoc(doc(db, "admins", emailLower), payload, { merge: true })
+      ]);
+    }
+
+    async function checkIsVerifiedAdmin(user) {
+      if (!user || user.isAnonymous || !user.email || !user.emailVerified) return false;
+      const emailLower = user.email.trim().toLowerCase();
+      if (emailLower === ROOT_ADMIN_EMAIL) return true;
+      try {
+        const [uidSnap, mailSnap] = await Promise.all([
+          getDoc(doc(db, "admins", user.uid)).catch(() => null),
+          getDoc(doc(db, "admins", emailLower)).catch(() => null)
+        ]);
+        return Boolean((uidSnap && uidSnap.exists()) || (mailSnap && mailSnap.exists()));
+      } catch (_) {
+        return false;
+      }
     }
 
     async function syncTokenClaims(user, force = true) {
@@ -573,9 +678,17 @@
     function formatFirestoreError(err) {
       const code = err && err.code ? err.code : "";
       if (code === "permission-denied") {
-        return "permission-denied (تحقق من نشر قواعد Firestore ثم اضغط تحديث الصلاحية)";
+        return "permission-denied (تحقق من نشر قواعد Firestore/Storage وتفعيل البريد ثم اضغط تحديث الصلاحية)";
       }
       return code || (err && err.message) || "خطأ غير معروف";
+    }
+
+    function showGateMsg(text, isErr = false) {
+      const m = $("gate-msg");
+      m.textContent = text;
+      m.className = "text-xs font-bold text-center rounded-lg px-2.5 py-2 " +
+        (isErr ? "bg-rose-50 text-rose-800 border border-rose-300" : "bg-emerald-50 text-emerald-800 border border-emerald-300");
+      m.classList.remove("hidden");
     }
 
     function showAuthMsg(text, isErr = false) {
@@ -756,7 +869,11 @@
       const user = auth.currentUser;
       if (!user) return;
       try {
+        await user.reload();
         await syncTokenClaims(user, true);
+        if (!user.isAnonymous && user.emailVerified) {
+          await registerAdminInFirestore(user);
+        }
         teachersLoaded = false;
         allStudentsLoaded = false;
         currentSchoolLoaded = "";
@@ -764,9 +881,82 @@
         if (!$("tab-teachers").classList.contains("hidden")) {
           await loadTeachersList(true);
         }
+        if (!$("tab-storage-files").classList.contains("hidden")) {
+          await loadStorageFiles(currentStoragePath);
+        }
         showWorkspaceMsg("تم تحديث الصلاحية وإعادة تحميل البيانات.");
       } catch (err) {
         showWorkspaceMsg("تعذر تحديث الصلاحية: " + formatFirestoreError(err), true);
+      }
+    }
+
+    async function loadStorageFiles(path = "") {
+      currentStoragePath = path;
+      $("storage-path-label").textContent = path ? `/${path}` : "/";
+      const list = $("storage-files-list");
+      list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">جاري جلب الملفات...</div>`;
+      try {
+        const res = await listAll(storageRef(storage, path || undefined));
+        list.innerHTML = "";
+        if (!res.prefixes.length && !res.items.length) {
+          list.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-3">المجلد فارغ.</div>`;
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        res.prefixes.forEach((folderRef) => {
+          const row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `<div><strong class="text-sm text-[#0c3559]">📁 ${folderRef.name}</strong></div>`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer";
+          btn.style.borderColor = "var(--border)";
+          btn.textContent = "فتح";
+          btn.addEventListener("click", () => loadStorageFiles(folderRef.fullPath));
+          row.appendChild(btn);
+          frag.appendChild(row);
+        });
+        for (const itemRef of res.items) {
+          const row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `<div><strong class="text-sm text-[#0c3559]">📄 ${itemRef.name}</strong><div class="text-[11px] font-bold text-slate-400" dir="ltr">${itemRef.fullPath}</div></div>`;
+          const actions = document.createElement("div");
+          actions.className = "flex items-center gap-2";
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer";
+          dlBtn.style.background = "var(--teal)";
+          dlBtn.textContent = "تحميل";
+          dlBtn.addEventListener("click", async () => {
+            try {
+              const url = await getDownloadURL(itemRef);
+              window.open(url, "_blank", "noopener,noreferrer");
+            } catch (err) {
+              showWorkspaceMsg("تعذر جلب الرابط: " + formatFirestoreError(err), true);
+            }
+          });
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold cursor-pointer";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm(`حذف الملف ${itemRef.name} نهائياً؟`)) return;
+            try {
+              await deleteObject(itemRef);
+              await loadStorageFiles(currentStoragePath);
+              showWorkspaceMsg("تم حذف الملف من التخزين.");
+            } catch (err) {
+              showWorkspaceMsg("تعذر حذف الملف: " + formatFirestoreError(err), true);
+            }
+          });
+          actions.appendChild(dlBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(actions);
+          frag.appendChild(row);
+        }
+        list.appendChild(frag);
+      } catch (err) {
+        list.innerHTML = `<div class="text-xs font-bold text-rose-700 text-center py-3">تعذر جلب ملفات التخزين: ${formatFirestoreError(err)}</div>`;
       }
     }
 
@@ -869,6 +1059,7 @@
       }
 
       $("back-to-list-btn").classList.toggle("hidden", isDirectMode);
+      $("gate-panel").classList.add("hidden");
       $("auth-panel").classList.add("hidden");
       $("central-workspace").classList.add("hidden");
       $("student-detail-view").classList.remove("hidden");
@@ -1248,17 +1439,40 @@
         $("tab-teachers").classList.toggle("hidden", target !== "teachers");
         $("tab-school-control").classList.toggle("hidden", target !== "school-control");
         $("tab-all-students-control").classList.toggle("hidden", target !== "all-students-control");
+        $("tab-storage-files").classList.toggle("hidden", target !== "storage-files");
         $("student-detail-view").classList.add("hidden");
+        $("gate-panel").classList.add("hidden");
         $("auth-panel").classList.add("hidden");
         $("central-workspace").classList.remove("hidden");
         if (target === "teachers") loadTeachersList(false);
+        if (target === "storage-files") loadStorageFiles(currentStoragePath);
       });
     });
 
+    $("storage-refresh-btn").addEventListener("click", () => loadStorageFiles(currentStoragePath));
+    $("storage-up-btn").addEventListener("click", () => {
+      if (!currentStoragePath) return;
+      const parts = currentStoragePath.split("/").filter(Boolean);
+      parts.pop();
+      loadStorageFiles(parts.join("/"));
+    });
+
     $("workspace-logout-btn").addEventListener("click", async () => {
+      setGateUnlocked(false);
       resetMemoryCaches();
       await signOut(auth);
+      $("gate-panel").classList.remove("hidden");
+      $("auth-panel").classList.add("hidden");
+      $("sticky-students-summary").classList.add("hidden");
+      $("central-workspace").classList.add("hidden");
     });
+
+    $("relock-gate-btn").addEventListener("click", () => {
+      setGateUnlocked(false);
+      $("auth-panel").classList.add("hidden");
+      $("gate-panel").classList.remove("hidden");
+    });
+
     $("refresh-token-btn").addEventListener("click", refreshAuthTokenAndReload);
 
     const debouncedSchoolFetch = debounce(() => fetchSchoolStudents(false), 260);
@@ -1315,6 +1529,45 @@
       $("central-workspace").classList.remove("hidden");
     });
 
+    $("toggle-gate-btn").addEventListener("click", () => {
+      const p = $("gate-password");
+      const hidden = p.type === "password";
+      p.type = hidden ? "text" : "password";
+      $("toggle-gate-btn").textContent = hidden ? "إخفاء" : "إظهار";
+    });
+
+    $("gate-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if ($("gate-password").value !== GATE_PASS) {
+        return showGateMsg("كلمة السر غير صحيحة.", true);
+      }
+      setGateUnlocked(true);
+      $("gate-password").value = "";
+      $("gate-msg").classList.add("hidden");
+      $("gate-panel").classList.add("hidden");
+      $("auth-panel").classList.remove("hidden");
+    });
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === "register";
+      $("mode-login-btn").className = isReg
+        ? "py-2 rounded-xl text-xs font-extrabold border bg-white text-[#0c3559] cursor-pointer"
+        : "py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer";
+      $("mode-login-btn").style.background = isReg ? "#fff" : "var(--navy)";
+      $("mode-login-btn").style.borderColor = "var(--border)";
+
+      $("mode-register-btn").className = isReg
+        ? "py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer"
+        : "py-2 rounded-xl text-xs font-extrabold border bg-white text-[#0c3559] cursor-pointer";
+      $("mode-register-btn").style.background = isReg ? "var(--teal)" : "#fff";
+      $("mode-register-btn").style.borderColor = "var(--border)";
+      $("auth-submit-btn").textContent = isReg ? "إنشاء حساب admin وإرسال رابط التفعيل" : "دخول كـ admin";
+    }
+
+    $("mode-login-btn").addEventListener("click", () => setAuthMode("login"));
+    $("mode-register-btn").addEventListener("click", () => setAuthMode("register"));
+
     $("toggle-password-btn").addEventListener("click", () => {
       const p = $("auth-password");
       const hidden = p.type === "password";
@@ -1323,27 +1576,69 @@
     });
 
     $("reset-password-btn").addEventListener("click", async () => {
+      const email = ($("auth-email").value || "").trim();
+      if (!email) return showAuthMsg("أدخل البريد الإلكتروني أولاً.", true);
       try {
-        await sendPasswordResetEmail(auth, REQUIRED_EMAIL);
-        showAuthMsg(`تم إرسال رابط إعادة تعيين كلمة السر إلى ${REQUIRED_EMAIL}.`);
+        await sendPasswordResetEmail(auth, email);
+        showAuthMsg(`تم إرسال رابط إعادة تعيين كلمة السر إلى ${email}.`);
       } catch (err) {
-        showAuthMsg("تعذر إرسال رابط كلمة السر: " + formatFirestoreError(err), true);
+        showAuthMsg("تعذر إرسال الرابط: " + formatFirestoreError(err), true);
       }
+    });
+
+    $("resend-verify-btn").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return showAuthMsg("سجّل الدخول أولاً لإعادة إرسال رابط التفعيل.", true);
+      try {
+        await sendEmailVerification(user);
+        showAuthMsg("تم إرسال رابط التفعيل إلى بريدك الإلكتروني.");
+      } catch (err) {
+        showAuthMsg("تعذر الإرسال: " + formatFirestoreError(err), true);
+      }
+    });
+
+    $("check-verify-btn").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      await user.reload();
+      if (!user.emailVerified) {
+        return showAuthMsg("البريد لم يُفعّل بعد. افتح الرابط المرسل إلى إيميلك ثم أعد المحاولة.", true);
+      }
+      await registerAdminInFirestore(user);
+      await syncTokenClaims(user, true);
+      $("verify-actions").classList.add("hidden");
+      $("auth-panel").classList.add("hidden");
+      $("sticky-students-summary").classList.remove("hidden");
+      $("central-workspace").classList.remove("hidden");
+      $("admin-session-label").textContent = `متصل بالإدارة المركزية (admin): ${user.email}`;
+      refreshCollectionCounts();
     });
 
     $("auth-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const email = ($("auth-email").value || "").trim();
+      const pass = $("auth-password").value;
       try {
-        const cred = await signInWithEmailAndPassword(auth, REQUIRED_EMAIL, $("auth-password").value);
-        if (((cred.user && cred.user.email) || "").trim().toLowerCase() !== REQUIRED_EMAIL) {
-          await signOut(auth);
-          return showAuthMsg("هذا الحساب غير معتمد.", true);
+        if (authMode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await sendEmailVerification(cred.user);
+          $("verify-actions").classList.remove("hidden");
+          showAuthMsg("تم إنشاء حساب admin. فعّله عبر الرابط المرسل إلى الإيميل ثم اضغط «تحققت من الرابط».");
+          return;
         }
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        await cred.user.reload();
+        if (!cred.user.emailVerified) {
+          $("verify-actions").classList.remove("hidden");
+          return showAuthMsg("يجب تفعيل الحساب عبر الرابط المرسل إلى الإيميل قبل الدخول.", true);
+        }
+        await registerAdminInFirestore(cred.user);
         await syncTokenClaims(cred.user, true);
         $("auth-password").value = "";
         $("auth-msg").classList.add("hidden");
-      } catch (_) {
-        showAuthMsg("كلمة السر غير صحيحة أو تعذر الاتصال.", true);
+        $("verify-actions").classList.add("hidden");
+      } catch (err) {
+        showAuthMsg("تعذر إتمام العملية: " + formatFirestoreError(err), true);
       }
     });
 
@@ -1358,10 +1653,12 @@
     const params = new URLSearchParams(window.location.search);
     const directCardId = (params.get("card") || params.get("id") || "").trim();
     if (directCardId) {
+      $("gate-panel").classList.add("hidden");
       $("auth-panel").classList.add("hidden");
       $("sticky-students-summary").classList.add("hidden");
       (async () => {
         try {
+          if (!auth.currentUser) await signInAnonymously(auth).catch(() => {});
           const snap = await getDoc(doc(db, "public_cards", directCardId));
           if (snap.exists()) {
             await openStudentDetail({ id: snap.id, col: "public_cards", data: snap.data() || {} }, true);
@@ -1373,10 +1670,12 @@
         }
       })();
     } else if (params.get("qr") === "1" && params.get("school") && params.get("pin") && params.get("student")) {
+      $("gate-panel").classList.add("hidden");
       $("auth-panel").classList.add("hidden");
       $("sticky-students-summary").classList.add("hidden");
       (async () => {
         try {
+          if (!auth.currentUser) await signInAnonymously(auth).catch(() => {});
           const s = cleanDigits(params.get("school"));
           const p = cleanDigits(params.get("pin"));
           const n = cleanDigits(params.get("student"));
@@ -1406,20 +1705,41 @@
       })();
     } else {
       onAuthStateChanged(auth, async (user) => {
-        const ok = Boolean(user && ((user.email || "").trim().toLowerCase() === REQUIRED_EMAIL));
-        $("auth-panel").classList.toggle("hidden", ok);
-        $("sticky-students-summary").classList.toggle("hidden", !ok);
-        $("central-workspace").classList.toggle("hidden", !ok);
-        if (ok) {
+        const unlocked = isGateUnlocked();
+        const isAdmin = Boolean(user && !user.isAnonymous && await checkIsVerifiedAdmin(user));
+
+        if (!unlocked) {
+          $("gate-panel").classList.remove("hidden");
+          $("auth-panel").classList.add("hidden");
+          $("sticky-students-summary").classList.add("hidden");
+          $("central-workspace").classList.add("hidden");
+          return;
+        }
+
+        $("gate-panel").classList.add("hidden");
+        $("auth-panel").classList.toggle("hidden", isAdmin);
+        $("sticky-students-summary").classList.toggle("hidden", !isAdmin);
+        $("central-workspace").classList.toggle("hidden", !isAdmin);
+
+        if (isAdmin) {
+          await registerAdminInFirestore(user);
           await syncTokenClaims(user, true);
+          $("admin-session-label").textContent = `متصل بالإدارة المركزية (admin): ${user.email}`;
           $("workspace-msg").classList.add("hidden");
           refreshCollectionCounts();
           if (!$("tab-teachers").classList.contains("hidden")) {
             loadTeachersList(true);
           }
+          if (!$("tab-storage-files").classList.contains("hidden")) {
+            loadStorageFiles(currentStoragePath);
+          }
         } else {
           resetMemoryCaches();
           $("student-detail-view").classList.add("hidden");
+          if (user && !user.isAnonymous && !user.emailVerified) {
+            $("verify-actions").classList.remove("hidden");
+            showAuthMsg("الحساب بانتظار التفعيل عبر رابط البريد الإلكتروني.", true);
+          }
         }
       });
     }
