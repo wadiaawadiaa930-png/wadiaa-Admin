@@ -151,8 +151,11 @@
         </div>
       </div>
 
-      <div class="rounded-xl border bg-white px-4 py-3 flex items-center justify-between" style="border-color: var(--border);">
-        <span class="text-xs font-extrabold text-slate-600">إجمالي التلاميذ</span>
+      <div class="rounded-xl border bg-white px-4 py-3 flex items-center justify-between gap-3 flex-wrap" style="border-color: var(--border);">
+        <div>
+          <span class="block text-xs font-extrabold text-slate-600">إجمالي التلاميذ</span>
+          <span id="count-students-meta" class="block text-[11px] font-bold text-slate-400">جاري الحساب...</span>
+        </div>
         <strong id="count-students-total" class="text-2xl font-extrabold" style="color: var(--navy);">—</strong>
       </div>
     </section>
@@ -562,6 +565,13 @@
       a.classList.toggle("off", !(ok && href));
     }
 
+    function updateSummaryMetaFromCache() {
+      if (!allStudentsLoaded || !allStudentsCache.length) return;
+      const activeCount = allStudentsCache.filter((item) => isStudentActive(item.data || {})).length;
+      const suspendedCount = allStudentsCache.length - activeCount;
+      $("count-students-meta").textContent = `مفعّل: ${activeCount} • موقوف: ${suspendedCount}`;
+    }
+
     function syncCachesWithPatch(docIdsSet, patch) {
       if (!docIdsSet.size) return;
       const mapFn = (item) => docIdsSet.has(item.id) ? { ...item, data: { ...item.data, ...patch } } : item;
@@ -572,6 +582,7 @@
       if (currentStudentDoc && docIdsSet.has(currentStudentDoc.id)) {
         Object.assign(currentStudentDoc.data, patch);
       }
+      updateSummaryMetaFromCache();
     }
 
     async function toggleSingleStudentSuspension(item, sourceLabel) {
@@ -669,11 +680,30 @@
     }
 
     async function refreshCollectionCounts() {
+      $("count-students-meta").textContent = "جاري الحساب...";
       try {
         const stSnap = await getCountFromServer(collection(db, "parent_cards"));
-        $("count-students-total").textContent = String(stSnap.data().count);
+        const total = Number(stSnap.data().count || 0);
+        $("count-students-total").textContent = String(total);
+        $("count-students-meta").textContent = allStudentsLoaded
+          ? `مفعّل: ${allStudentsCache.filter((item) => isStudentActive(item.data || {})).length} • موقوف: ${allStudentsCache.length - allStudentsCache.filter((item) => isStudentActive(item.data || {})).length}`
+          : "العدد الكلي المسجل في قاعدة البيانات";
       } catch (_) {
-        $("count-students-total").textContent = "—";
+        try {
+          const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
+          allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
+          allStudentsLoaded = true;
+          $("count-students-total").textContent = snap.size >= 800 ? "800+" : String(snap.size);
+          updateSummaryMetaFromCache();
+        } catch (err) {
+          if (allStudentsLoaded) {
+            $("count-students-total").textContent = String(allStudentsCache.length);
+            updateSummaryMetaFromCache();
+          } else {
+            $("count-students-total").textContent = "0";
+            $("count-students-meta").textContent = "تعذر قراءة العدد: " + (err.code || err.message);
+          }
+        }
       }
     }
 
@@ -790,6 +820,7 @@
         const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         allStudentsLoaded = true;
+        updateSummaryMetaFromCache();
         return allStudentsCache;
       } catch (err) {
         $("students-count-label").textContent = "تعذر الجلب: " + (err.code || err.message);
@@ -1038,6 +1069,8 @@
         const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         allStudentsLoaded = true;
+        $("count-students-total").textContent = String(allStudentsCache.length);
+        updateSummaryMetaFromCache();
         $("all-students-status").textContent = `عدد التلاميذ: ${allStudentsCache.length}`;
         renderAllStudentsList();
       } catch (err) {
