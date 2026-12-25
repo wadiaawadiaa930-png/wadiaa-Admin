@@ -535,19 +535,55 @@
     let allStudentsCache = [];
     let allStudentsLoaded = false;
     let isLoadingAllStudents = false;
+    let isEmailVerifiedClaim = false;
     const publicCardCache = new Map();
 
-    function updateVerifiedBadge(user) {
+    function resetMemoryCaches() {
+      studentsCache = [];
+      teachersCache = [];
+      teachersLoaded = false;
+      currentSchoolLoaded = "";
+      currentStudentDoc = null;
+      pinStudentsCache = [];
+      schoolStudentsCache = [];
+      allStudentsCache = [];
+      allStudentsLoaded = false;
+      isEmailVerifiedClaim = false;
+    }
+
+    async function syncTokenClaims(user, force = true) {
+      if (!user) {
+        isEmailVerifiedClaim = false;
+        return false;
+      }
+      try {
+        const res = await user.getIdTokenResult(force);
+        isEmailVerifiedClaim = Boolean(user.emailVerified || (res && res.claims && res.claims.email_verified === true));
+      } catch (_) {
+        isEmailVerifiedClaim = Boolean(user.emailVerified);
+      }
       const badge = $("email-verified-badge");
-      const verified = Boolean(user && user.emailVerified);
-      badge.className = verified ? "badge-on" : "badge-off";
-      badge.textContent = verified ? "البريد مفعّل" : "البريد غير مفعّل";
+      badge.className = isEmailVerifiedClaim ? "badge-on" : "badge-off";
+      badge.textContent = isEmailVerifiedClaim ? "البريد مفعّل" : "البريد غير مفعّل";
+      return isEmailVerifiedClaim;
+    }
+
+    async function runWithPermissionRetry(fn) {
+      try {
+        return await fn();
+      } catch (err) {
+        if (err && err.code === "permission-denied" && auth.currentUser) {
+          await syncTokenClaims(auth.currentUser, true);
+          return await fn();
+        }
+        throw err;
+      }
     }
 
     function formatFirestoreError(err) {
       const code = err && err.code ? err.code : "";
       if (code === "permission-denied") {
-        return "permission-denied (تأكد من تفعيل البريد في Firebase Auth ثم اضغط تحديث الصلاحية)";
+        return "permission-denied (تحقق من نشر قواعد Firestore وتفعيل البريد في Firebase Auth ثم اضغط تحديث الصلاحية)";
       }
       return code || (err && err.message) || "خطأ غير معروف";
     }
@@ -699,7 +735,7 @@
     async function refreshCollectionCounts() {
       $("count-students-meta").textContent = "جاري الحساب...";
       try {
-        const stSnap = await getCountFromServer(collection(db, "parent_cards"));
+        const stSnap = await runWithPermissionRetry(() => getCountFromServer(collection(db, "parent_cards")));
         const total = Number(stSnap.data().count || 0);
         $("count-students-total").textContent = String(total);
         $("count-students-meta").textContent = allStudentsLoaded
@@ -707,7 +743,7 @@
           : "العدد الكلي المسجل في قاعدة البيانات";
       } catch (err) {
         try {
-          const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
+          const snap = await runWithPermissionRetry(() => getDocs(query(collection(db, "parent_cards"), limit(800))));
           allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
           allStudentsLoaded = true;
           $("count-students-total").textContent = snap.size >= 800 ? "800+" : String(snap.size);
@@ -728,8 +764,7 @@
       const user = auth.currentUser;
       if (!user) return;
       try {
-        await user.getIdToken(true);
-        updateVerifiedBadge(user);
+        const verified = await syncTokenClaims(user, true);
         teachersLoaded = false;
         allStudentsLoaded = false;
         currentSchoolLoaded = "";
@@ -737,9 +772,9 @@
         if (!$("tab-teachers").classList.contains("hidden")) {
           await loadTeachersList(true);
         }
-        showWorkspaceMsg(user.emailVerified
-          ? "تم تحديث الصلاحية بنجاح (البريد مفعّل)."
-          : "تم تحديث التوكن، لكن البريد ما زال غير مفعّل في Firebase Auth.");
+        showWorkspaceMsg(verified
+          ? "تم تحديث الصلاحية وإعادة تحميل البيانات."
+          : "تم تحديث التوكن، لكن البريد ما زال يظهر غير مفعّل في Firebase Auth.");
       } catch (err) {
         showWorkspaceMsg("تعذر تحديث الصلاحية: " + formatFirestoreError(err), true);
       }
@@ -751,7 +786,7 @@
         return;
       }
       try {
-        const snap = await getDocs(query(collection(db, "school_teachers"), limit(300)));
+        const snap = await runWithPermissionRetry(() => getDocs(query(collection(db, "school_teachers"), limit(300))));
         teachersCache = snap.docs.map((docSnap) => ({ id: docSnap.id, data: docSnap.data() || {} }));
         teachersLoaded = true;
         renderTeachersList();
@@ -855,7 +890,7 @@
       isLoadingAllStudents = true;
       $("students-count-label").textContent = "جاري تحميل التلاميذ للبحث...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
+        const snap = await runWithPermissionRetry(() => getDocs(query(collection(db, "parent_cards"), limit(800))));
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         allStudentsLoaded = true;
         updateSummaryMetaFromCache();
@@ -948,7 +983,7 @@
         const constraints = [collection(db, "parent_cards"), where("schoolNum", "==", school)];
         if (pin && !nameQuery && !studentNum) constraints.push(where("teacherPin", "==", pin));
         constraints.push(limit(300));
-        const snap = await getDocs(query(...constraints));
+        const snap = await runWithPermissionRetry(() => getDocs(query(...constraints)));
         studentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         currentSchoolLoaded = school;
         renderFilteredStudents();
@@ -977,12 +1012,12 @@
       $("pin-mgr-school").value = school;
       $("pin-batch-count").textContent = "جاري التحميل...";
       try {
-        const snap = await getDocs(query(
+        const snap = await runWithPermissionRetry(() => getDocs(query(
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
           where("teacherPin", "==", pin),
           limit(300)
-        ));
+        )));
         pinStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         renderPinStudentsList();
       } catch (err) {
@@ -1030,11 +1065,11 @@
       $("school-mgr-code").value = school;
       $("school-batch-status").textContent = "جاري التحميل...";
       try {
-        const snap = await getDocs(query(
+        const snap = await runWithPermissionRetry(() => getDocs(query(
           collection(db, "parent_cards"),
           where("schoolNum", "==", school),
           limit(400)
-        ));
+        )));
         schoolStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         $("school-batch-status").textContent = `عدد التلاميذ: ${schoolStudentsCache.length}`;
         renderSchoolStudentsList();
@@ -1104,7 +1139,7 @@
     async function loadAllStudents() {
       $("all-students-status").textContent = "جاري التحميل...";
       try {
-        const snap = await getDocs(query(collection(db, "parent_cards"), limit(800)));
+        const snap = await runWithPermissionRetry(() => getDocs(query(collection(db, "parent_cards"), limit(800))));
         allStudentsCache = snap.docs.map((docSnap) => ({ id: docSnap.id, col: "parent_cards", data: docSnap.data() || {} }));
         allStudentsLoaded = true;
         $("count-students-total").textContent = String(allStudentsCache.length);
@@ -1230,7 +1265,10 @@
       });
     });
 
-    $("workspace-logout-btn").addEventListener("click", () => signOut(auth));
+    $("workspace-logout-btn").addEventListener("click", async () => {
+      resetMemoryCaches();
+      await signOut(auth);
+    });
     $("refresh-token-btn").addEventListener("click", refreshAuthTokenAndReload);
 
     const debouncedSchoolFetch = debounce(() => fetchSchoolStudents(false), 260);
@@ -1311,7 +1349,7 @@
           await signOut(auth);
           return showAuthMsg("هذا الحساب غير معتمد.", true);
         }
-        await cred.user.getIdToken(true).catch(() => {});
+        await syncTokenClaims(cred.user, true);
         $("auth-password").value = "";
         $("auth-msg").classList.add("hidden");
       } catch (_) {
@@ -1383,16 +1421,18 @@
         $("sticky-students-summary").classList.toggle("hidden", !ok);
         $("central-workspace").classList.toggle("hidden", !ok);
         if (ok) {
-          await user.getIdToken(true).catch(() => {});
-          updateVerifiedBadge(user);
-          if (!user.emailVerified) {
-            showWorkspaceMsg("البريد الإلكتروني غير مفعّل في Firebase Auth؛ فعّله ثم اضغط «تحديث الصلاحية» لإزالة permission-denied.", true);
+          const verified = await syncTokenClaims(user, true);
+          if (!verified) {
+            showWorkspaceMsg("البريد الإلكتروني يظهر غير مفعّل في التوكن؛ إن كان مفعّلاً في Firebase Auth فاضغط «تحديث الصلاحية» أو تأكد من نشر قواعد Firestore.", true);
+          } else {
+            $("workspace-msg").classList.add("hidden");
           }
           refreshCollectionCounts();
           if (!$("tab-teachers").classList.contains("hidden")) {
             loadTeachersList(true);
           }
         } else {
+          resetMemoryCaches();
           $("student-detail-view").classList.add("hidden");
         }
       });
