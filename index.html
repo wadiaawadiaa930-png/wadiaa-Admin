@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WADIAA | وديعة — التطبيق المركزي ومولد QR المشفر</title>
+  <title>WADIAA | وديعة — التطبيق المركزي</title>
   <meta name="theme-color" content="#0c3559" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="وديعة المركزي" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -88,93 +87,34 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 0.65rem 0.4rem;
-      border-radius: 0.85rem;
+      gap: 6px;
+      padding: 0.9rem 0.5rem;
+      border-radius: 0.95rem;
       border: 1px solid var(--border);
-      background: #fff;
+      background: #f8fafc;
       color: var(--navy);
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       font-weight: 800;
       text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .contact-btn:hover:not(.off) {
+      background: #eef4f9;
+      border-color: var(--navy);
     }
     .contact-btn.off { opacity: 0.35; pointer-events: none; }
-    .printable-qr-card {
-      width: 260px;
-      margin: 0 auto;
-      background: #ffffff;
-      color: #000000;
-      border: 2.5px solid #000000;
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-    }
-    .printable-qr-title {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      border-bottom: 1.5px solid #000000;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-    }
-    .printable-qr-box {
-      width: 196px;
-      height: 196px;
-      margin: 0 auto;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .printable-qr-box canvas,
-    .printable-qr-box img {
-      width: 196px !important;
-      height: 196px !important;
-      display: block;
-      image-rendering: pixelated;
-    }
-    .printable-student-name {
-      margin-top: 12px;
-      padding-top: 8px;
-      border-top: 1.5px solid #000000;
-      font-size: 15px;
-      font-weight: 800;
-      color: #000000;
-    }
-    .printable-student-meta {
-      margin-top: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #222222;
-      direction: ltr;
-    }
-    @media print {
-      body { background: #ffffff !important; padding: 0 !important; }
-      .no-print { display: none !important; }
-      .app-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
-      .printable-qr-card { page-break-inside: avoid; }
-    }
   </style>
 </head>
 <body class="flex items-start justify-center p-4 sm:p-6">
 
   <main class="app-card w-full max-w-3xl rounded-2xl p-5 sm:p-6 space-y-5 my-4">
 
-    <header class="no-print flex flex-col items-center text-center pb-4 border-b" style="border-color: var(--border);">
+    <header class="flex flex-col items-center text-center pb-4 border-b" style="border-color: var(--border);">
       <div class="w-14 h-14 mb-2 flex items-center justify-center" aria-label="شعار وديعة">
         <svg viewBox="0 0 120 120" class="w-14 h-14 select-none" role="img">
           <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z" fill="none" stroke="#0c3559" stroke-width="5.5" stroke-linejoin="round" />
           <path d="M22 72 C32 88 46 96 60 100 C74 96 88 88 98 72 C92 80 80 85 60 89 C40 85 28 80 22 72 Z" fill="#0c3559" />
-          <rect x="44" y="34" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
-          <rect x="47" y="37" width="4" height="4" fill="#0c3559" />
-          <rect x="66" y="34" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
-          <rect x="69" y="37" width="4" height="4" fill="#0c3559" />
-          <rect x="44" y="54" width="10" height="10" fill="none" stroke="#0c3559" stroke-width="2.5" />
-          <rect x="47" y="57" width="4" height="4" fill="#0c3559" />
-          <rect x="58" y="48" width="5" height="5" fill="#0c3559" />
-          <rect x="66" y="56" width="8" height="8" fill="#0c3559" />
-          <path d="M40 32 A26 26 0 0 1 78 28" fill="none" stroke="#0b8a74" stroke-width="3.5" stroke-linecap="round" />
-          <polygon points="81,28 74,24 75,32" fill="#0b8a74" />
+          <circle cx="60" cy="54" r="14" fill="none" stroke="#0b8a74" stroke-width="4" />
           <circle cx="84" cy="40" r="5" fill="#e39e2b" />
         </svg>
       </div>
@@ -182,12 +122,12 @@
         وديعة — التطبيق المركزي
       </h1>
       <p class="text-xs font-medium mt-1" style="color: var(--muted);">
-        عرض وإدارة التلاميذ • المدراء • الإحصاءات • توليد QR مشفر
+        عرض وإدارة التلاميذ • المدراء • الإحصاءات • التحكم الجماعي بالـ PIN
       </p>
     </header>
 
     <!-- بوابة الدخول -->
-    <section id="auth-panel" class="no-print rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
+    <section id="auth-panel" class="rounded-2xl border p-3.5 space-y-3 bg-slate-50/80" style="border-color: var(--border);">
       <div id="auth-top-info" class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border);">
         <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">مقفل</span>
         <span class="text-[11px] font-bold text-slate-600">دخول الإدارة المركزي عبر Firebase</span>
@@ -235,7 +175,7 @@
     </section>
 
     <!-- الواجهة الرئيسية -->
-    <section id="central-workspace" class="no-print hidden space-y-4">
+    <section id="central-workspace" class="hidden space-y-4">
       <div class="grid grid-cols-2 gap-2">
         <button type="button" class="tab-btn active" data-tab="students">التلاميذ</button>
         <button type="button" class="tab-btn" data-tab="directors">المدراء</button>
@@ -317,7 +257,7 @@
 
     <!-- ملف التلميذ (أزرار التحكم + الاسم واللقب فقط + وسائل الاتصال) -->
     <section id="student-detail-view" class="hidden space-y-4 pt-2 border-t" style="border-color: var(--border);">
-      <div id="detail-controls-bar" class="no-print flex items-center justify-between gap-2 flex-wrap bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
+      <div id="detail-controls-bar" class="flex items-center justify-between gap-2 flex-wrap bg-slate-50 border rounded-xl px-3.5 py-2.5" style="border-color: var(--border);">
         <div>
           <strong id="r-name" class="block text-base" style="color: var(--navy);">اسم التلميذ</strong>
           <span id="r-codes" class="text-xs font-bold text-slate-500" dir="ltr">—</span>
@@ -329,10 +269,11 @@
         </div>
       </div>
 
-      <p id="detail-msg" class="no-print hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
+      <p id="detail-msg" class="hidden text-xs font-bold text-center rounded-lg px-2.5 py-2"></p>
 
-      <div id="student-name-card" class="rounded-2xl border bg-white p-4 text-center" style="border-color: var(--border);">
-        <div id="student-full-name-only" class="text-xl font-extrabold" style="color: var(--navy);">—</div>
+      <div id="student-name-card" class="rounded-2xl border bg-white p-5 text-center space-y-1" style="border-color: var(--border);">
+        <div class="text-xs font-bold text-slate-400">الاسم واللقب</div>
+        <div id="student-full-name-only" class="text-2xl font-extrabold" style="color: var(--navy);">—</div>
       </div>
 
       <div id="suspended-notice" class="hidden rounded-2xl border border-rose-300 bg-rose-50 px-4 py-5 text-center space-y-1.5">
@@ -340,28 +281,7 @@
         <p class="text-xs font-bold text-rose-700">تم إيقاف الحساب وتعطيل تفعيل البريد الإلكتروني والواجهة حتى تجديد الاشتراك السنوي.</p>
       </div>
 
-      <div id="qr-section-wrap" class="space-y-3">
-        <div class="printable-qr-card" id="printable-card">
-          <div class="printable-qr-title">WADIAA • بطاقة حضور مشفرة</div>
-          <div id="qr-holder" class="printable-qr-box"></div>
-          <div id="card-student-fullname" class="printable-student-name">الاسم واللقب</div>
-          <div id="card-student-meta" class="printable-student-meta">SCHOOL — PIN — ID</div>
-        </div>
-
-        <div id="qr-code-box" class="no-print bg-slate-50 border rounded-xl p-3 space-y-2" style="border-color: var(--border);">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <strong class="text-xs" style="color: var(--navy);">الرمز المشفر (AES-GCM — غير مقروء بالماسح العادي)</strong>
-            <div class="flex gap-2">
-              <button id="download-qr-png-btn" type="button" class="px-3 py-1 rounded-lg text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">تحميل البطاقة PNG</button>
-              <button id="print-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">طباعة</button>
-            </div>
-          </div>
-          <input id="qr-url-input" type="text" readonly dir="ltr" class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border bg-white font-mono" style="border-color: var(--border);" />
-          <button id="copy-qr-btn" type="button" class="px-3 py-1 rounded-lg border bg-white text-xs font-extrabold text-[#0c3559] cursor-pointer" style="border-color: var(--border);">نسخ الرمز المشفر</button>
-        </div>
-      </div>
-
-      <div id="contacts-grid" class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div id="contacts-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <a id="a-tel" class="contact-btn off" href="#"><span>📞</span><span>الهاتف</span></a>
         <a id="a-wa" class="contact-btn off" href="#" target="_blank" rel="noopener noreferrer"><span>💬</span><span>الواتساب</span></a>
         <a id="a-mail" class="contact-btn off" href="#"><span>✉️</span><span>الإيميل</span></a>
@@ -384,12 +304,6 @@
     const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
     const SUSPENSION_REASON = "هذا الحساب متوقف بسبب الاشتراك السنوي";
 
-    const WADIAA_QR_CRYPTO = Object.freeze({
-      PREFIX: "WADIAA_AES_V1:",
-      SECRET_PASSPHRASE: "WADIAA_ULTRA_SECURE_2026_KEY",
-      SALT: "WADIAA_SALT_V1"
-    });
-
     const firebaseConfig = {
       apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
       authDomain: "wadiaa-cloud.firebaseapp.com",
@@ -408,13 +322,38 @@
     const $ = (id) => document.getElementById(id);
     const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
     const normText = (v) => String(v || "").trim().toLowerCase();
-    const isStudentActive = (d) => (d?.emailVerified !== false) && (d?.subscriptionSuspended !== true) && (d?.accountStatus !== "suspended_annual_subscription");
+
+    function isAccountSuspendedDoc(d) {
+      if (!d) return false;
+      return (
+        d.subscriptionSuspended === true ||
+        d.accountStatus === "suspended_annual_subscription" ||
+        d.emailActivationLocked === true
+      );
+    }
+
+    const isStudentActive = (d) => !isAccountSuspendedDoc(d) && (d?.emailVerified !== false);
+
+    function sanitizeCounterPart(v) {
+      const raw = String(v || "0").trim();
+      const map = {
+        "تحضيري": "prep",
+        "السنة الأولى": "y1",
+        "السنة الثانية": "y2",
+        "السنة الثالثة": "y3",
+        "السنة الرابعة": "y4",
+        "السنة الخامسة": "y5"
+      };
+      if (map[raw]) return map[raw];
+      return raw.replace(/[^A-Za-z0-9_-]/g, "_") || "0";
+    }
 
     function buildSuspensionPatch(targetActive) {
       return targetActive
         ? {
             emailVerified: true,
             active: true,
+            emailActivationLocked: false,
             subscriptionSuspended: false,
             accountStatus: "active",
             suspensionReason: ""
@@ -428,6 +367,14 @@
             suspensionReason: SUSPENSION_REASON,
             suspendedAt: Date.now()
           };
+    }
+
+    async function syncParentUserSuspension(cardData, patch) {
+      const uid = String(cardData?.parentUid || "").trim();
+      if (!uid) return;
+      try {
+        await updateDoc(doc(db, "parent_users", uid), patch);
+      } catch (_) {}
     }
 
     async function deletePublicCardsForStudent(docId, schoolNum, pin, studentNum) {
@@ -453,7 +400,6 @@
     let studentsCache = [];
     let currentSchoolLoaded = "";
     let currentStudentDoc = null;
-    let currentCardMeta = { fullName: "", school: "", pin: "", studentNum: "" };
     let pinStudentsCache = [];
 
     function showAuthMsg(text, isErr = false) {
@@ -467,7 +413,7 @@
     function showDetailMsg(text, isErr = false) {
       const m = $("detail-msg");
       m.textContent = text;
-      m.className = "no-print text-xs font-bold text-center rounded-lg px-2.5 py-2 " +
+      m.className = "text-xs font-bold text-center rounded-lg px-2.5 py-2 " +
         (isErr ? "bg-rose-50 text-rose-800 border border-rose-300" : "bg-emerald-50 text-emerald-800 border border-emerald-300");
       m.classList.remove("hidden");
     }
@@ -501,101 +447,7 @@
       }
     }
 
-    function bytesToBase64Url(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
-
-    async function deriveAesKey(schoolNum, authorizedEmail) {
-      const enc = new TextEncoder();
-      const material = `${WADIAA_QR_CRYPTO.SECRET_PASSPHRASE}|${cleanDigits(schoolNum)}|${String(authorizedEmail || REQUIRED_EMAIL).trim().toLowerCase()}`;
-      const baseKey = await crypto.subtle.importKey("raw", enc.encode(material), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: enc.encode(WADIAA_QR_CRYPTO.SALT), iterations: 120000, hash: "SHA-256" },
-        baseKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt"]
-      );
-    }
-
-    async function buildEncryptedQrPayload(d) {
-      const st = d.student || {};
-      const co = d.contacts || {};
-      const schoolNum = cleanDigits(d.schoolNum);
-      const pin = cleanDigits(d.teacherPin);
-      const studentNum = cleanDigits(d.studentNum);
-      const authorizedEmail = String(d.authorizedEmail || REQUIRED_EMAIL).trim().toLowerCase();
-      const parentEmail = String(co.email || d.parentEmail || "").trim().toLowerCase();
-      const studentName = `${st.firstName || ""} ${st.lastName || ""}`.trim() || `تلميذ ${studentNum}`;
-
-      const payloadObj = {
-        v: 1, authorizedEmail, schoolNum, pin, studentNum,
-        studentId: `${schoolNum}_${pin}_${studentNum}`, studentName, parentEmail, ts: Date.now()
-      };
-
-      const enc = new TextEncoder();
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(schoolNum, authorizedEmail);
-      const cipherBuf = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv, additionalData: enc.encode(`${schoolNum}:${pin}:${studentNum}`) },
-        key,
-        enc.encode(JSON.stringify(payloadObj))
-      );
-      return `${WADIAA_QR_CRYPTO.PREFIX}${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
-    }
-
-    function clearQrUi() {
-      $("qr-holder").innerHTML = "";
-      $("qr-url-input").value = "";
-    }
-
-    function renderQr(encodedText) {
-      const holder = $("qr-holder");
-      holder.innerHTML = "";
-      $("qr-url-input").value = encodedText || "";
-      if (!encodedText) {
-        holder.innerHTML = `<span class="text-xs font-extrabold text-rose-700">تم حذف الرمز المشفر</span>`;
-        return;
-      }
-      if (window.QRCode) {
-        new QRCode(holder, {
-          text: encodedText, width: 196, height: 196,
-          colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
-        });
-      }
-    }
-
-    function downloadCardPng() {
-      const qrImg = $("qr-holder").querySelector("img");
-      const qrCanvas = $("qr-holder").querySelector("canvas");
-      const source = qrImg || qrCanvas;
-      if (!source) return;
-
-      const draw = () => {
-        const out = document.createElement("canvas");
-        out.width = 600; out.height = 760;
-        const ctx = out.getContext("2d");
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out.width, out.height);
-        ctx.strokeStyle = "#000000"; ctx.lineWidth = 8; ctx.strokeRect(20, 20, out.width - 40, out.height - 40);
-        ctx.fillStyle = "#000000"; ctx.font = "bold 28px Tajawal, Arial, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("WADIAA • بطاقة حضور مشفرة", out.width / 2, 82);
-        ctx.beginPath(); ctx.moveTo(45, 108); ctx.lineTo(out.width - 45, 108); ctx.lineWidth = 4; ctx.stroke();
-        ctx.imageSmoothingEnabled = false; ctx.drawImage(source, 110, 145, 380, 380);
-        ctx.beginPath(); ctx.moveTo(45, 560); ctx.lineTo(out.width - 45, 560); ctx.lineWidth = 4; ctx.stroke();
-        ctx.font = "bold 36px Tajawal, Arial, sans-serif"; ctx.fillText(currentCardMeta.fullName || "الاسم واللقب", out.width / 2, 625);
-        ctx.font = "bold 24px Inter, monospace";
-        ctx.fillText(`SCHOOL: ${currentCardMeta.school} | PIN: ${currentCardMeta.pin} | ID: ${currentCardMeta.studentNum}`, out.width / 2, 685);
-        const link = document.createElement("a");
-        link.download = `${currentCardMeta.school}_${currentCardMeta.pin}_${currentCardMeta.studentNum}_QR.png`;
-        link.href = out.toDataURL("image/png");
-        link.click();
-      };
-      if (qrImg && !qrImg.complete) qrImg.onload = draw; else draw();
-    }
-
-    async function openStudentDetail(item, isQrMode = false) {
+    async function openStudentDetail(item, isDirectMode = false) {
       currentStudentDoc = item;
       $("detail-msg").classList.add("hidden");
       const d = item.data || item;
@@ -607,26 +459,20 @@
       const fullName = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
       const active = isStudentActive(d);
 
-      currentCardMeta = { fullName, school: s, pin: p, studentNum: num };
       $("r-name").innerHTML = `${fullName} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "موقوف"}</span>`;
       $("r-codes").textContent = `مدرسة: ${s} | PIN: ${p} | تلميذ: ${num}`;
       $("student-full-name-only").textContent = fullName;
-      $("card-student-fullname").textContent = fullName;
-      $("card-student-meta").textContent = `SCHOOL: ${s} | PIN: ${p} | ID: ${num}`;
       $("toggle-student-active-btn").textContent = active ? "إيقاف الحساب" : "تفعيل الحساب";
 
       if (!active) {
-        clearQrUi();
-        $("qr-section-wrap").classList.add("hidden");
         $("contacts-grid").classList.add("hidden");
         $("suspended-notice").classList.remove("hidden");
-        $("detail-controls-bar").classList.toggle("hidden", isQrMode);
-        $("student-name-card").classList.toggle("hidden", isQrMode);
+        $("detail-controls-bar").classList.toggle("hidden", isDirectMode);
+        $("student-name-card").classList.toggle("hidden", isDirectMode);
       } else {
         $("suspended-notice").classList.add("hidden");
         $("detail-controls-bar").classList.remove("hidden");
         $("student-name-card").classList.remove("hidden");
-        $("qr-section-wrap").classList.remove("hidden");
         $("contacts-grid").classList.remove("hidden");
 
         const tel = (co.phone || "").replace(/[^\d+]/g, "");
@@ -639,15 +485,9 @@
         setContact("a-wa", `https://wa.me/${waDigits}`, Boolean(waDigits));
         setContact("a-mail", `mailto:${mail}`, Boolean(mail));
         setContact("a-map", mapHref, Boolean(mapHref));
-
-        if (d.qrDeleted) {
-          renderQr("");
-        } else {
-          renderQr(await buildEncryptedQrPayload(d));
-        }
       }
 
-      $("back-to-list-btn").classList.toggle("hidden", isQrMode);
+      $("back-to-list-btn").classList.toggle("hidden", isDirectMode);
       $("central-workspace").classList.add("hidden");
       $("student-detail-view").classList.remove("hidden");
     }
@@ -694,7 +534,7 @@
         btn.type = "button";
         btn.className = "px-3 py-1.5 rounded-lg text-white text-xs font-extrabold cursor-pointer";
         btn.style.background = "var(--teal)";
-        btn.textContent = "فتح إدارة كود QR";
+        btn.textContent = "فتح الملف";
         btn.addEventListener("click", () => openStudentDetail(item, false));
         row.appendChild(btn);
         list.appendChild(row);
@@ -835,6 +675,7 @@
             const nextState = !active;
             const patch = buildSuspensionPatch(nextState);
             await updateDoc(doc(db, "parent_cards", item.id), patch);
+            await syncParentUserSuspension(d, patch);
             if (!nextState) {
               await deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, d.studentNum);
             }
@@ -905,8 +746,9 @@
         for (const docSnap of snap.docs) {
           batch.update(docSnap.ref, patch);
           ids.add(docSnap.id);
+          const d = docSnap.data() || {};
+          await syncParentUserSuspension(d, patch);
           if (!targetActive) {
-            const d = docSnap.data() || {};
             await deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, d.studentNum);
           }
         }
@@ -933,6 +775,7 @@
         const nextState = !isStudentActive(d);
         const patch = buildSuspensionPatch(nextState);
         await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), patch);
+        await syncParentUserSuspension(d, patch);
         if (!nextState) {
           await deletePublicCardsForStudent(currentStudentDoc.id, d.schoolNum, d.teacherPin, d.studentNum);
         }
@@ -951,6 +794,7 @@
       const d = currentStudentDoc.data;
       const s = cleanDigits(d.schoolNum);
       const p = cleanDigits(d.teacherPin);
+      const level = String(d.studyLevel || d.classNum || "تحضيري").trim();
       const numStr = cleanDigits(d.studentNum);
       const num = Number(numStr);
       if (!confirm("هل أنت متأكد من حذف حساب التلميذ نهائياً وتحرير رقم التلميذ والـ PIN؟")) return;
@@ -960,10 +804,11 @@
         await deletePublicCardsForStudent(currentStudentDoc.id, s, p, numStr);
 
         if (s && p && Number.isInteger(num) && num >= 1) {
-          const slotId = `${s}_${p}_${num}`;
+          const slotId = `${sanitizeCounterPart(s)}_${sanitizeCounterPart(p)}_${sanitizeCounterPart(level)}_${num}`;
           await setDoc(doc(db, "reserved_student_numbers", slotId), {
             schoolNum: s,
             teacherPin: p,
+            studyLevel: level,
             studentNumber: num,
             releasedByUid: auth.currentUser?.uid || "",
             releasedAt: Date.now()
@@ -1014,12 +859,6 @@
       $("central-workspace").classList.remove("hidden");
     });
 
-    $("download-qr-png-btn").addEventListener("click", downloadCardPng);
-    $("print-qr-btn").addEventListener("click", () => window.print());
-    $("copy-qr-btn").addEventListener("click", async () => {
-      if ($("qr-url-input").value) { try { await navigator.clipboard.writeText($("qr-url-input").value); } catch (_) {} }
-    });
-
     $("toggle-password-btn").addEventListener("click", () => {
       const p = $("auth-password");
       const hidden = p.type === "password";
@@ -1062,7 +901,6 @@
             $("student-detail-view").classList.remove("hidden");
             $("detail-controls-bar").classList.add("hidden");
             $("student-name-card").classList.add("hidden");
-            $("qr-section-wrap").classList.add("hidden");
             $("contacts-grid").classList.add("hidden");
           }
         } catch (_) {
@@ -1070,7 +908,6 @@
           $("student-detail-view").classList.remove("hidden");
           $("detail-controls-bar").classList.add("hidden");
           $("student-name-card").classList.add("hidden");
-          $("qr-section-wrap").classList.add("hidden");
           $("contacts-grid").classList.add("hidden");
         }
       })();
