@@ -354,11 +354,19 @@
       setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
-      getFirestore, collection, query, where, getDocs, doc, setDoc, updateDoc, deleteDoc, writeBatch, limit, getCountFromServer
+      getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, limit, getCountFromServer, deleteField
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
     const SUSPENSION_REASON = "هذا الحساب متوقف بسبب الاشتراك السنوي";
+    const STUDY_LEVELS = [
+      "تحضيري",
+      "السنة الأولى",
+      "السنة الثانية",
+      "السنة الثالثة",
+      "السنة الرابعة",
+      "السنة الخامسة"
+    ];
 
     const firebaseConfig = {
       apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
@@ -419,6 +427,11 @@
       return !isAccountSuspendedDoc(d) && (d && d.emailVerified !== false);
     }
 
+    function normalizeLevelKey(classNum = "") {
+      const idx = STUDY_LEVELS.indexOf(String(classNum || "").trim());
+      return idx >= 0 ? `L${idx + 1}` : encodeURIComponent(String(classNum || "L0").trim());
+    }
+
     function sanitizeCounterPart(v) {
       const raw = String(v || "0").trim();
       const map = {
@@ -462,11 +475,18 @@
       } catch (_) {}
     }
 
-    async function deletePublicCardsForStudent(docId, schoolNum, pin, studentNum) {
-      const tasks = [deleteDoc(doc(db, "public_cards", docId)).catch(() => {})];
-      const s = cleanDigits(schoolNum);
-      const p = cleanDigits(pin);
-      const n = cleanDigits(studentNum);
+    async function deletePublicCardsForStudent(docId, cardData = {}) {
+      const candidates = new Set();
+      if (docId) candidates.add(docId);
+      if (cardData.cardId) candidates.add(String(cardData.cardId).trim());
+
+      const tasks = Array.from(candidates).map((id) =>
+        deleteDoc(doc(db, "public_cards", id)).catch(() => {})
+      );
+
+      const s = cleanDigits(cardData.schoolNum);
+      const p = cleanDigits(cardData.teacherPin);
+      const n = getStudentNumField(cardData);
       if (s && p && n) {
         tasks.push((async () => {
           try {
@@ -477,13 +497,27 @@
               limit(100)
             ));
             const delTasks = pubSnap.docs
-              .filter((docSnap) => getStudentNumField(docSnap.data() || {}) === n || docSnap.id === docId)
+              .filter((docSnap) => getStudentNumField(docSnap.data() || {}) === n || candidates.has(docSnap.id))
               .map((docSnap) => deleteDoc(docSnap.ref).catch(() => {}));
             await Promise.all(delTasks);
           } catch (_) {}
         })());
       }
       await Promise.all(tasks);
+    }
+
+    async function releaseCounterAssignment(cardData = {}) {
+      const uid = String(cardData.parentUid || cardData.uid || "").trim();
+      const s = String(cardData.schoolNum || "").trim();
+      const p = String(cardData.teacherPin || "").trim();
+      const cls = String(cardData.classNum || cardData.studyLevel || "").trim();
+      if (!uid || !s || !p || !cls) return;
+      const counterId = `${s}_${p}_${normalizeLevelKey(cls)}`;
+      try {
+        await updateDoc(doc(db, "student_counters", counterId), {
+          [`assignments.${uid}`]: deleteField()
+        });
+      } catch (_) {}
     }
 
     let studentsCache = [];
@@ -548,7 +582,7 @@
       await updateDoc(doc(db, "parent_cards", item.id), patch);
       await Promise.allSettled([
         syncParentUserSuspension(d, patch),
-        !nextState ? deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, getStudentNumField(d)) : Promise.resolve()
+        !nextState ? deletePublicCardsForStudent(item.id, d) : Promise.resolve()
       ]);
       syncCachesWithPatch(new Set([item.id]), patch);
       renderPinStudentsList();
@@ -620,7 +654,7 @@
           return Promise.all([
             syncParentUserSuspension(d, patch),
             !targetActive
-              ? deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, getStudentNumField(d))
+              ? deletePublicCardsForStudent(docSnap.id, d)
               : Promise.resolve()
           ]);
         })
@@ -1048,7 +1082,7 @@
         await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), patch);
         await Promise.allSettled([
           syncParentUserSuspension(d, patch),
-          !nextState ? deletePublicCardsForStudent(currentStudentDoc.id, d.schoolNum, d.teacherPin, getStudentNumField(d)) : Promise.resolve()
+          !nextState ? deletePublicCardsForStudent(currentStudentDoc.id, d) : Promise.resolve()
         ]);
         syncCachesWithPatch(new Set([currentStudentDoc.id]), patch);
         await openStudentDetail(currentStudentDoc, false);
@@ -1064,7 +1098,7 @@
 
     $("delete-student-btn").addEventListener("click", async () => {
       if (!currentStudentDoc) return;
-      const d = currentStudentDoc.data;
+      const d = currentStudentDoc.data || {};
       const s = cleanDigits(d.schoolNum);
       const p = cleanDigits(d.teacherPin);
       const level = String(d.studyLevel || d.classNum || "تحضيري").trim();
@@ -1075,7 +1109,8 @@
       try {
         const ops = [
           deleteDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id)),
-          deletePublicCardsForStudent(currentStudentDoc.id, s, p, numStr)
+          deletePublicCardsForStudent(currentStudentDoc.id, d),
+          releaseCounterAssignment(d)
         ];
         if (s && p && Number.isInteger(num) && num >= 1) {
           const slotId = `${sanitizeCounterPart(s)}_${sanitizeCounterPart(p)}_${sanitizeCounterPart(level)}_${num}`;
@@ -1220,7 +1255,23 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get("qr") === "1" && params.get("school") && params.get("pin") && params.get("student")) {
+    const directCardId = (params.get("card") || params.get("id") || "").trim();
+    if (directCardId) {
+      $("auth-panel").classList.add("hidden");
+      $("sticky-students-summary").classList.add("hidden");
+      (async () => {
+        try {
+          const snap = await getDoc(doc(db, "public_cards", directCardId));
+          if (snap.exists()) {
+            await openStudentDetail({ id: snap.id, col: "public_cards", data: snap.data() || {} }, true);
+          } else {
+            showSuspendedDirectView();
+          }
+        } catch (_) {
+          showSuspendedDirectView();
+        }
+      })();
+    } else if (params.get("qr") === "1" && params.get("school") && params.get("pin") && params.get("student")) {
       $("auth-panel").classList.add("hidden");
       $("sticky-students-summary").classList.add("hidden");
       (async () => {
