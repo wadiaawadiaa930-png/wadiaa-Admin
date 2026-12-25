@@ -235,7 +235,7 @@
         <div id="students-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- 2) خانة المعلمين (بحث + إدارة البينات PIN للتلاميذ) -->
+      <!-- 2) خانة المعلمين -->
       <div id="tab-teachers" class="hidden space-y-3">
         <div class="rounded-2xl border p-3.5 bg-slate-50/80 space-y-3" style="border-color: var(--border);">
           <div class="space-y-1">
@@ -386,6 +386,25 @@
     const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
     const normText = (v) => String(v || "").trim().toLowerCase();
 
+    function getStudentNumField(d = {}) {
+      return cleanDigits(d.studentNum || d.studentNumber || "");
+    }
+
+    function getStudentName(d = {}) {
+      const st = d.student || {};
+      return `${st.firstName || d.firstName || ""} ${st.lastName || d.lastName || ""}`.trim() || d.fullName || "تلميذ بدون اسم";
+    }
+
+    function getContactValues(d = {}) {
+      const co = d.contacts || {};
+      return {
+        phone: (co.phone || d.phone || "").replace(/[^\d+]/g, ""),
+        whatsapp: (co.whatsapp || d.whatsapp || "").replace(/\D/g, ""),
+        email: (co.email || d.guardianEmail || d.parentEmail || d.email || "").trim(),
+        homeMaps: (co.homeMaps || d.homeMaps || "").trim()
+      };
+    }
+
     function isAccountSuspendedDoc(d) {
       if (!d) return false;
       return (
@@ -435,7 +454,7 @@
     }
 
     async function syncParentUserSuspension(cardData, patch) {
-      const uid = String((cardData && cardData.parentUid) || "").trim();
+      const uid = String((cardData && (cardData.parentUid || cardData.uid)) || "").trim();
       if (!uid) return;
       try {
         await updateDoc(doc(db, "parent_users", uid), patch);
@@ -456,7 +475,7 @@
           ));
           for (const docSnap of pubSnap.docs) {
             const pd = docSnap.data() || {};
-            if (cleanDigits(pd.studentNum) === n || docSnap.id === docId) {
+            if (getStudentNumField(pd) === n || docSnap.id === docId) {
               await deleteDoc(docSnap.ref);
             }
           }
@@ -526,14 +545,13 @@
 
     async function toggleSingleStudentSuspension(item, sourceLabel) {
       const d = item.data || {};
-      const st = d.student || {};
-      const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+      const name = getStudentName(d);
       const nextState = !isStudentActive(d);
       const patch = buildSuspensionPatch(nextState);
       await updateDoc(doc(db, "parent_cards", item.id), patch);
       await syncParentUserSuspension(d, patch);
       if (!nextState) {
-        await deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, d.studentNum);
+        await deletePublicCardsForStudent(item.id, d.schoolNum, d.teacherPin, getStudentNumField(d));
       }
       syncCachesWithPatch(new Set([item.id]), patch);
       renderPinStudentsList();
@@ -545,15 +563,15 @@
 
     function buildStudentToggleRow(item, showPinInfo, sourceLabel) {
       const d = item.data || {};
-      const st = d.student || {};
-      const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || "تلميذ بدون اسم";
+      const name = getStudentName(d);
+      const stNum = getStudentNumField(d) || "—";
       const active = isStudentActive(d);
       const row = document.createElement("div");
       row.className = "list-item";
       row.innerHTML = `
         <div>
           <strong class="text-sm text-[#0c3559]">${name}</strong>
-          <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"} | رقم التلميذ: ${d.studentNum || "—"}${showPinInfo ? ` | PIN: ${d.teacherPin || "—"}` : ""}</div>
+          <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"} | رقم التلميذ: ${stNum}${showPinInfo ? ` | PIN: ${d.teacherPin || "—"}` : ""}</div>
         </div>
       `;
       const actions = document.createElement("div");
@@ -600,7 +618,7 @@
         const d = docSnap.data() || {};
         await syncParentUserSuspension(d, patch);
         if (!targetActive) {
-          await deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, d.studentNum);
+          await deletePublicCardsForStudent(docSnap.id, d.schoolNum, d.teacherPin, getStudentNumField(d));
         }
       }
 
@@ -682,12 +700,10 @@
       currentStudentDoc = item;
       $("detail-msg").classList.add("hidden");
       const d = item.data || item;
-      const st = d.student || {};
-      const co = d.contacts || {};
       const s = cleanDigits(d.schoolNum);
       const p = cleanDigits(d.teacherPin);
-      const num = cleanDigits(d.studentNum);
-      const fullName = `${st.firstName || ""} ${st.lastName || ""}`.trim() || d.fullName || "تلميذ بدون اسم";
+      const num = getStudentNumField(d);
+      const fullName = getStudentName(d);
       const active = isDirectMode ? (d.active !== false && !isAccountSuspendedDoc(d)) : isStudentActive(d);
 
       $("r-name").innerHTML = `${fullName} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "موقوف"}</span>`;
@@ -706,15 +722,16 @@
         $("student-name-card").classList.remove("hidden");
         $("contacts-grid").classList.remove("hidden");
 
-        const tel = (co.phone || d.phone || "").replace(/[^\d+]/g, "");
-        const waDigits = (co.whatsapp || d.whatsapp || "").replace(/\D/g, "");
-        const mail = (co.email || d.parentEmail || d.email || "").trim();
-        const mapRaw = (co.homeMaps || d.homeMaps || "").trim();
-        const mapHref = mapRaw ? (/^https?:\/\//i.test(mapRaw) ? mapRaw : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapRaw)}`) : "";
+        const contacts = getContactValues(d);
+        const mapHref = contacts.homeMaps
+          ? (/^https?:\/\//i.test(contacts.homeMaps)
+              ? contacts.homeMaps
+              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contacts.homeMaps)}`)
+          : "";
 
-        setContact("a-tel", `tel:${tel}`, Boolean(tel));
-        setContact("a-wa", `https://wa.me/${waDigits}`, Boolean(waDigits));
-        setContact("a-mail", `mailto:${mail}`, Boolean(mail));
+        setContact("a-tel", `tel:${contacts.phone}`, Boolean(contacts.phone));
+        setContact("a-wa", `https://wa.me/${contacts.whatsapp}`, Boolean(contacts.whatsapp));
+        setContact("a-mail", `mailto:${contacts.email}`, Boolean(contacts.email));
         setContact("a-map", mapHref, Boolean(mapHref));
       }
 
@@ -762,11 +779,10 @@
 
       const filtered = source.filter((item) => {
         const d = item.data || {};
-        const st = d.student || {};
-        const fullName = normText(`${st.firstName || ""} ${st.lastName || ""} ${d.fullName || ""}`);
+        const fullName = normText(getStudentName(d));
         if (school && cleanDigits(d.schoolNum) !== school) return false;
         if (pin && cleanDigits(d.teacherPin) !== pin) return false;
-        if (studentNum && cleanDigits(d.studentNum) !== studentNum) return false;
+        if (studentNum && getStudentNumField(d) !== studentNum) return false;
         if (nameQuery && !fullName.includes(nameQuery)) return false;
         return true;
       });
@@ -779,15 +795,14 @@
 
       filtered.slice(0, 100).forEach((item) => {
         const d = item.data || {};
-        const st = d.student || {};
-        const name = `${st.firstName || ""} ${st.lastName || ""}`.trim() || d.fullName || "تلميذ بدون اسم";
+        const name = getStudentName(d);
         const active = isStudentActive(d);
         const row = document.createElement("div");
         row.className = "list-item";
         row.innerHTML = `
           <div>
             <strong class="text-sm text-[#0c3559]">${name} <span class="${active ? "badge-on" : "badge-off"}">${active ? "مفعّل" : "موقوف"}</span></strong>
-            <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"} | PIN: ${d.teacherPin || "—"} | تلميذ: ${d.studentNum || "—"}</div>
+            <div class="text-xs font-bold text-slate-500" dir="ltr">مدرسة: ${d.schoolNum || "—"} | PIN: ${d.teacherPin || "—"} | تلميذ: ${getStudentNumField(d) || "—"}</div>
           </div>
         `;
         const btn = document.createElement("button");
@@ -966,8 +981,7 @@
       const filtered = allStudentsCache.filter((item) => {
         if (!qText) return true;
         const d = item.data || {};
-        const st = d.student || {};
-        const fullName = normText(`${st.firstName || ""} ${st.lastName || ""} ${d.fullName || ""} ${d.schoolNum || ""} ${d.studentNum || ""}`);
+        const fullName = normText(`${getStudentName(d)} ${d.schoolNum || ""} ${getStudentNumField(d)}`);
         return fullName.includes(qText);
       });
       $("all-students-status").textContent = qText
@@ -1002,7 +1016,7 @@
 
       $("all-students-status").textContent = "جاري التنفيذ...";
       try {
-        const snap = await getDocs(collection(db, "parent_cards"));
+        const snap = await getDocs(query(collection(db, "parent_cards"), limit(1500)));
         if (snap.empty) {
           allStudentsCache = [];
           allStudentsLoaded = true;
@@ -1032,7 +1046,7 @@
         await updateDoc(doc(db, currentStudentDoc.col, currentStudentDoc.id), patch);
         await syncParentUserSuspension(d, patch);
         if (!nextState) {
-          await deletePublicCardsForStudent(currentStudentDoc.id, d.schoolNum, d.teacherPin, d.studentNum);
+          await deletePublicCardsForStudent(currentStudentDoc.id, d.schoolNum, d.teacherPin, getStudentNumField(d));
         }
         syncCachesWithPatch(new Set([currentStudentDoc.id]), patch);
         await openStudentDetail(currentStudentDoc, false);
@@ -1052,7 +1066,7 @@
       const s = cleanDigits(d.schoolNum);
       const p = cleanDigits(d.teacherPin);
       const level = String(d.studyLevel || d.classNum || "تحضيري").trim();
-      const numStr = cleanDigits(d.studentNum);
+      const numStr = getStudentNumField(d);
       const num = Number(numStr);
       if (!confirm("هل أنت متأكد من حذف حساب التلميذ نهائياً وتحرير رقم التلميذ والـ PIN؟")) return;
 
@@ -1219,7 +1233,7 @@
             where("teacherPin", "==", p),
             limit(50)
           ));
-          const matchDoc = snap.docs.find((docSnap) => cleanDigits((docSnap.data() || {}).studentNum) === n);
+          const matchDoc = snap.docs.find((docSnap) => getStudentNumField(docSnap.data() || {}) === n);
           if (matchDoc) {
             await openStudentDetail({ id: matchDoc.id, col: "public_cards", data: matchDoc.data() || {} }, true);
           } else {
