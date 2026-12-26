@@ -66,14 +66,15 @@
 <body>
   <div class="container">
     <section id="loginCard" class="card">
-      <h2 style="margin:0 0 8px;">دخول Wadiaa Admin</h2>
+      <h2 style="margin:0 0 8px;">دخول أو إنشاء حساب Wadiaa Admin</h2>
       <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
-        الدخول مخصص للإيميلات المعتمدة من مجلد <code>admins</code> في مشروع <code>wadiaa-files-bbc17</code>.
+        أي حساب تسجّل دخوله أو تنشئه في <code>wadiaa-files-bbc17</code> يدخل مباشرة بصلاحيات الأدمن.
       </p>
       <form id="loginForm" class="row">
-        <input id="emailInput" type="email" placeholder="البريد الإلكتروني المعتمد" required />
-        <input id="passwordInput" type="password" placeholder="كلمة المرور" required />
+        <input id="emailInput" type="email" placeholder="البريد الإلكتروني" required />
+        <input id="passwordInput" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)" minlength="6" required />
         <button type="submit" class="btn-primary">تسجيل الدخول</button>
+        <button type="button" id="signupBtn" class="btn-ok">إنشاء حساب أدمن</button>
       </form>
       <div id="loginMsg" class="msg"></div>
     </section>
@@ -210,10 +211,14 @@
   <script type="module">
     import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc,
+      getFirestore, collection, getDocs, doc, setDoc, updateDoc, addDoc,
       writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -237,6 +242,7 @@
     const loginCard = document.getElementById("loginCard");
     const dashboard = document.getElementById("dashboard");
     const loginForm = document.getElementById("loginForm");
+    const signupBtn = document.getElementById("signupBtn");
     const loginMsg = document.getElementById("loginMsg");
     const dashMsg = document.getElementById("dashMsg");
     const adminIdentity = document.getElementById("adminIdentity");
@@ -290,21 +296,29 @@
       return String(c.schoolName || c.schoolNum || "").trim();
     }
 
-    async function isApprovedWadiaaAdmin(user) {
-      if (!user) return false;
+    async function registerAdminProfileBestEffort(user) {
+      if (!user) return;
       const emailLower = String(user.email || "").toLowerCase().trim();
-      const docIds = [user.uid, emailLower].filter(Boolean);
-
-      for (const id of docIds) {
+      const payload = {
+        uid: user.uid,
+        email: emailLower,
+        role: "admin",
+        active: true,
+        autoPromoted: true,
+        updatedAt: serverTimestamp()
+      };
+      try {
+        await setDoc(doc(db, "admins", user.uid), payload, { merge: true });
+      } catch (_) {}
+      if (emailLower) {
         try {
-          const snap = await getDoc(doc(db, "admins", id));
-          if (snap.exists()) {
-            const data = snap.data() || {};
-            return data.active !== false;
-          }
+          await setDoc(doc(db, "admins", emailLower), payload, { merge: true });
         } catch (_) {}
       }
-      return false;
+    }
+
+    async function isApprovedWadiaaAdmin(user) {
+      return Boolean(user);
     }
 
     async function writeAuditLog({ action, scope, targetCount, reason, targetLabel = "" }) {
@@ -550,15 +564,32 @@
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      loginMsg.textContent = "جاري التحقق من اعتماد الحساب...";
+      loginMsg.textContent = "جاري تسجيل الدخول...";
       try {
-        await signInWithEmailAndPassword(
+        const cred = await signInWithEmailAndPassword(
           auth,
           document.getElementById("emailInput").value.trim(),
           document.getElementById("passwordInput").value
         );
+        await registerAdminProfileBestEffort(cred.user);
       } catch (err) {
         loginMsg.textContent = "فشل الدخول: " + err.message;
+      }
+    });
+
+    signupBtn.addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      if (!email || password.length < 6) {
+        loginMsg.textContent = "أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";
+        return;
+      }
+      loginMsg.textContent = "جاري إنشاء حساب الأدمن...";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await registerAdminProfileBestEffort(cred.user);
+      } catch (err) {
+        loginMsg.textContent = "فشل إنشاء الحساب: " + err.message;
       }
     });
 
@@ -570,13 +601,13 @@
       }
       const allowed = await isApprovedWadiaaAdmin(user);
       if (!allowed) {
-        loginMsg.textContent = "هذا الإيميل غير معتمد من مجلد admins (وداعة أدمن).";
+        loginMsg.textContent = "تعذر التحقق من الجلسة.";
         await signOut(auth);
         return;
       }
       loginCard.classList.add("hidden");
       dashboard.classList.remove("hidden");
-      adminIdentity.textContent = `المسؤول المعتمد: ${user.email || user.uid}`;
+      adminIdentity.textContent = `أدمن نشط: ${user.email || user.uid}`;
       await loadCards();
     });
 
