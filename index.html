@@ -26,6 +26,7 @@
     .container { max-width: 1120px; margin: 0 auto; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .row-nowrap { display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; overflow-x: auto; }
 
     .header-bar {
       display: flex; align-items: center; justify-content: space-between;
@@ -42,6 +43,7 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px 14px; font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer;
     }
+    .accordion-sign { font-size: 20px; line-height: 1; font-weight: 800; color: var(--accent); }
     .accordion-body { margin-top: 12px; }
 
     input, select, button {
@@ -62,6 +64,7 @@
       overflow-y: auto; overflow-x: auto; max-height: 70vh;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+      margin-top: 12px;
     }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
@@ -99,21 +102,20 @@
 
     <!-- لوحة الأدمن -->
     <section id="dashboard" class="hidden">
-      <!-- الشريط العلوي: عدد التلاميذ في الأعلى -->
+      <!-- الشريط العلوي: عدد التلاميذ الكلي فقط -->
       <div class="card header-bar">
         <h1 class="header-title">وديعة أدمن</h1>
         <div class="row">
           <span id="totalStudentsBadge" class="stats-pill">إجمالي التلاميذ: 0</span>
-          <span id="matchedStudentsBadge" class="stats-pill">المطابقون: 0</span>
           <button type="button" id="logoutBtn" class="btn-sm btn-bad">خروج</button>
         </div>
       </div>
 
-      <!-- الخانة الأولى: البحث بالتلميذ (المدرسة -> PIN -> رقم التلميذ) + تفعيل/إيقاف حسب PIN -->
+      <!-- الخانة الأولى: بحث التلاميذ والتحكم بالـ PIN + لائحة التلاميذ -->
       <div class="card">
         <button type="button" class="accordion-header" data-panel="panel1">
           <span>1. بحث التلاميذ والتحكم بالـ PIN</span>
-          <span id="arrow1">▾</span>
+          <span id="sign1" class="accordion-sign">−</span>
         </button>
         <div id="panel1" class="accordion-body">
           <div class="row">
@@ -126,6 +128,23 @@
             <button type="button" id="suspendPinAllBtn" class="btn-bad">إيقاف كل تلاميذ الـ PIN</button>
           </div>
           <div id="dashMsg" class="msg"></div>
+
+          <!-- لائحة واحدة للتلاميذ (تمرير طبيعي بالإصبع بدون صفحات) -->
+          <div id="resultsCard" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم التلميذ</th>
+                  <th>الاسم واللقب</th>
+                  <th>المدرسة</th>
+                  <th>PIN</th>
+                  <th>الحالة</th>
+                  <th>الإجراء</th>
+                </tr>
+              </thead>
+              <tbody id="cardsTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -133,7 +152,7 @@
       <div class="card">
         <button type="button" class="accordion-header" data-panel="panel2">
           <span>2. تفعيل وإيقاف كل المدرسة</span>
-          <span id="arrow2">▸</span>
+          <span id="sign2" class="accordion-sign">−</span>
         </button>
         <div id="panel2" class="accordion-body hidden">
           <div class="row">
@@ -145,38 +164,18 @@
         </div>
       </div>
 
-      <!-- الخانة الثالثة: تجميد / تشغيل كل الحسابات -->
+      <!-- الخانة الثالثة: تفعيل وإيقاف / تجميد كل الحسابات في سطر واحد -->
       <div class="card">
         <button type="button" class="accordion-header" data-panel="panel3">
           <span>3. تفعيل وإيقاف كل الحسابات</span>
-          <span id="arrow3">▸</span>
+          <span id="sign3" class="accordion-sign">−</span>
         </button>
         <div id="panel3" class="accordion-body hidden">
-          <div id="adminIdentity" style="color:var(--muted);font-size:13px;margin-bottom:10px;word-break:break-all;"></div>
-          <div class="row">
+          <div class="row-nowrap">
             <button type="button" id="activateAllBtn" class="btn-ok">تفعيل كل الحسابات</button>
             <button type="button" id="suspendAllBtn" class="btn-bad">إيقاف / تجميد كل الحسابات</button>
           </div>
           <div id="gearMsg" class="msg"></div>
-        </div>
-      </div>
-
-      <!-- لائحة واحدة للتلاميذ (تمرير طبيعي بالإصبع بدون صفحات) -->
-      <div id="resultsCard" class="card hidden">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>رقم التلميذ</th>
-                <th>الاسم واللقب</th>
-                <th>المدرسة</th>
-                <th>PIN</th>
-                <th>الحالة</th>
-                <th>الإجراء</th>
-              </tr>
-            </thead>
-            <tbody id="cardsTableBody"></tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -267,11 +266,11 @@
     function toggleAccordion(panelId) {
       ["panel1", "panel2", "panel3"].forEach((id, idx) => {
         const el = $(id);
-        const arrow = $("arrow" + (idx + 1));
+        const sign = $("sign" + (idx + 1));
         const isTarget = id === panelId;
         const willOpen = isTarget ? el.classList.contains("hidden") : false;
         el.classList.toggle("hidden", !willOpen);
-        arrow.textContent = willOpen ? "▾" : "▸";
+        sign.textContent = "−";
       });
     }
 
@@ -378,7 +377,6 @@
 
       if (!school) {
         filteredCards = [];
-        $("matchedStudentsBadge").textContent = "المطابقون: 0";
         resultsCard.classList.add("hidden");
         return;
       }
@@ -391,8 +389,6 @@
           return sMatch && pMatch && nMatch;
         })
         .sort((a, b) => parseInt(a.studentNumber ?? a.studentNum ?? "999999", 10) - parseInt(b.studentNumber ?? b.studentNum ?? "999999", 10));
-
-      $("matchedStudentsBadge").textContent = `المطابقون: ${filteredCards.length}`;
 
       tbody.innerHTML = "";
       filteredCards.forEach((c) => {
@@ -474,7 +470,6 @@
       if (!user || user.isAnonymous) { dashboard.classList.add("hidden"); loginCard.classList.remove("hidden"); return; }
       if (!user.emailVerified) { $("loginMsg").textContent = "يرجى تفعيل الحساب عبر الرسالة المرسلة إلى بريدك الإلكتروني أولاً."; await signOut(auth); return; }
       loginCard.classList.add("hidden"); dashboard.classList.remove("hidden");
-      $("adminIdentity").textContent = user.email || user.uid;
       await loadCards();
     });
 
