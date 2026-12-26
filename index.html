@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wadiaa Admin — لوحة إدارة الاشتراكات والملفات</title>
+  <title>Wadiaa Admin — لوحة إدارة المدارس والتلاميذ</title>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --panel: #0b1220;
       --muted: #94a3b8;
       --text: #f8fafc;
       --accent: #38bdf8;
@@ -18,35 +19,48 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 1220px; margin: 0 auto; }
+    .container { max-width: 1200px; margin: 0 auto; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .stat { background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .stat .num { font-size: 26px; font-weight: 700; color: var(--accent); margin-top: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 12px; }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .stat .num { font-size: 30px; font-weight: 800; color: var(--accent); margin-top: 6px; }
     input, select, button {
       border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
-      background: #0b1220; color: var(--text); font-size: 14px;
+      background: var(--panel); color: var(--text); font-size: 14px;
     }
     input { min-width: 170px; }
-    button { cursor: pointer; font-weight: 600; transition: opacity .15s; }
+    button { cursor: pointer; font-weight: 700; transition: opacity .15s; }
     button:hover:not(:disabled) { opacity: .9; }
     button:disabled { opacity: .5; cursor: not-allowed; }
     .btn-primary { background: #0284c7; border-color: #0284c7; }
     .btn-ok { background: #15803d; border-color: #15803d; }
     .btn-warn { background: #b45309; border-color: #b45309; }
     .btn-bad { background: #b91c1c; border-color: #b91c1c; }
+    .logout-wrap { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    details.box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    details.box > summary {
+      list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800; font-size: 15px;
+      background: #162033; display: flex; justify-content: space-between; align-items: center;
+      user-select: none;
+    }
+    details.box > summary::-webkit-details-marker { display: none; }
+    details.box > summary::after { content: "▾"; color: var(--accent); font-size: 16px; }
+    details.box[open] > summary::after { content: "▴"; }
+    details.box .box-body { padding: 16px 18px; border-top: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
-    th { color: var(--muted); font-weight: 600; }
-    a.link { color: var(--accent); text-decoration: none; font-weight: 600; }
-    a.link:hover { text-decoration: underline; }
+    th { color: var(--muted); font-weight: 700; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
     .badge-ok { background: rgba(34,197,94,.18); color: #86efac; }
     .badge-bad { background: rgba(239,68,68,.18); color: #fca5a5; }
     .msg { margin-top: 10px; font-size: 13px; color: var(--warn); min-height: 20px; word-break: break-word; }
     .hidden { display: none; }
     .pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
   </style>
 </head>
 <body>
@@ -54,10 +68,10 @@
     <section id="loginCard" class="card">
       <h2 style="margin:0 0 8px;">دخول Wadiaa Admin</h2>
       <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
-        سجّل الدخول بحساب مسجّل في Firebase Authentication لمشروع <code>wadiaa-files-bbc17</code>.
+        الدخول مخصص للإيميلات المعتمدة من مجلد <code>admins</code> (وداعة أدمن) في مشروع <code>wadiaa-files-bbc17</code>.
       </p>
       <form id="loginForm" class="row">
-        <input id="emailInput" type="email" placeholder="البريد الإلكتروني" required />
+        <input id="emailInput" type="email" placeholder="البريد الإلكتروني المعتمد" required />
         <input id="passwordInput" type="password" placeholder="كلمة المرور" required />
         <button type="submit" class="btn-primary">تسجيل الدخول</button>
       </form>
@@ -65,67 +79,116 @@
     </section>
 
     <section id="dashboard" class="hidden">
-      <div class="card row" style="justify-content:space-between;">
-        <div>
-          <h2 style="margin:0;">إدارة البطاقات والاشتراكات السنوية</h2>
-          <small id="adminIdentity" style="color:var(--muted);"></small>
+      <div class="card">
+        <div class="grid-2">
+          <div class="stat">
+            <div style="color:var(--muted);font-weight:700;">عدد المدارس</div>
+            <div id="statSchools" class="num">0</div>
+          </div>
+          <div class="stat">
+            <div style="color:var(--muted);font-weight:700;">عدد التلاميذ</div>
+            <div id="statTotal" class="num">0</div>
+          </div>
         </div>
-        <div class="row">
-          <button id="exportCsvBtn" class="btn-primary">تصدير CSV</button>
-          <button id="refreshBtn" class="btn-primary">تحديث الآن</button>
-          <button id="logoutBtn" class="btn-bad">خروج</button>
+        <div class="logout-wrap">
+          <small id="adminIdentity" style="color:var(--muted);"></small>
+          <div class="row">
+            <button id="refreshBtn" class="btn-primary">تحديث</button>
+            <button id="logoutBtn" class="btn-bad">خروج من الإيميل</button>
+          </div>
         </div>
       </div>
 
-      <div class="grid-4" style="margin-bottom:16px;">
-        <div class="stat"><div style="color:var(--muted);">إجمالي التلاميذ / البطاقات</div><div id="statTotal" class="num">0</div></div>
-        <div class="stat"><div style="color:var(--muted);">عدد المدارس</div><div id="statSchools" class="num">0</div></div>
-        <div class="stat"><div style="color:var(--muted);">حسابات نشطة</div><div id="statActive" class="num" style="color:var(--ok);">0</div></div>
-        <div class="stat"><div style="color:var(--muted);">حسابات معلّقة</div><div id="statSuspended" class="num" style="color:var(--bad);">0</div></div>
-      </div>
+      <details class="box" open>
+        <summary>1. البحث بالاسم واللقب (بدون UID)</summary>
+        <div class="box-body">
+          <div class="row">
+            <input id="searchFullName" type="text" placeholder="اكتب الاسم واللقب..." style="min-width:260px;" />
+            <button id="clearNameBtn">مسح الاسم</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="box">
+        <summary>2. تلاميذ المدرسة والـ PIN (فردي وجماعي)</summary>
+        <div class="box-body">
+          <div class="row">
+            <input id="quickSchoolInput" type="text" placeholder="رقم المدرسة (schoolNum)" />
+            <input id="quickPinInput" type="text" placeholder="رمز PIN (teacherPin)" />
+            <button id="applyQuickGroupBtn" class="btn-primary">عرض التلاميذ</button>
+            <button id="suspendQuickGroupBtn" class="btn-warn">إيقاف المجموعة</button>
+            <button id="activateQuickGroupBtn" class="btn-ok">تفعيل المجموعة</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="box">
+        <summary>3. إيقاف كل تلاميذ مدرسة / إيقاف كل المدارس</summary>
+        <div class="box-body">
+          <div class="row">
+            <input id="schoolBulkInput" type="text" placeholder="رقم المدرسة لإيقاف أو تفعيل كل تلاميذها" style="min-width:260px;" />
+            <button id="suspendSchoolAllBtn" class="btn-warn">إيقاف كل تلاميذ المدرسة</button>
+            <button id="activateSchoolAllBtn" class="btn-ok">تفعيل كل تلاميذ المدرسة</button>
+          </div>
+          <hr class="divider" />
+          <div class="row">
+            <button id="suspendAllBtn" class="btn-bad">إيقاف كل المدارس</button>
+            <button id="activateAllBtn" class="btn-ok">تفعيل كل المدارس</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="box">
+        <summary>4. الفلاتر والعمليات المتقدمة (المصدر، السبب، BaridiMob، التصدير)</summary>
+        <div class="box-body">
+          <div class="row">
+            <select id="cardsCollectionSelect">
+              <option value="profiles" selected>المصدر: profiles (الأساسي)</option>
+              <option value="parent_cards">المصدر: parent_cards</option>
+            </select>
+            <input id="searchSchool" type="text" placeholder="رقم المدرسة" />
+            <input id="searchPin" type="text" placeholder="رمز PIN" />
+            <input id="searchStudent" type="text" placeholder="رقم التلميذ" />
+            <select id="filterStatus">
+              <option value="all">كل الحالات</option>
+              <option value="active">نشط فقط</option>
+              <option value="suspended">معلّق فقط</option>
+            </select>
+            <select id="pageSizeSelect">
+              <option value="25">25 سطر / صفحة</option>
+              <option value="50" selected>50 سطر / صفحة</option>
+              <option value="100">100 سطر / صفحة</option>
+            </select>
+            <button id="clearFiltersBtn">مسح الفلتر</button>
+            <button id="exportCsvBtn" class="btn-primary">تصدير CSV</button>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="row">
+            <input id="reasonInput" type="text" placeholder="سبب التعليق أو مراجعة اتصال BaridiMob" style="min-width:290px;" />
+            <button id="suspendGroupBtn" class="btn-warn">تعليق المجموعة</button>
+            <button id="activateGroupBtn" class="btn-ok">تفعيل مجموعة مطابقة</button>
+            <button id="disableAllBtn" class="btn-bad">تعطيل الكل</button>
+            <button id="suspendAllAltBtn" class="btn-bad">تعليق الكل</button>
+            <button id="activateAllAltBtn" class="btn-ok">تفعيل الكل</button>
+          </div>
+        </div>
+      </details>
 
       <div class="card">
-        <div class="row">
-          <select id="cardsCollectionSelect">
-            <option value="profiles" selected>المصدر: profiles (الأساسي)</option>
-            <option value="parent_cards">المصدر: parent_cards</option>
-          </select>
-          <input id="searchSchool" type="text" placeholder="رقم المدرسة (schoolNum)" />
-          <input id="searchPin" type="text" placeholder="رمز PIN (teacherPin)" />
-          <input id="searchStudent" type="text" placeholder="رقم التلميذ (studentNumber)" />
-          <select id="filterStatus">
-            <option value="all">كل الحالات</option>
-            <option value="active">نشط فقط</option>
-            <option value="suspended">معلّق فقط</option>
-          </select>
-          <select id="pageSizeSelect">
-            <option value="25">25 سطر / صفحة</option>
-            <option value="50" selected>50 سطر / صفحة</option>
-            <option value="100">100 سطر / صفحة</option>
-          </select>
-          <button id="clearFiltersBtn">مسح الفلاتر</button>
-        </div>
-
-        <div class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-          <input id="reasonInput" type="text" placeholder="سبب التعليق أو مرجع إيصال BaridiMob (اختياري)" style="min-width:280px;" />
-          <button id="suspendGroupBtn" class="btn-warn">تعليق المجموعة المطابقة</button>
-          <button id="activateGroupBtn" class="btn-ok">تفعيل المجموعة المطابقة</button>
-          <button id="suspendAllBtn" class="btn-bad">تعليق الكل</button>
-          <button id="activateAllBtn" class="btn-ok">تفعيل الكل</button>
-        </div>
         <div id="dashMsg" class="msg"></div>
-
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>#</th>
-                <th>البطاقة</th>
+                <th>الاسم واللقب</th>
                 <th>المدرسة</th>
                 <th>PIN</th>
                 <th>رقم التلميذ</th>
                 <th>الحالة</th>
-                <th>ملاحظة / سبب</th>
+                <th>السبب / BaridiMob</th>
                 <th>إجراء فردي</th>
               </tr>
             </thead>
@@ -141,103 +204,6 @@
           </div>
         </div>
       </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h3 style="margin:0;">إدارة مجلدات وملفات Wadiaa Files (Firestore)</h3>
-            <small id="filesCollectionLabel" style="color:var(--muted);">المجموعة النشطة: <code>profiles</code></small>
-          </div>
-          <div class="row">
-            <input id="filesCollectionInput" type="text" value="profiles" placeholder="اسم المجموعة (profiles أو files)" style="min-width:140px;" />
-            <input id="searchFileFolder" type="text" placeholder="فلترة باسم المجلد أو المالك" />
-            <select id="filterFileStatus">
-              <option value="all">كل الحالات</option>
-              <option value="active">مفعّل</option>
-              <option value="disabled">موقوف</option>
-            </select>
-            <button id="refreshFilesBtn" class="btn-primary">تحديث الملفات</button>
-            <button id="enableFilteredFilesBtn" class="btn-ok">تفعيل المفلتر</button>
-            <button id="disableFilteredFilesBtn" class="btn-warn">إيقاف المفلتر</button>
-          </div>
-        </div>
-        <div id="filesMsg" class="msg"></div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>المعرّف</th>
-                <th>الاسم / المجلد</th>
-                <th>المالك (ownerId)</th>
-                <th>الحالة</th>
-                <th>إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="filesTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h3 style="margin:0;">ملفات مجلد Firebase Storage</h3>
-            <small id="storageBucketLabel" style="color:var(--muted);">Bucket: wadiaa-files-bbc17.firebasestorage.app</small>
-          </div>
-          <div class="row">
-            <input id="storageFolderInput" type="text" value="" placeholder="اتركه فارغاً للجذر أو اكتب files" />
-            <button id="storageRootBtn">الجذر (/)</button>
-            <button id="storageUpBtn" class="btn-primary">مجلد أعلى</button>
-            <button id="refreshStorageBtn" class="btn-primary">جلب الملفات</button>
-          </div>
-        </div>
-        <div id="storageMsg" class="msg"></div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>النوع</th>
-                <th>الاسم / المسار</th>
-                <th>الحجم</th>
-                <th>النوع (MIME)</th>
-                <th>آخر تحديث</th>
-                <th>رابط</th>
-              </tr>
-            </thead>
-            <tbody id="storageTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h3 style="margin:0;">سجل التدقيق (آخر 25 عملية)</h3>
-            <small style="color:var(--muted);">يُحدَّث تلقائياً بعد كل عملية تعليق أو تفعيل.</small>
-          </div>
-          <button id="refreshAuditBtn" class="btn-primary">تحديث السجل</button>
-        </div>
-        <div id="auditMsg" class="msg"></div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>الوقت</th>
-                <th>المنفّذ</th>
-                <th>الإجراء</th>
-                <th>النطاق</th>
-                <th>العدد</th>
-                <th>الهدف</th>
-                <th>السبب</th>
-              </tr>
-            </thead>
-            <tbody id="auditTableBody"></tbody>
-          </table>
-        </div>
-      </div>
     </section>
   </div>
 
@@ -247,12 +213,9 @@
       getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, doc, updateDoc, addDoc,
-      writeBatch, serverTimestamp, query, orderBy, limit
+      getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc,
+      writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-    import {
-      getStorage, ref, listAll, getDownloadURL, getMetadata
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCIUnZakFSFIBM9AG_vW2gRBOKt8nzgKCs",
@@ -270,34 +233,22 @@
       : initializeApp(firebaseConfig, APP_NAME);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const storage = getStorage(app);
 
     const loginCard = document.getElementById("loginCard");
     const dashboard = document.getElementById("dashboard");
     const loginForm = document.getElementById("loginForm");
     const loginMsg = document.getElementById("loginMsg");
     const dashMsg = document.getElementById("dashMsg");
-    const filesMsg = document.getElementById("filesMsg");
-    const cardsCollectionSelect = document.getElementById("cardsCollectionSelect");
-    const filesCollectionInput = document.getElementById("filesCollectionInput");
-    const filesCollectionLabel = document.getElementById("filesCollectionLabel");
-    const storageMsg = document.getElementById("storageMsg");
-    const auditMsg = document.getElementById("auditMsg");
     const adminIdentity = document.getElementById("adminIdentity");
+    const cardsCollectionSelect = document.getElementById("cardsCollectionSelect");
     const tbody = document.getElementById("cardsTableBody");
-    const filesBody = document.getElementById("filesTableBody");
-    const storageBody = document.getElementById("storageTableBody");
-    const storageFolderInput = document.getElementById("storageFolderInput");
-    const auditBody = document.getElementById("auditTableBody");
     const pageInfo = document.getElementById("pageInfo");
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
     const pageSizeSelect = document.getElementById("pageSizeSelect");
 
     let allCards = [];
-    let allFiles = [];
     let activeCardsCollection = "profiles";
-    let activeFilesCollection = "profiles";
     let currentPage = 1;
 
     function escapeHtml(value) {
@@ -309,334 +260,86 @@
         .replaceAll("'", "&#39;");
     }
 
-    function formatBytes(bytes) {
-      const n = Number(bytes || 0);
-      if (n < 1024) return `${n} B`;
-      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    function normalizeText(value) {
+      return String(value ?? "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getStudentFullName(c) {
+      const combined = `${c.firstName || ""} ${c.lastName || ""}`.trim();
+      return combined || c.fullName || c.name || "بدون اسم";
     }
 
     function isSuspended(data) {
       return data.subscriptionSuspended === true
         || data.accountStatus === "suspended_annual_subscription"
-        || data.emailActivationLocked === true;
+        || data.emailActivationLocked === true
+        || data.enabled === false
+        || data.isActive === false
+        || data.status === "disabled"
+        || data.status === "suspended";
     }
 
-    function isFileEnabled(data) {
-      if (isSuspended(data)) return false;
-      if (typeof data.enabled === "boolean") return data.enabled;
-      if (typeof data.isActive === "boolean") return data.isActive;
-      return data.status !== "disabled" && data.status !== "suspended";
+    function getSchoolKey(c) {
+      return String(c.schoolName || c.schoolNum || "").trim();
     }
 
-    function formatTimestamp(ts) {
-      if (!ts) return "-";
-      const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
-      if (Number.isNaN(date.getTime())) return "-";
-      return date.toLocaleString("ar-DZ", { dateStyle: "short", timeStyle: "short" });
-    }
+    async function isApprovedWadiaaAdmin(user) {
+      if (!user) return false;
+      const emailLower = String(user.email || "").toLowerCase().trim();
+      const hasAdminTag = /wadiaa[-_]?admin/.test(emailLower);
 
-    function getFilteredFiles() {
-      const filterText = document.getElementById("searchFileFolder").value.trim().toLowerCase();
-      const filterStatus = document.getElementById("filterFileStatus").value;
-      return allFiles.filter((f) => {
-        const label = String(f.storageFolder || f.folder || f.folderName || f.name || f.path || f.id || "").toLowerCase();
-        const owner = String(f.ownerId || f.uid || f.userId || "").toLowerCase();
-        const textMatch = !filterText || label.includes(filterText) || owner.includes(filterText);
-        const enabled = isFileEnabled(f);
-        const statusMatch = filterStatus === "all"
-          || (filterStatus === "active" && enabled)
-          || (filterStatus === "disabled" && !enabled);
-        return textMatch && statusMatch;
-      });
-    }
-
-    async function loadFirestoreFiles(autoFallback = true) {
-      const requested = (filesCollectionInput.value || "profiles").trim() || "profiles";
-      const candidates = autoFallback && requested === "profiles"
-        ? ["profiles", "files", "wadiaa_files", "folders"]
-        : [requested];
-
-      filesMsg.textContent = `جاري جلب ملفات ومجلدات (${requested}) من Firestore...`;
-      let lastErr = null;
-
-      for (const colName of candidates) {
+      const docIds = [user.uid, emailLower].filter(Boolean);
+      for (const id of docIds) {
         try {
-          const snap = await getDocs(collection(db, colName));
-          if (snap.size > 0 || colName === candidates[candidates.length - 1]) {
-            activeFilesCollection = colName;
-            filesCollectionInput.value = colName;
-            filesCollectionLabel.innerHTML = `المجموعة النشطة: <code>${escapeHtml(colName)}</code>`;
-            allFiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderFilesTable();
-            filesMsg.textContent = `تم تحميل ${allFiles.length} عنصر من مجموعة ${colName}.`;
-            return;
+          const snap = await getDoc(doc(db, "admins", id));
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            if (data.active === false) return false;
+            return true;
           }
-        } catch (err) {
-          lastErr = err;
-        }
+        } catch (_) {}
       }
 
-      allFiles = [];
-      renderFilesTable();
-      filesMsg.textContent = lastErr
-        ? `تعذر جلب مجموعة ${requested} [${lastErr.code || "error"}]: ${lastErr.message}`
-        : `المجموعة ${requested} فارغة (0 عنصر).`;
-    }
-
-    function renderFilesTable() {
-      const filtered = getFilteredFiles();
-      filesBody.innerHTML = "";
-      filtered.forEach((f, idx) => {
-        const enabled = isFileEnabled(f);
-        const name = f.storageFolder || f.folder || f.folderName || f.name || f.path || f.id;
-        const owner = f.ownerId || f.uid || f.userId || "-";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td><code>${escapeHtml(f.id)}</code></td>
-          <td><code>${escapeHtml(name)}</code></td>
-          <td><code>${escapeHtml(owner)}</code></td>
-          <td><span class="badge ${enabled ? "badge-ok" : "badge-bad"}">${enabled ? "مفعّل" : "موقوف"}</span></td>
-          <td>
-            <button class="${enabled ? "btn-warn" : "btn-ok"}" data-id="${escapeHtml(f.id)}" data-enable="${!enabled}">
-              ${enabled ? "إيقاف" : "تفعيل"}
-            </button>
-          </td>
-        `;
-        tr.querySelector("button").addEventListener("click", async (e) => {
-          const btn = e.currentTarget;
-          const id = btn.dataset.id;
-          const nextEnabled = btn.dataset.enable === "true";
-          btn.disabled = true;
-          try {
-            const patch = activeFilesCollection === "profiles"
-              ? {
-                  enabled: nextEnabled,
-                  isActive: nextEnabled,
-                  status: nextEnabled ? "active" : "disabled",
-                  subscriptionSuspended: !nextEnabled,
-                  accountStatus: nextEnabled ? "active" : "suspended_annual_subscription",
-                  updatedAt: serverTimestamp()
-                }
-              : {
-                  enabled: nextEnabled,
-                  isActive: nextEnabled,
-                  status: nextEnabled ? "active" : "disabled",
-                  updatedAt: serverTimestamp()
-                };
-            await updateDoc(doc(db, activeFilesCollection, id), patch);
-            await writeAuditLog({
-              action: nextEnabled ? "activate" : "suspend",
-              scope: "file_folder",
-              targetCount: 1,
-              reason: nextEnabled ? "تفعيل ملف/مجلد" : "إيقاف ملف/مجلد",
-              cardId: `${activeFilesCollection}/${id}`
-            });
-            await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
-          } catch (err) {
-            filesMsg.textContent = "خطأ أثناء تحديث الملف/المجلد: " + err.message;
-          } finally {
-            btn.disabled = false;
-          }
-        });
-        filesBody.appendChild(tr);
-      });
-    }
-
-    async function setFilteredFilesEnabled(nextEnabled) {
-      const targets = getFilteredFiles();
-      if (!targets.length) {
-        filesMsg.textContent = "لا توجد عناصر مطابقة للفلتر.";
-        return;
-      }
-      if (!confirm(`تأكيد ${nextEnabled ? "تفعيل" : "إيقاف"} ${targets.length} عنصر من ${activeFilesCollection}؟`)) return;
-
-      const chunkSize = 400;
-      for (let i = 0; i < targets.length; i += chunkSize) {
-        const batch = writeBatch(db);
-        for (const f of targets.slice(i, i + chunkSize)) {
-          const patch = activeFilesCollection === "profiles"
-            ? {
-                enabled: nextEnabled,
-                isActive: nextEnabled,
-                status: nextEnabled ? "active" : "disabled",
-                subscriptionSuspended: !nextEnabled,
-                accountStatus: nextEnabled ? "active" : "suspended_annual_subscription",
-                updatedAt: serverTimestamp()
-              }
-            : {
-                enabled: nextEnabled,
-                isActive: nextEnabled,
-                status: nextEnabled ? "active" : "disabled",
-                updatedAt: serverTimestamp()
-              };
-          batch.update(doc(db, activeFilesCollection, f.id), patch);
-        }
-        await batch.commit();
-      }
-      await writeAuditLog({
-        action: nextEnabled ? "activate" : "suspend",
-        scope: "file_folder_batch",
-        targetCount: targets.length,
-        reason: nextEnabled ? "تفعيل جماعي للملفات/المجلدات" : "إيقاف جماعي للملفات/المجلدات",
-        sampleCardIds: targets.slice(0, 20).map((t) => `${activeFilesCollection}/${t.id}`)
-      });
-      await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
-    }
-
-    async function loadStorageFolder(folderPath = "") {
-      const cleanPath = String(folderPath || "").trim().replace(/^\/+|\/+$/g, "");
-      const folderRef = cleanPath ? ref(storage, cleanPath) : ref(storage);
-      const res = await listAll(folderRef);
-
-      const files = await Promise.all(
-        res.items.map(async (itemRef) => {
-          try {
-            const [url, meta] = await Promise.all([
-              getDownloadURL(itemRef),
-              getMetadata(itemRef)
-            ]);
-            return {
-              type: "file",
-              name: itemRef.name,
-              fullPath: itemRef.fullPath,
-              size: meta.size,
-              contentType: meta.contentType || "-",
-              updated: meta.updated || "",
-              url
-            };
-          } catch {
-            return {
-              type: "file",
-              name: itemRef.name,
-              fullPath: itemRef.fullPath,
-              size: 0,
-              contentType: "-",
-              updated: "",
-              url: ""
-            };
-          }
-        })
-      );
-
-      const prefixes = res.prefixes.map((p) => ({
-        type: "folder",
-        name: p.name,
-        fullPath: p.fullPath
-      }));
-
-      return { path: cleanPath, files, prefixes };
-    }
-
-    async function refreshStorageView() {
-      const folderPath = storageFolderInput.value.trim().replace(/^\/+|\/+$/g, "");
-      storageFolderInput.value = folderPath;
-      storageMsg.textContent = `جاري جلب محتوى المسار (${folderPath || "/"}) من Storage...`;
-      storageBody.innerHTML = "";
       try {
-        const { path, files, prefixes } = await loadStorageFolder(folderPath);
-        let rowNum = 0;
-
-        for (const dir of prefixes) {
-          rowNum++;
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${rowNum}</td>
-            <td><span class="badge badge-ok">مجلد</span></td>
-            <td><code>${escapeHtml(dir.fullPath)}</code></td>
-            <td>-</td>
-            <td>folder</td>
-            <td>-</td>
-            <td><button type="button" class="btn-primary" data-open-folder="${escapeHtml(dir.fullPath)}">فتح</button></td>
-          `;
-          tr.querySelector("button").addEventListener("click", (e) => {
-            storageFolderInput.value = e.currentTarget.dataset.openFolder;
-            refreshStorageView();
-          });
-          storageBody.appendChild(tr);
+        const allAdminsSnap = await getDocs(collection(db, "admins"));
+        for (const d of allAdminsSnap.docs) {
+          const data = d.data() || {};
+          const docEmail = String(data.email || d.id || "").toLowerCase().trim();
+          if (docEmail && docEmail === emailLower && data.active !== false) {
+            return true;
+          }
         }
+      } catch (_) {}
 
-        for (const f of files) {
-          rowNum++;
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${rowNum}</td>
-            <td><span class="badge badge-bad">ملف</span></td>
-            <td><code>${escapeHtml(f.fullPath)}</code></td>
-            <td>${escapeHtml(formatBytes(f.size))}</td>
-            <td>${escapeHtml(f.contentType)}</td>
-            <td>${escapeHtml(formatTimestamp(f.updated))}</td>
-            <td>${f.url ? `<a class="link" href="${escapeHtml(f.url)}" target="_blank" rel="noopener">فتح / تنزيل</a>` : "-"}</td>
-          `;
-          storageBody.appendChild(tr);
-        }
-
-        storageMsg.textContent = `المسار (${path || "/"}): ${prefixes.length} مجلد فرعي و ${files.length} ملف.`;
-      } catch (err) {
-        const code = err?.code || "error";
-        const hint = code === "storage/unknown"
-          ? " — تأكد من تفعيل Cloud Storage ونشر قواعده في مشروع wadiaa-files-bbc17 (ملاحظة: تطبيق Wadiaa Files يخزّن المجلدات حالياً في Firestore > profiles)."
-          : "";
-        storageMsg.textContent = `تعذر جلب ملفات Storage [${code}] (bucket: ${storage.app.options.storageBucket}): ${err.message}${hint}`;
-      }
+      return hasAdminTag && user.emailVerified === true;
     }
 
-    async function writeAuditLog({ action, scope, targetCount, reason, cardId = null, sampleCardIds = [] }) {
+    async function writeAuditLog({ action, scope, targetCount, reason, targetLabel = "" }) {
       const currentUser = auth.currentUser;
-      await addDoc(collection(db, "audit_logs"), {
-        action,
-        scope,
-        targetCount,
-        cardId,
-        sampleCardIds,
-        reason: reason || "",
-        adminUid: currentUser?.uid || "",
-        adminEmail: currentUser?.email || "",
-        createdAt: serverTimestamp()
-      });
-    }
-
-    async function loadAuditLogs() {
-      auditMsg.textContent = "جاري تحميل سجل التدقيق...";
       try {
-        const q = query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(25));
-        const snap = await getDocs(q);
-        auditBody.innerHTML = "";
-        snap.docs.forEach((d, idx) => {
-          const log = d.data();
-          const isSuspAction = log.action === "suspend";
-          const targetLabel = log.cardId
-            ? log.cardId
-            : (Array.isArray(log.sampleCardIds) && log.sampleCardIds.length
-                ? `${log.sampleCardIds.slice(0, 3).join(", ")}${log.sampleCardIds.length > 3 ? " ..." : ""}`
-                : "-");
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(formatTimestamp(log.createdAt))}</td>
-            <td>${escapeHtml(log.adminEmail || log.adminUid || "-")}</td>
-            <td><span class="badge ${isSuspAction ? "badge-bad" : "badge-ok"}">${isSuspAction ? "تعليق" : "تفعيل"}</span></td>
-            <td>${escapeHtml(log.scope || "-")}</td>
-            <td>${escapeHtml(log.targetCount ?? 0)}</td>
-            <td><code>${escapeHtml(targetLabel)}</code></td>
-            <td>${escapeHtml(log.reason || "-")}</td>
-          `;
-          auditBody.appendChild(tr);
+        await addDoc(collection(db, "audit_logs"), {
+          action,
+          scope,
+          targetCount,
+          targetLabel,
+          reason: reason || "",
+          adminUid: currentUser?.uid || "",
+          adminEmail: currentUser?.email || "",
+          createdAt: serverTimestamp()
         });
-        auditMsg.textContent = `تم عرض ${snap.size} عملية من سجل التدقيق.`;
-      } catch (err) {
-        auditMsg.textContent = `تعذر تحميل سجل التدقيق [${err.code || "error"}]: ${err.message}`;
-      }
-    }
-
-    async function verifyAdminAccess(user) {
-      return Boolean(user);
+      } catch (_) {}
     }
 
     async function loadCards() {
       const selected = cardsCollectionSelect.value || "profiles";
-      dashMsg.textContent = `جاري الاتصال بـ Firestore (wadiaa-files-bbc17) وجلب ${selected}...`;
+      dashMsg.textContent = `جاري تحميل البيانات من ${selected}...`;
       try {
         let snap = await getDocs(collection(db, selected));
         activeCardsCollection = selected;
@@ -652,52 +355,57 @@
         currentPage = 1;
         renderStats();
         renderTable();
-        dashMsg.textContent = `متصل بـ ${app.options.projectId} — تم تحميل ${allCards.length} بطاقة من ${activeCardsCollection}.`;
+        dashMsg.textContent = `تم تحميل ${allCards.length} تلميذ من ${activeCardsCollection}.`;
       } catch (err) {
-        console.error("loadCards error:", err);
         allCards = [];
         renderStats();
         renderTable();
-        dashMsg.textContent = `خطأ في جلب ${selected} [${err.code || "unknown"}]: ${err.message}`;
+        dashMsg.textContent = `خطأ في التحميل [${err.code || "error"}]: ${err.message}`;
       }
     }
 
     function renderStats() {
-      const schools = new Set(allCards.map((c) => String(c.schoolNum || "").trim()).filter(Boolean));
-      const suspendedCount = allCards.filter(isSuspended).length;
-      document.getElementById("statTotal").textContent = allCards.length;
+      const schools = new Set(allCards.map(getSchoolKey).filter(Boolean));
       document.getElementById("statSchools").textContent = schools.size;
-      document.getElementById("statSuspended").textContent = suspendedCount;
-      document.getElementById("statActive").textContent = allCards.length - suspendedCount;
+      document.getElementById("statTotal").textContent = allCards.length;
     }
 
     function getFilteredCards() {
-      const school = document.getElementById("searchSchool").value.trim().toLowerCase();
-      const pin = document.getElementById("searchPin").value.trim().toLowerCase();
+      const nameQuery = normalizeText(document.getElementById("searchFullName").value);
+      const school = normalizeText(document.getElementById("searchSchool").value);
+      const pin = normalizeText(document.getElementById("searchPin").value);
       const student = document.getElementById("searchStudent").value.trim();
       const status = document.getElementById("filterStatus").value;
 
       return allCards.filter((c) => {
-        const sMatch = !school || String(c.schoolNum || "").toLowerCase().includes(school);
-        const pMatch = !pin || String(c.teacherPin || "").toLowerCase().includes(pin);
-        const stMatch = !student || String(c.studentNumber ?? "") === student;
+        const fullNameNorm = normalizeText(getStudentFullName(c));
+        const nameMatch = !nameQuery || fullNameNorm.includes(nameQuery);
+
+        const schoolNumNorm = normalizeText(c.schoolNum);
+        const schoolNameNorm = normalizeText(c.schoolName);
+        const schoolMatch = !school || schoolNumNorm.includes(school) || schoolNameNorm.includes(school);
+
+        const pinMatch = !pin || normalizeText(c.teacherPin).includes(pin);
+        const studentMatch = !student || String(c.studentNumber ?? "") === student;
+
         const susp = isSuspended(c);
-        const statusMatch = status === "all" || (status === "suspended" && susp) || (status === "active" && !susp);
-        return sMatch && pMatch && stMatch && statusMatch;
+        const statusMatch = status === "all"
+          || (status === "suspended" && susp)
+          || (status === "active" && !susp);
+
+        return nameMatch && schoolMatch && pinMatch && studentMatch && statusMatch;
       });
     }
 
-    async function setCardStatus(cardId, suspend) {
-      const reason = document.getElementById("reasonInput").value.trim();
-      const finalReason = suspend ? (reason || "تعليق اشتراك سنوي (مراجعة يدوية)") : (reason || "");
-      const payload = suspend
+    function buildStatusPatch(suspend, reason) {
+      return suspend
         ? {
             subscriptionSuspended: true,
             accountStatus: "suspended_annual_subscription",
             enabled: false,
             isActive: false,
             status: "suspended",
-            suspensionReason: finalReason,
+            suspensionReason: reason,
             suspendedAt: serverTimestamp()
           }
         : {
@@ -706,59 +414,45 @@
             enabled: true,
             isActive: true,
             status: "active",
-            suspensionReason: finalReason
+            suspensionReason: reason
           };
-      await updateDoc(doc(db, activeCardsCollection, cardId), payload);
+    }
+
+    async function setCardStatus(card, suspend) {
+      const reasonInput = document.getElementById("reasonInput").value.trim();
+      const finalReason = suspend ? (reasonInput || "تعليق اشتراك سنوي") : reasonInput;
+      await updateDoc(doc(db, activeCardsCollection, card.id), buildStatusPatch(suspend, finalReason));
       await writeAuditLog({
         action: suspend ? "suspend" : "activate",
         scope: "single",
         targetCount: 1,
         reason: finalReason,
-        cardId: `${activeCardsCollection}/${cardId}`
+        targetLabel: getStudentFullName(card)
       });
     }
 
     async function applyBatchStatus(targets, suspend, label, scope, confirmPhrase = "") {
       if (!targets.length) {
-        dashMsg.textContent = "لا توجد بطاقات مطابقة للتنفيذ.";
+        dashMsg.textContent = "لا توجد عناصر مطابقة للتنفيذ.";
         return;
       }
-      if (!confirm(`تأكيد ${label} على ${targets.length} بطاقة؟`)) return;
-
+      if (!confirm(`تأكيد ${label} على ${targets.length} تلميذ؟`)) return;
       if (confirmPhrase) {
-        const typed = prompt(`تحذير خطير: هذا الإجراء سيؤثر على جميع البطاقات (${targets.length}).\nاكتب العبارة التالية للتأكيد: ${confirmPhrase}`);
+        const typed = prompt(`اكتب العبارة التالية للتأكيد: ${confirmPhrase}`);
         if (typed !== confirmPhrase) {
-          dashMsg.textContent = "تم إلغاء العملية لأن عبارة التأكيد غير مطابقة.";
+          dashMsg.textContent = "تم إلغاء العملية.";
           return;
         }
       }
 
-      const reason = document.getElementById("reasonInput").value.trim();
-      const finalReason = suspend ? (reason || "تعليق جماعي/كلي للاشتراك") : (reason || "");
+      const reasonInput = document.getElementById("reasonInput").value.trim();
+      const finalReason = suspend ? (reasonInput || "تعليق جماعي للاشتراك") : reasonInput;
       const chunkSize = 400;
+
       for (let i = 0; i < targets.length; i += chunkSize) {
         const batch = writeBatch(db);
         for (const item of targets.slice(i, i + chunkSize)) {
-          const refDoc = doc(db, activeCardsCollection, item.id);
-          batch.update(refDoc, suspend
-            ? {
-                subscriptionSuspended: true,
-                accountStatus: "suspended_annual_subscription",
-                enabled: false,
-                isActive: false,
-                status: "suspended",
-                suspensionReason: finalReason,
-                suspendedAt: serverTimestamp()
-              }
-            : {
-                subscriptionSuspended: false,
-                accountStatus: "active",
-                enabled: true,
-                isActive: true,
-                status: "active",
-                suspensionReason: finalReason
-              }
-          );
+          batch.update(doc(db, activeCardsCollection, item.id), buildStatusPatch(suspend, finalReason));
         }
         await batch.commit();
       }
@@ -768,11 +462,11 @@
         scope,
         targetCount: targets.length,
         reason: finalReason,
-        sampleCardIds: targets.slice(0, 20).map((t) => `${activeCardsCollection}/${t.id}`)
+        targetLabel: `${activeCardsCollection} (${targets.length})`
       });
 
-      await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
-      dashMsg.textContent = `تم تنفيذ ${label} على ${targets.length} بطاقة في ${activeCardsCollection} وتسجيل العملية في audit_logs.`;
+      await loadCards();
+      dashMsg.textContent = `تم تنفيذ ${label} على ${targets.length} تلميذ.`;
     }
 
     function renderTable() {
@@ -790,26 +484,25 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${start + idx + 1}</td>
-          <td><code>${escapeHtml(c.id)}</code></td>
-          <td>${escapeHtml(c.schoolNum ?? "-")}</td>
+          <td><strong>${escapeHtml(getStudentFullName(c))}</strong></td>
+          <td>${escapeHtml(c.schoolNum || c.schoolName || "-")}</td>
           <td>${escapeHtml(c.teacherPin ?? "-")}</td>
           <td>${escapeHtml(c.studentNumber ?? "-")}</td>
           <td><span class="badge ${susp ? "badge-bad" : "badge-ok"}">${susp ? "معلّق" : "نشط"}</span></td>
           <td>${escapeHtml(c.suspensionReason || "-")}</td>
           <td>
             <button class="${susp ? "btn-ok" : "btn-warn"}" data-id="${escapeHtml(c.id)}" data-suspend="${!susp}">
-              ${susp ? "تفعيل" : "تعليق"}
+              ${susp ? "تفعيل" : "إيقاف"}
             </button>
           </td>
         `;
         tr.querySelector("button").addEventListener("click", async (e) => {
           const btn = e.currentTarget;
-          const id = btn.dataset.id;
           const nextSuspend = btn.dataset.suspend === "true";
           btn.disabled = true;
           try {
-            await setCardStatus(id, nextSuspend);
-            await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
+            await setCardStatus(c, nextSuspend);
+            await loadCards();
           } catch (err) {
             dashMsg.textContent = "خطأ أثناء التحديث: " + err.message;
           } finally {
@@ -819,38 +512,55 @@
         tbody.appendChild(tr);
       });
 
-      pageInfo.textContent = `عرض ${rows.length} من ${filtered.length} بطاقة — صفحة ${currentPage} من ${totalPages}`;
+      pageInfo.textContent = `عرض ${rows.length} من ${filtered.length} — صفحة ${currentPage} من ${totalPages}`;
       prevPageBtn.disabled = currentPage <= 1;
       nextPageBtn.disabled = currentPage >= totalPages;
     }
 
     function exportCsv() {
       const rows = getFilteredCards();
-      const headers = ["id", "schoolNum", "teacherPin", "studentNumber", "status", "suspensionReason"];
-      const escape = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+      const headers = ["fullName", "schoolNum", "schoolName", "teacherPin", "studentNumber", "status", "suspensionReason"];
+      const esc = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
       const lines = [
         headers.join(","),
         ...rows.map((c) => [
-          c.id,
+          getStudentFullName(c),
           c.schoolNum ?? "",
+          c.schoolName ?? "",
           c.teacherPin ?? "",
           c.studentNumber ?? "",
           isSuspended(c) ? "suspended" : "active",
           c.suspensionReason ?? ""
-        ].map(escape).join(","))
+        ].map(esc).join(","))
       ];
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `wadiaa-cards-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `wadiaa-students-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
+    function getQuickGroupTargets() {
+      const school = normalizeText(document.getElementById("quickSchoolInput").value);
+      const pin = normalizeText(document.getElementById("quickPinInput").value);
+      return allCards.filter((c) => {
+        const sOk = !school || normalizeText(c.schoolNum).includes(school) || normalizeText(c.schoolName).includes(school);
+        const pOk = !pin || normalizeText(c.teacherPin).includes(pin);
+        return sOk && pOk;
+      });
+    }
+
+    function getSchoolBulkTargets() {
+      const school = normalizeText(document.getElementById("schoolBulkInput").value);
+      if (!school) return [];
+      return allCards.filter((c) => normalizeText(c.schoolNum) === school || normalizeText(c.schoolName) === school);
+    }
+
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      loginMsg.textContent = "جاري التحقق...";
+      loginMsg.textContent = "جاري التحقق من اعتماد الحساب...";
       try {
         await signInWithEmailAndPassword(
           auth,
@@ -868,68 +578,69 @@
         loginCard.classList.remove("hidden");
         return;
       }
-      const allowed = await verifyAdminAccess(user);
+      const allowed = await isApprovedWadiaaAdmin(user);
       if (!allowed) {
-        loginMsg.textContent = "تعذر التحقق من الجلسة.";
+        loginMsg.textContent = "هذا الإيميل غير معتمد من مجلد admins (وداعة أدمن).";
         await signOut(auth);
         return;
       }
       loginCard.classList.add("hidden");
       dashboard.classList.remove("hidden");
-      adminIdentity.textContent = `المسؤول: ${user.email || user.uid}`;
-      await Promise.allSettled([loadCards(), loadFirestoreFiles(true), loadAuditLogs(), refreshStorageView()]);
+      adminIdentity.textContent = `المسؤول المعتمد: ${user.email || user.uid}`;
+      await loadCards();
     });
 
-    cardsCollectionSelect.addEventListener("change", () => loadCards());
-
-    ["searchSchool", "searchPin", "searchStudent", "filterStatus"].forEach((id) => {
+    ["searchFullName", "searchSchool", "searchPin", "searchStudent", "filterStatus"].forEach((id) => {
       const el = document.getElementById(id);
       const handler = () => { currentPage = 1; renderTable(); };
       el.addEventListener("input", handler);
       el.addEventListener("change", handler);
     });
 
-    ["searchFileFolder", "filterFileStatus"].forEach((id) => {
-      const el = document.getElementById(id);
-      el.addEventListener("input", renderFilesTable);
-      el.addEventListener("change", renderFilesTable);
+    document.getElementById("clearNameBtn").addEventListener("click", () => {
+      document.getElementById("searchFullName").value = "";
+      currentPage = 1;
+      renderTable();
     });
 
-    pageSizeSelect.addEventListener("change", () => { currentPage = 1; renderTable(); });
-    prevPageBtn.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderTable(); } });
-    nextPageBtn.addEventListener("click", () => { currentPage++; renderTable(); });
+    document.getElementById("applyQuickGroupBtn").addEventListener("click", () => {
+      document.getElementById("searchSchool").value = document.getElementById("quickSchoolInput").value.trim();
+      document.getElementById("searchPin").value = document.getElementById("quickPinInput").value.trim();
+      currentPage = 1;
+      renderTable();
+    });
+
+    document.getElementById("suspendQuickGroupBtn").addEventListener("click", () => applyBatchStatus(getQuickGroupTargets(), true, "إيقاف المجموعة", "school_pin"));
+    document.getElementById("activateQuickGroupBtn").addEventListener("click", () => applyBatchStatus(getQuickGroupTargets(), false, "تفعيل المجموعة", "school_pin"));
+
+    document.getElementById("suspendSchoolAllBtn").addEventListener("click", () => applyBatchStatus(getSchoolBulkTargets(), true, "إيقاف كل تلاميذ المدرسة", "school_all"));
+    document.getElementById("activateSchoolAllBtn").addEventListener("click", () => applyBatchStatus(getSchoolBulkTargets(), false, "تفعيل كل تلاميذ المدرسة", "school_all"));
 
     document.getElementById("clearFiltersBtn").addEventListener("click", () => {
-      document.getElementById("searchSchool").value = "";
-      document.getElementById("searchPin").value = "";
-      document.getElementById("searchStudent").value = "";
+      ["searchFullName", "searchSchool", "searchPin", "searchStudent", "quickSchoolInput", "quickPinInput", "schoolBulkInput"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
       document.getElementById("filterStatus").value = "all";
       currentPage = 1;
       renderTable();
     });
 
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("refreshBtn").addEventListener("click", () => Promise.allSettled([loadCards(), loadFirestoreFiles(false), loadAuditLogs(), refreshStorageView()]));
-    document.getElementById("refreshFilesBtn").addEventListener("click", () => loadFirestoreFiles(false));
-    document.getElementById("enableFilteredFilesBtn").addEventListener("click", () => setFilteredFilesEnabled(true));
-    document.getElementById("disableFilteredFilesBtn").addEventListener("click", () => setFilteredFilesEnabled(false));
-    document.getElementById("storageRootBtn").addEventListener("click", () => {
-      storageFolderInput.value = "";
-      refreshStorageView();
-    });
-    document.getElementById("refreshStorageBtn").addEventListener("click", refreshStorageView);
-    document.getElementById("storageUpBtn").addEventListener("click", () => {
-      const parts = storageFolderInput.value.trim().split("/").filter(Boolean);
-      parts.pop();
-      storageFolderInput.value = parts.join("/");
-      refreshStorageView();
-    });
-    document.getElementById("refreshAuditBtn").addEventListener("click", loadAuditLogs);
+    cardsCollectionSelect.addEventListener("change", loadCards);
+    pageSizeSelect.addEventListener("change", () => { currentPage = 1; renderTable(); });
+    prevPageBtn.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderTable(); } });
+    nextPageBtn.addEventListener("click", () => { currentPage++; renderTable(); });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadCards);
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-    document.getElementById("suspendGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), true, "التعليق الجماعي", "group"));
-    document.getElementById("activateGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), false, "التفعيل الجماعي", "group"));
-    document.getElementById("suspendAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "التعليق الكلي", "all", "تعليق الكل"));
-    document.getElementById("activateAllBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "التفعيل الكلي", "all", "تفعيل الكل"));
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+    document.getElementById("suspendGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), true, "تعليق المجموعة", "group"));
+    document.getElementById("activateGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), false, "تفعيل مجموعة مطابقة", "group"));
+    document.getElementById("disableAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "تعطيل الكل", "all", "تعطيل الكل"));
+    document.getElementById("suspendAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "إيقاف كل المدارس", "all", "إيقاف كل المدارس"));
+    document.getElementById("suspendAllAltBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "تعليق الكل", "all", "تعليق الكل"));
+    document.getElementById("activateAllBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "تفعيل كل المدارس", "all", "تفعيل كل المدارس"));
+    document.getElementById("activateAllAltBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "تفعيل الكل", "all", "تفعيل الكل"));
   </script>
 </body>
 </html>
