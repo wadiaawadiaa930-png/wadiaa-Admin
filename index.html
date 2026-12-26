@@ -281,7 +281,7 @@
         });
         auditMsg.textContent = `تم عرض ${snap.size} عملية من سجل التدقيق.`;
       } catch (err) {
-        auditMsg.textContent = "تعذر تحميل سجل التدقيق: " + err.message;
+        auditMsg.textContent = `تعذر تحميل سجل التدقيق [${err.code || "error"}]: ${err.message}`;
       }
     }
 
@@ -291,13 +291,21 @@
     }
 
     async function loadCards() {
-      dashMsg.textContent = "جاري تحميل البطاقات...";
-      const snap = await getDocs(collection(db, "parent_cards"));
-      allCards = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      currentPage = 1;
-      renderStats();
-      renderTable();
-      dashMsg.textContent = `تم تحميل ${allCards.length} بطاقة.`;
+      dashMsg.textContent = "جاري الاتصال بـ Firestore (wadiaa-167ee) وجلب parent_cards...";
+      try {
+        const snap = await getDocs(collection(db, "parent_cards"));
+        allCards = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        currentPage = 1;
+        renderStats();
+        renderTable();
+        dashMsg.textContent = `متصل بـ ${app.options.projectId} — تم تحميل ${allCards.length} بطاقة من parent_cards.`;
+      } catch (err) {
+        console.error("loadCards error:", err);
+        allCards = [];
+        renderStats();
+        renderTable();
+        dashMsg.textContent = `خطأ في جلب parent_cards [${err.code || "unknown"}]: ${err.message}`;
+      }
     }
 
     function renderStats() {
