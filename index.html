@@ -51,11 +51,10 @@
 </head>
 <body>
   <div class="container">
-    <!-- تسجيل دخول الأدمن -->
     <section id="loginCard" class="card">
       <h2 style="margin:0 0 8px;">دخول Wadiaa Admin</h2>
       <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
-        سجّل الدخول بأي حساب مسجّل في Firebase Authentication.
+        سجّل الدخول بحساب مسجّل في Firebase Authentication لمشروع <code>wadiaa-files-bbc17</code>.
       </p>
       <form id="loginForm" class="row">
         <input id="emailInput" type="email" placeholder="البريد الإلكتروني" required />
@@ -65,7 +64,6 @@
       <div id="loginMsg" class="msg"></div>
     </section>
 
-    <!-- لوحة التحكم -->
     <section id="dashboard" class="hidden">
       <div class="card row" style="justify-content:space-between;">
         <div>
@@ -79,7 +77,6 @@
         </div>
       </div>
 
-      <!-- الإحصائيات -->
       <div class="grid-4" style="margin-bottom:16px;">
         <div class="stat"><div style="color:var(--muted);">إجمالي التلاميذ / البطاقات</div><div id="statTotal" class="num">0</div></div>
         <div class="stat"><div style="color:var(--muted);">عدد المدارس</div><div id="statSchools" class="num">0</div></div>
@@ -87,7 +84,6 @@
         <div class="stat"><div style="color:var(--muted);">حسابات معلّقة</div><div id="statSuspended" class="num" style="color:var(--bad);">0</div></div>
       </div>
 
-      <!-- البحث والفلترة والتحكم -->
       <div class="card">
         <div class="row">
           <input id="searchSchool" type="text" placeholder="رقم المدرسة (schoolNum)" />
@@ -142,7 +138,6 @@
         </div>
       </div>
 
-      <!-- إدارة ملفات ومجلدات Wadiaa Files (Firestore) -->
       <div class="card">
         <div class="row" style="justify-content:space-between;">
           <div>
@@ -180,12 +175,11 @@
         </div>
       </div>
 
-      <!-- ملفات مجلد Firebase Storage -->
       <div class="card">
         <div class="row" style="justify-content:space-between;">
           <div>
             <h3 style="margin:0;">ملفات مجلد Firebase Storage</h3>
-            <small id="storageBucketLabel" style="color:var(--muted);">Bucket: wadiaa-167ee.firebasestorage.app</small>
+            <small id="storageBucketLabel" style="color:var(--muted);">Bucket: wadiaa-files-bbc17.firebasestorage.app</small>
           </div>
           <div class="row">
             <input id="storageFolderInput" type="text" value="" placeholder="اتركه فارغاً للجذر أو اكتب students" />
@@ -213,7 +207,6 @@
         </div>
       </div>
 
-      <!-- سجل التدقيق (آخر 25 عملية) -->
       <div class="card">
         <div class="row" style="justify-content:space-between;">
           <div>
@@ -258,13 +251,13 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyACScLnRiLJoJlIYKP5txEeehifcWXMyo4",
-      authDomain: "wadiaa-167ee.firebaseapp.com",
-      projectId: "wadiaa-167ee",
-      storageBucket: "wadiaa-167ee.firebasestorage.app",
-      messagingSenderId: "890419179511",
-      appId: "1:890419179511:web:1aa59774007e4b6da748f2",
-      measurementId: "G-G5DM71B7WK"
+      apiKey: "AIzaSyCIUnZakFSFIBM9AG_vW2gRBOKt8nzgKCs",
+      authDomain: "wadiaa-files-bbc17.firebaseapp.com",
+      projectId: "wadiaa-files-bbc17",
+      storageBucket: "wadiaa-files-bbc17.firebasestorage.app",
+      messagingSenderId: "15359736142",
+      appId: "1:15359736142:web:f154bc0cf90391819d861f",
+      measurementId: "G-JP83NJ1CK3"
     };
 
     const APP_NAME = "wadiaa-admin-app";
@@ -610,7 +603,7 @@
     }
 
     async function loadCards() {
-      dashMsg.textContent = "جاري الاتصال بـ Firestore (wadiaa-167ee) وجلب parent_cards...";
+      dashMsg.textContent = "جاري الاتصال بـ Firestore (wadiaa-files-bbc17) وجلب parent_cards...";
       try {
         const snap = await getDocs(collection(db, "parent_cards"));
         allCards = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
