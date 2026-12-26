@@ -148,7 +148,7 @@
       getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, doc, getDoc, updateDoc, writeBatch, serverTimestamp
+      getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc, writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -196,6 +196,21 @@
       return data.subscriptionSuspended === true
         || data.accountStatus === "suspended_annual_subscription"
         || data.emailActivationLocked === true;
+    }
+
+    async function writeAuditLog({ action, scope, targetCount, reason, cardId = null, sampleCardIds = [] }) {
+      const currentUser = auth.currentUser;
+      await addDoc(collection(db, "audit_logs"), {
+        action,
+        scope,
+        targetCount,
+        cardId,
+        sampleCardIds,
+        reason: reason || "",
+        adminUid: currentUser?.uid || "",
+        adminEmail: currentUser?.email || "",
+        createdAt: serverTimestamp()
+      });
     }
 
     async function verifyAdminAccess(user) {
@@ -250,22 +265,30 @@
 
     async function setCardStatus(cardId, suspend) {
       const reason = document.getElementById("reasonInput").value.trim();
+      const finalReason = suspend ? (reason || "تعليق اشتراك سنوي (مراجعة يدوية)") : (reason || "");
       const payload = suspend
         ? {
             subscriptionSuspended: true,
             accountStatus: "suspended_annual_subscription",
-            suspensionReason: reason || "تعليق اشتراك سنوي (مراجعة يدوية)",
+            suspensionReason: finalReason,
             suspendedAt: serverTimestamp()
           }
         : {
             subscriptionSuspended: false,
             accountStatus: "active",
-            suspensionReason: reason || ""
+            suspensionReason: finalReason
           };
       await updateDoc(doc(db, "parent_cards", cardId), payload);
+      await writeAuditLog({
+        action: suspend ? "suspend" : "activate",
+        scope: "single",
+        targetCount: 1,
+        reason: finalReason,
+        cardId
+      });
     }
 
-    async function applyBatchStatus(targets, suspend, label, confirmPhrase = "") {
+    async function applyBatchStatus(targets, suspend, label, scope, confirmPhrase = "") {
       if (!targets.length) {
         dashMsg.textContent = "لا توجد بطاقات مطابقة للتنفيذ.";
         return;
@@ -281,6 +304,7 @@
       }
 
       const reason = document.getElementById("reasonInput").value.trim();
+      const finalReason = suspend ? (reason || "تعليق جماعي/كلي للاشتراك") : (reason || "");
       const chunkSize = 400;
       for (let i = 0; i < targets.length; i += chunkSize) {
         const batch = writeBatch(db);
@@ -290,20 +314,29 @@
             ? {
                 subscriptionSuspended: true,
                 accountStatus: "suspended_annual_subscription",
-                suspensionReason: reason || "تعليق جماعي/كلي للاشتراك",
+                suspensionReason: finalReason,
                 suspendedAt: serverTimestamp()
               }
             : {
                 subscriptionSuspended: false,
                 accountStatus: "active",
-                suspensionReason: reason || ""
+                suspensionReason: finalReason
               }
           );
         }
         await batch.commit();
       }
+
+      await writeAuditLog({
+        action: suspend ? "suspend" : "activate",
+        scope,
+        targetCount: targets.length,
+        reason: finalReason,
+        sampleCardIds: targets.slice(0, 20).map((t) => t.id)
+      });
+
       await loadCards();
-      dashMsg.textContent = `تم تنفيذ ${label} على ${targets.length} بطاقة.`;
+      dashMsg.textContent = `تم تنفيذ ${label} على ${targets.length} بطاقة وتسجيل العملية في audit_logs.`;
     }
 
     function renderTable() {
@@ -434,10 +467,10 @@
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
     document.getElementById("refreshBtn").addEventListener("click", loadCards);
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-    document.getElementById("suspendGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), true, "التعليق الجماعي"));
-    document.getElementById("activateGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), false, "التفعيل الجماعي"));
-    document.getElementById("suspendAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "التعليق الكلي", "تعليق الكل"));
-    document.getElementById("activateAllBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "التفعيل الكلي", "تفعيل الكل"));
+    document.getElementById("suspendGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), true, "التعليق الجماعي", "group"));
+    document.getElementById("activateGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), false, "التفعيل الجماعي", "group"));
+    document.getElementById("suspendAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "التعليق الكلي", "all", "تعليق الكل"));
+    document.getElementById("activateAllBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "التفعيل الكلي", "all", "تفعيل الكل"));
   </script>
 </body>
 </html>
