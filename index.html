@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wadiaa Admin — لوحة إدارة الاشتراكات</title>
+  <title>Wadiaa Admin — لوحة إدارة الاشتراكات والملفات</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -39,6 +39,8 @@
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
     th { color: var(--muted); font-weight: 600; }
+    a.link { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a.link:hover { text-decoration: underline; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
     .badge-ok { background: rgba(34,197,94,.18); color: #86efac; }
     .badge-bad { background: rgba(239,68,68,.18); color: #fca5a5; }
@@ -140,6 +142,38 @@
         </div>
       </div>
 
+      <!-- ملفات مجلد Firebase Storage -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h3 style="margin:0;">ملفات مجلد Firebase Storage</h3>
+            <small style="color:var(--muted);">جلب الملفات والمجلدات الفرعية من Bucket المشروع حسب المسار المحدد.</small>
+          </div>
+          <div class="row">
+            <input id="storageFolderInput" type="text" value="students" placeholder="مثال: students أو files" />
+            <button id="storageUpBtn" class="btn-primary">مجلد أعلى</button>
+            <button id="refreshStorageBtn" class="btn-primary">جلب الملفات</button>
+          </div>
+        </div>
+        <div id="storageMsg" class="msg"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>النوع</th>
+                <th>الاسم / المسار</th>
+                <th>الحجم</th>
+                <th>النوع (MIME)</th>
+                <th>آخر تحديث</th>
+                <th>رابط</th>
+              </tr>
+            </thead>
+            <tbody id="storageTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- سجل التدقيق (آخر 25 عملية) -->
       <div class="card">
         <div class="row" style="justify-content:space-between;">
@@ -180,6 +214,9 @@
       getFirestore, collection, getDocs, doc, updateDoc, addDoc,
       writeBatch, serverTimestamp, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import {
+      getStorage, ref, listAll, getDownloadURL, getMetadata
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyACScLnRiLJoJlIYKP5txEeehifcWXMyo4",
@@ -197,15 +234,19 @@
       : initializeApp(firebaseConfig, APP_NAME);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const storage = getStorage(app);
 
     const loginCard = document.getElementById("loginCard");
     const dashboard = document.getElementById("dashboard");
     const loginForm = document.getElementById("loginForm");
     const loginMsg = document.getElementById("loginMsg");
     const dashMsg = document.getElementById("dashMsg");
+    const storageMsg = document.getElementById("storageMsg");
     const auditMsg = document.getElementById("auditMsg");
     const adminIdentity = document.getElementById("adminIdentity");
     const tbody = document.getElementById("cardsTableBody");
+    const storageBody = document.getElementById("storageTableBody");
+    const storageFolderInput = document.getElementById("storageFolderInput");
     const auditBody = document.getElementById("auditTableBody");
     const pageInfo = document.getElementById("pageInfo");
     const prevPageBtn = document.getElementById("prevPageBtn");
@@ -224,6 +265,13 @@
         .replaceAll("'", "&#39;");
     }
 
+    function formatBytes(bytes) {
+      const n = Number(bytes || 0);
+      if (n < 1024) return `${n} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
     function isSuspended(data) {
       return data.subscriptionSuspended === true
         || data.accountStatus === "suspended_annual_subscription"
@@ -235,6 +283,99 @@
       const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
       if (Number.isNaN(date.getTime())) return "-";
       return date.toLocaleString("ar-DZ", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    async function loadStorageFolder(folderPath = "students") {
+      const cleanPath = String(folderPath || "").trim().replace(/^\/+|\/+$/g, "");
+      const folderRef = cleanPath ? ref(storage, cleanPath) : ref(storage);
+      const res = await listAll(folderRef);
+
+      const files = await Promise.all(
+        res.items.map(async (itemRef) => {
+          try {
+            const [url, meta] = await Promise.all([
+              getDownloadURL(itemRef),
+              getMetadata(itemRef)
+            ]);
+            return {
+              type: "file",
+              name: itemRef.name,
+              fullPath: itemRef.fullPath,
+              size: meta.size,
+              contentType: meta.contentType || "-",
+              updated: meta.updated || "",
+              url
+            };
+          } catch {
+            return {
+              type: "file",
+              name: itemRef.name,
+              fullPath: itemRef.fullPath,
+              size: 0,
+              contentType: "-",
+              updated: "",
+              url: ""
+            };
+          }
+        })
+      );
+
+      const prefixes = res.prefixes.map((p) => ({
+        type: "folder",
+        name: p.name,
+        fullPath: p.fullPath
+      }));
+
+      return { path: cleanPath, files, prefixes };
+    }
+
+    async function refreshStorageView() {
+      const folderPath = storageFolderInput.value.trim() || "students";
+      storageFolderInput.value = folderPath;
+      storageMsg.textContent = `جاري جلب محتوى المجلد (${folderPath}) من Storage...`;
+      storageBody.innerHTML = "";
+      try {
+        const { path, files, prefixes } = await loadStorageFolder(folderPath);
+        let rowNum = 0;
+
+        for (const dir of prefixes) {
+          rowNum++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${rowNum}</td>
+            <td><span class="badge badge-ok">مجلد</span></td>
+            <td><code>${escapeHtml(dir.fullPath)}</code></td>
+            <td>-</td>
+            <td>folder</td>
+            <td>-</td>
+            <td><button type="button" class="btn-primary" data-open-folder="${escapeHtml(dir.fullPath)}">فتح</button></td>
+          `;
+          tr.querySelector("button").addEventListener("click", (e) => {
+            storageFolderInput.value = e.currentTarget.dataset.openFolder;
+            refreshStorageView();
+          });
+          storageBody.appendChild(tr);
+        }
+
+        for (const f of files) {
+          rowNum++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${rowNum}</td>
+            <td><span class="badge badge-bad">ملف</span></td>
+            <td><code>${escapeHtml(f.fullPath)}</code></td>
+            <td>${escapeHtml(formatBytes(f.size))}</td>
+            <td>${escapeHtml(f.contentType)}</td>
+            <td>${escapeHtml(formatTimestamp(f.updated))}</td>
+            <td>${f.url ? `<a class="link" href="${escapeHtml(f.url)}" target="_blank" rel="noopener">فتح / تنزيل</a>` : "-"}</td>
+          `;
+          storageBody.appendChild(tr);
+        }
+
+        storageMsg.textContent = `المسار (${path || "/"}): ${prefixes.length} مجلد فرعي و ${files.length} ملف.`;
+      } catch (err) {
+        storageMsg.textContent = `تعذر جلب ملفات Storage [${err.code || "error"}]: ${err.message}`;
+      }
     }
 
     async function writeAuditLog({ action, scope, targetCount, reason, cardId = null, sampleCardIds = [] }) {
@@ -511,7 +652,7 @@
       loginCard.classList.add("hidden");
       dashboard.classList.remove("hidden");
       adminIdentity.textContent = `المسؤول: ${user.email || user.uid}`;
-      await Promise.all([loadCards(), loadAuditLogs()]);
+      await Promise.all([loadCards(), loadAuditLogs(), refreshStorageView()]);
     });
 
     ["searchSchool", "searchPin", "searchStudent", "filterStatus"].forEach((id) => {
@@ -535,7 +676,14 @@
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("refreshBtn").addEventListener("click", () => Promise.all([loadCards(), loadAuditLogs()]));
+    document.getElementById("refreshBtn").addEventListener("click", () => Promise.all([loadCards(), loadAuditLogs(), refreshStorageView()]));
+    document.getElementById("refreshStorageBtn").addEventListener("click", refreshStorageView);
+    document.getElementById("storageUpBtn").addEventListener("click", () => {
+      const parts = storageFolderInput.value.trim().split("/").filter(Boolean);
+      parts.pop();
+      storageFolderInput.value = parts.join("/");
+      refreshStorageView();
+    });
     document.getElementById("refreshAuditBtn").addEventListener("click", loadAuditLogs);
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
     document.getElementById("suspendGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), true, "التعليق الجماعي", "group"));
