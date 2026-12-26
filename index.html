@@ -19,20 +19,47 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-    .stat {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 20px; text-align: center; width: 190px;
+
+    /* الشريط العلوي المنظّم: عدد التلاميذ + البحث بالاسم + التحديث + الترس */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .stat .num { font-size: 28px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1 1 520px;
+      flex-wrap: wrap;
+    }
+    .stat-compact {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .stat-compact .num { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1; }
+    .name-search-wrap {
+      flex: 1 1 260px;
+      min-width: 220px;
+    }
+    .name-search-wrap input { width: 100%; }
+
     input, select, button {
       border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
       background: var(--panel); color: var(--text); font-size: 14px;
     }
-    input { min-width: 140px; flex: 1 1 140px; }
+    input { min-width: 130px; }
     button { cursor: pointer; font-weight: 700; transition: opacity .15s; white-space: nowrap; }
     button:hover:not(:disabled) { opacity: .9; }
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -40,18 +67,26 @@
     .btn-ok { background: #15803d; border-color: #15803d; }
     .btn-warn { background: #b45309; border-color: #b45309; }
     .btn-bad { background: #b91c1c; border-color: #b91c1c; }
+
     .gear-box { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .gear-panel {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; min-width: 240px;
+      padding: 12px; min-width: 250px;
     }
+
+    /* ترتيب أفقي من اليمين إلى اليسار (مغلق افتراضياً حتى الضغط عليه) */
     .sections-row {
-      display: flex; flex-direction: row; gap: 12px; margin-bottom: 16px;
-      overflow-x: auto; padding-bottom: 4px;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
     details.box {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      overflow: hidden; flex: 1 1 320px; min-width: 300px;
+      overflow: hidden; flex: 1 1 300px; min-width: 260px;
     }
     details.box > summary {
       list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 800; font-size: 15px;
@@ -62,9 +97,23 @@
     details.box > summary::after { content: "▾"; color: var(--accent); font-size: 16px; }
     details.box[open] > summary::after { content: "▴"; }
     details.box .box-body { padding: 14px 16px; border-top: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
-    th { color: var(--muted); font-weight: 700; }
+
+    /* لائحة التلاميذ أطول وأوضح */
+    .table-card { padding: 18px; }
+    .table-wrap {
+      overflow: auto;
+      max-height: 72vh;
+      min-height: 460px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    th {
+      color: var(--muted); font-weight: 700;
+      position: sticky; top: 0; background: #162033; z-index: 1;
+    }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
     .badge-ok { background: rgba(34,197,94,.18); color: #86efac; }
     .badge-bad { background: rgba(239,68,68,.18); color: #fca5a5; }
@@ -89,9 +138,14 @@
     <section id="dashboard" class="hidden">
       <div class="card">
         <div class="top-bar">
-          <div class="stat">
-            <div style="color:var(--muted);font-weight:700;">عدد التلاميذ</div>
-            <div id="statTotal" class="num">0</div>
+          <div class="top-left">
+            <div class="stat-compact">
+              <span style="color:var(--muted);font-weight:700;">عدد التلاميذ</span>
+              <span id="statTotal" class="num">0</span>
+            </div>
+            <div class="name-search-wrap">
+              <input id="studentNameInput" type="text" placeholder="بحث بالاسم واللقب..." />
+            </div>
           </div>
 
           <div class="gear-box">
@@ -118,7 +172,7 @@
       </div>
 
       <div class="sections-row">
-        <details class="box" open>
+        <details id="studentsBox" class="box">
           <summary>التلاميذ</summary>
           <div class="box-body">
             <div class="row">
@@ -130,18 +184,18 @@
           </div>
         </details>
 
-        <details class="box" open>
+        <details id="schoolsBox" class="box">
           <summary>المدارس</summary>
           <div class="box-body">
             <div class="row">
-              <input id="schoolBulkInput" type="text" placeholder="رقم المدرسة" />
+              <input id="schoolBulkInput" type="text" placeholder="رقم المدرسة للبحث والإدارة" />
               <button type="button" id="suspendSchoolAllBtn" class="btn-warn">إيقاف المدرسة</button>
               <button type="button" id="activateSchoolAllBtn" class="btn-ok">تفعيل المدرسة</button>
             </div>
           </div>
         </details>
 
-        <details class="box" open>
+        <details id="allCardsBox" class="box">
           <summary>كل البطاقات</summary>
           <div class="box-body">
             <div class="row">
@@ -152,9 +206,9 @@
         </details>
       </div>
 
-      <div class="card">
+      <div class="card table-card">
         <div id="dashMsg" class="msg"></div>
-        <div style="overflow-x:auto;">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -228,6 +282,16 @@
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
 
+    const studentNameInput = document.getElementById("studentNameInput");
+    const studentSchoolInput = document.getElementById("studentSchoolInput");
+    const studentPinInput = document.getElementById("studentPinInput");
+    const studentNumberInput = document.getElementById("studentNumberInput");
+    const schoolBulkInput = document.getElementById("schoolBulkInput");
+
+    const studentsBox = document.getElementById("studentsBox");
+    const schoolsBox = document.getElementById("schoolsBox");
+    const allCardsBox = document.getElementById("allCardsBox");
+
     const gearBtn = document.getElementById("gearBtn");
     const gearPanel = document.getElementById("gearPanel");
     const gearAuthBox = document.getElementById("gearAuthBox");
@@ -290,8 +354,7 @@
 
     async function verifyCurrentAdminPassword(password) {
       const user = auth.currentUser;
-      if (!user || !user.email) return false;
-      if (!password) return false;
+      if (!user || !user.email || !password) return false;
       const credential = EmailAuthProvider.credential(user.email, password);
       await reauthenticateWithCredential(user, credential);
       return true;
@@ -341,17 +404,21 @@
     }
 
     function getFilteredCards() {
-      const school = normalizeText(document.getElementById("studentSchoolInput").value);
-      const pin = normalizeText(document.getElementById("studentPinInput").value);
-      const studentNum = document.getElementById("studentNumberInput").value.trim();
+      const nameQuery = normalizeText(studentNameInput.value);
+      const school = schoolsBox.open
+        ? normalizeText(schoolBulkInput.value || studentSchoolInput.value)
+        : normalizeText(studentSchoolInput.value);
+      const pin = normalizeText(studentPinInput.value);
+      const studentNum = studentNumberInput.value.trim();
 
       return allCards.filter((c) => {
+        const nNameMatch = !nameQuery || normalizeText(getStudentFullName(c)).includes(nameQuery);
         const sMatch = !school
           || normalizeText(c.schoolNum).includes(school)
           || normalizeText(c.schoolName).includes(school);
         const pMatch = !pin || normalizeText(c.teacherPin).includes(pin);
         const nMatch = !studentNum || String(c.studentNumber ?? "") === studentNum;
-        return sMatch && pMatch && nMatch;
+        return nNameMatch && sMatch && pMatch && nMatch;
       });
     }
 
@@ -465,7 +532,7 @@
     }
 
     function getSchoolBulkTargets() {
-      const school = normalizeText(document.getElementById("schoolBulkInput").value);
+      const school = normalizeText(schoolBulkInput.value);
       if (!school) return [];
       return allCards.filter((c) => {
         const num = normalizeText(c.schoolNum);
@@ -473,6 +540,13 @@
         return num === school || name === school || (num && num.includes(school));
       });
     }
+
+    [studentsBox, schoolsBox, allCardsBox].forEach((box) => {
+      box.addEventListener("toggle", () => {
+        currentPage = 1;
+        renderTable();
+      });
+    });
 
     gearBtn.addEventListener("click", () => {
       gearPanel.classList.toggle("hidden");
@@ -563,16 +637,16 @@
       await loadCards();
     });
 
-    ["studentSchoolInput", "studentPinInput", "studentNumberInput"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", () => {
+    [studentNameInput, studentSchoolInput, studentPinInput, studentNumberInput, schoolBulkInput].forEach((input) => {
+      input.addEventListener("input", () => {
         currentPage = 1;
         renderTable();
       });
     });
 
     document.getElementById("clearStudentFilterBtn").addEventListener("click", () => {
-      ["studentSchoolInput", "studentPinInput", "studentNumberInput"].forEach((id) => {
-        document.getElementById(id).value = "";
+      [studentNameInput, studentSchoolInput, studentPinInput, studentNumberInput].forEach((input) => {
+        input.value = "";
       });
       currentPage = 1;
       renderTable();
