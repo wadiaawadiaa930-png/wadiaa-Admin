@@ -53,10 +53,10 @@
     <section id="loginCard" class="card">
       <h2 style="margin:0 0 8px;">دخول Wadiaa Admin</h2>
       <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
-        سجّل الدخول بحساب الأدمن المفعّل البريد والمرتبط بـ <code>admins</code>.
+        سجّل الدخول بأي حساب مسجّل في Firebase Authentication.
       </p>
       <form id="loginForm" class="row">
-        <input id="emailInput" type="email" placeholder="البريد الإلكتروني للأدمن" required />
+        <input id="emailInput" type="email" placeholder="البريد الإلكتروني" required />
         <input id="passwordInput" type="password" placeholder="كلمة المرور" required />
         <button type="submit" class="btn-primary">تسجيل الدخول</button>
       </form>
@@ -177,7 +177,7 @@
       getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc,
+      getFirestore, collection, getDocs, doc, updateDoc, addDoc,
       writeBatch, serverTimestamp, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -285,19 +285,9 @@
       }
     }
 
+    // السماح لأي حساب مسجّل في Authentication بالدخول
     async function verifyAdminAccess(user) {
-      const token = await user.getIdTokenResult(true);
-      if (token.claims.admin === true) return true;
-      if (!user.emailVerified) return false;
-
-      const byUid = await getDoc(doc(db, "admins", user.uid));
-      if (byUid.exists() && byUid.data()?.active !== false) return true;
-
-      if (user.email) {
-        const byEmail = await getDoc(doc(db, "admins", user.email.toLowerCase()));
-        if (byEmail.exists() && byEmail.data()?.active !== false) return true;
-      }
-      return false;
+      return Boolean(user);
     }
 
     async function loadCards() {
@@ -506,7 +496,7 @@
       }
       const allowed = await verifyAdminAccess(user);
       if (!allowed) {
-        loginMsg.textContent = "هذا الحساب لا يملك صلاحية أدمن أو بريده غير مفعّل.";
+        loginMsg.textContent = "تعذر التحقق من الجلسة.";
         await signOut(auth);
         return;
       }
