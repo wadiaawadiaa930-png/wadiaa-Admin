@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>وديعة مولد — QR المشفر</title>
+  <title>وديعة أدمن — QR المشفر</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,10 +66,10 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
     }
-    .list-nav { display: flex; gap: 8px; }
 
     .table-wrap {
-      overflow-y: auto; overflow-x: auto; max-height: 68vh;
+      overflow-y: auto; overflow-x: auto; max-height: 70vh;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
     }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -149,7 +149,7 @@
 
     <!-- تسجيل الدخول -->
     <section id="loginCard" class="card">
-      <h2 style="margin:0 0 14px;">وديعة مولد — QR المشفر</h2>
+      <h2 style="margin:0 0 14px;">وديعة أدمن — QR المشفر</h2>
       <form id="loginForm" class="row">
         <input id="emailInput" type="email" placeholder="البريد الإلكتروني" required />
         <input id="passwordInput" type="password" placeholder="كلمة السر" minlength="6" required />
@@ -159,11 +159,11 @@
       <div id="loginMsg" class="msg"></div>
     </section>
 
-    <!-- لوحة المولد -->
+    <!-- لوحة الأدمن -->
     <section id="dashboard" class="hidden">
       <div class="card">
         <div class="top-bar">
-          <h1 class="top-title">وديعة مولد</h1>
+          <h1 class="top-title">وديعة أدمن</h1>
           <div class="gear-box">
             <button type="button" id="gearBtn" title="الإعدادات">⚙</button>
             <div id="gearPanel" class="gear-panel hidden">
@@ -232,10 +232,6 @@
       <div id="resultsCard" class="card hidden">
         <div class="list-header">
           <strong id="resultsCount"></strong>
-          <div class="list-nav">
-            <button type="button" id="scrollTopBtn" class="btn-sm">↑ اطلع</button>
-            <button type="button" id="scrollBottomBtn" class="btn-sm">↓ اهبط</button>
-          </div>
         </div>
         <div id="tableWrap" class="table-wrap">
           <table>
@@ -285,7 +281,7 @@
     const AES_SALT = "WADIAA_SALT_V1";
     const NUMERIC_HEADER = "9";
 
-    const APP_NAME = "wadiaa-generator";
+    const APP_NAME = "wadiaa-admin";
     const app = getApps().some((a) => a.name === APP_NAME)
       ? getApp(APP_NAME)
       : initializeApp(firebaseConfig, APP_NAME);
@@ -314,7 +310,6 @@
     const dashboard = $("dashboard");
     const teacherReaderGate = $("teacherReaderGate");
     const resultsCard = $("resultsCard");
-    const tableWrap = $("tableWrap");
     const tbody = $("cardsTableBody");
     const dashMsg = $("dashMsg");
 
@@ -786,15 +781,6 @@
       } finally {
         btn.disabled = false;
       }
-    });
-
-    // أزرار اطلع واهبط داخل نفس الواجهة
-    $("scrollTopBtn").addEventListener("click", () => {
-      tableWrap.scrollTo({ top: 0, behavior: "smooth" });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-    $("scrollBottomBtn").addEventListener("click", () => {
-      tableWrap.scrollTo({ top: tableWrap.scrollHeight, behavior: "smooth" });
     });
 
     // أزرار تفعيل الكل وإيقاف الكل داخل خانة التلاميذ
