@@ -44,7 +44,7 @@
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
     .badge-ok { background: rgba(34,197,94,.18); color: #86efac; }
     .badge-bad { background: rgba(239,68,68,.18); color: #fca5a5; }
-    .msg { margin-top: 10px; font-size: 13px; color: var(--warn); min-height: 20px; }
+    .msg { margin-top: 10px; font-size: 13px; color: var(--warn); min-height: 20px; word-break: break-word; }
     .hidden { display: none; }
     .pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; }
   </style>
@@ -142,14 +142,15 @@
         </div>
       </div>
 
-      <!-- إدارة ملفات ومجلدات Wadiaa Files (Firestore: files) -->
+      <!-- إدارة ملفات ومجلدات Wadiaa Files (Firestore) -->
       <div class="card">
         <div class="row" style="justify-content:space-between;">
           <div>
             <h3 style="margin:0;">إدارة مجلدات وملفات Wadiaa Files (Firestore)</h3>
-            <small style="color:var(--muted);">عرض الملفات/المجلدات المخزنة في مجموعة <code>files</code> وتفعيلها أو إيقافها.</small>
+            <small id="filesCollectionLabel" style="color:var(--muted);">المجموعة النشطة: <code>files</code></small>
           </div>
           <div class="row">
+            <input id="filesCollectionInput" type="text" value="files" placeholder="اسم المجموعة (مثال: files)" style="min-width:130px;" />
             <input id="searchFileFolder" type="text" placeholder="فلترة باسم المجلد أو المالك" />
             <select id="filterFileStatus">
               <option value="all">كل الحالات</option>
@@ -157,6 +158,8 @@
               <option value="disabled">موقوف</option>
             </select>
             <button id="refreshFilesBtn" class="btn-primary">تحديث الملفات</button>
+            <button id="enableFilteredFilesBtn" class="btn-ok">تفعيل المفلتر</button>
+            <button id="disableFilteredFilesBtn" class="btn-warn">إيقاف المفلتر</button>
           </div>
         </div>
         <div id="filesMsg" class="msg"></div>
@@ -182,10 +185,11 @@
         <div class="row" style="justify-content:space-between;">
           <div>
             <h3 style="margin:0;">ملفات مجلد Firebase Storage</h3>
-            <small style="color:var(--muted);">جلب الملفات والمجلدات الفرعية من Bucket المشروع حسب المسار المحدد.</small>
+            <small id="storageBucketLabel" style="color:var(--muted);">Bucket: wadiaa-167ee.firebasestorage.app</small>
           </div>
           <div class="row">
-            <input id="storageFolderInput" type="text" value="students" placeholder="مثال: students أو files" />
+            <input id="storageFolderInput" type="text" value="" placeholder="اتركه فارغاً للجذر أو اكتب students" />
+            <button id="storageRootBtn">الجذر (/)</button>
             <button id="storageUpBtn" class="btn-primary">مجلد أعلى</button>
             <button id="refreshStorageBtn" class="btn-primary">جلب الملفات</button>
           </div>
@@ -277,6 +281,8 @@
     const loginMsg = document.getElementById("loginMsg");
     const dashMsg = document.getElementById("dashMsg");
     const filesMsg = document.getElementById("filesMsg");
+    const filesCollectionInput = document.getElementById("filesCollectionInput");
+    const filesCollectionLabel = document.getElementById("filesCollectionLabel");
     const storageMsg = document.getElementById("storageMsg");
     const auditMsg = document.getElementById("auditMsg");
     const adminIdentity = document.getElementById("adminIdentity");
@@ -292,6 +298,7 @@
 
     let allCards = [];
     let allFiles = [];
+    let activeFilesCollection = "files";
     let currentPage = 1;
 
     function escapeHtml(value) {
@@ -329,25 +336,10 @@
       return date.toLocaleString("ar-DZ", { dateStyle: "short", timeStyle: "short" });
     }
 
-    async function loadFirestoreFiles() {
-      filesMsg.textContent = "جاري جلب ملفات ومجلدات Wadiaa Files من Firestore...";
-      try {
-        const snap = await getDocs(collection(db, "files"));
-        allFiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderFilesTable();
-        filesMsg.textContent = `تم تحميل ${allFiles.length} عنصر من مجموعة files.`;
-      } catch (err) {
-        allFiles = [];
-        renderFilesTable();
-        filesMsg.textContent = `تعذر جلب مجموعة files [${err.code || "error"}]: ${err.message}`;
-      }
-    }
-
-    function renderFilesTable() {
+    function getFilteredFiles() {
       const filterText = document.getElementById("searchFileFolder").value.trim().toLowerCase();
       const filterStatus = document.getElementById("filterFileStatus").value;
-
-      const filtered = allFiles.filter((f) => {
+      return allFiles.filter((f) => {
         const label = String(f.folder || f.folderName || f.name || f.path || f.id || "").toLowerCase();
         const owner = String(f.ownerId || f.userId || "").toLowerCase();
         const textMatch = !filterText || label.includes(filterText) || owner.includes(filterText);
@@ -357,7 +349,43 @@
           || (filterStatus === "disabled" && !enabled);
         return textMatch && statusMatch;
       });
+    }
 
+    async function loadFirestoreFiles(autoFallback = true) {
+      const requested = (filesCollectionInput.value || "files").trim() || "files";
+      const candidates = autoFallback && requested === "files"
+        ? ["files", "wadiaa_files", "folders", "documents"]
+        : [requested];
+
+      filesMsg.textContent = `جاري جلب ملفات ومجلدات (${requested}) من Firestore...`;
+      let lastErr = null;
+
+      for (const colName of candidates) {
+        try {
+          const snap = await getDocs(collection(db, colName));
+          if (snap.size > 0 || colName === candidates[candidates.length - 1]) {
+            activeFilesCollection = colName;
+            filesCollectionInput.value = colName;
+            filesCollectionLabel.innerHTML = `المجموعة النشطة: <code>${escapeHtml(colName)}</code>`;
+            allFiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderFilesTable();
+            filesMsg.textContent = `تم تحميل ${allFiles.length} عنصر من مجموعة ${colName}.`;
+            return;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      allFiles = [];
+      renderFilesTable();
+      filesMsg.textContent = lastErr
+        ? `تعذر جلب مجموعة ${requested} [${lastErr.code || "error"}]: ${lastErr.message}`
+        : `المجموعة ${requested} فارغة (0 عنصر).`;
+    }
+
+    function renderFilesTable() {
+      const filtered = getFilteredFiles();
       filesBody.innerHTML = "";
       filtered.forEach((f, idx) => {
         const enabled = isFileEnabled(f);
@@ -381,7 +409,7 @@
           const nextEnabled = btn.dataset.enable === "true";
           btn.disabled = true;
           try {
-            await updateDoc(doc(db, "files", id), {
+            await updateDoc(doc(db, activeFilesCollection, id), {
               enabled: nextEnabled,
               isActive: nextEnabled,
               status: nextEnabled ? "active" : "disabled",
@@ -392,9 +420,9 @@
               scope: "file_folder",
               targetCount: 1,
               reason: nextEnabled ? "تفعيل ملف/مجلد" : "إيقاف ملف/مجلد",
-              cardId: id
+              cardId: `${activeFilesCollection}/${id}`
             });
-            await Promise.all([loadFirestoreFiles(), loadAuditLogs()]);
+            await Promise.all([loadFirestoreFiles(false), loadAuditLogs()]);
           } catch (err) {
             filesMsg.textContent = "خطأ أثناء تحديث الملف/المجلد: " + err.message;
           } finally {
@@ -405,7 +433,38 @@
       });
     }
 
-    async function loadStorageFolder(folderPath = "students") {
+    async function setFilteredFilesEnabled(nextEnabled) {
+      const targets = getFilteredFiles();
+      if (!targets.length) {
+        filesMsg.textContent = "لا توجد عناصر مطابقة للفلتر.";
+        return;
+      }
+      if (!confirm(`تأكيد ${nextEnabled ? "تفعيل" : "إيقاف"} ${targets.length} عنصر من ${activeFilesCollection}؟`)) return;
+
+      const chunkSize = 400;
+      for (let i = 0; i < targets.length; i += chunkSize) {
+        const batch = writeBatch(db);
+        for (const f of targets.slice(i, i + chunkSize)) {
+          batch.update(doc(db, activeFilesCollection, f.id), {
+            enabled: nextEnabled,
+            isActive: nextEnabled,
+            status: nextEnabled ? "active" : "disabled",
+            updatedAt: serverTimestamp()
+          });
+        }
+        await batch.commit();
+      }
+      await writeAuditLog({
+        action: nextEnabled ? "activate" : "suspend",
+        scope: "file_folder_batch",
+        targetCount: targets.length,
+        reason: nextEnabled ? "تفعيل جماعي للملفات/المجلدات" : "إيقاف جماعي للملفات/المجلدات",
+        sampleCardIds: targets.slice(0, 20).map((t) => `${activeFilesCollection}/${t.id}`)
+      });
+      await Promise.all([loadFirestoreFiles(false), loadAuditLogs()]);
+    }
+
+    async function loadStorageFolder(folderPath = "") {
       const cleanPath = String(folderPath || "").trim().replace(/^\/+|\/+$/g, "");
       const folderRef = cleanPath ? ref(storage, cleanPath) : ref(storage);
       const res = await listAll(folderRef);
@@ -450,9 +509,9 @@
     }
 
     async function refreshStorageView() {
-      const folderPath = storageFolderInput.value.trim() || "students";
+      const folderPath = storageFolderInput.value.trim().replace(/^\/+|\/+$/g, "");
       storageFolderInput.value = folderPath;
-      storageMsg.textContent = `جاري جلب محتوى المجلد (${folderPath}) من Storage...`;
+      storageMsg.textContent = `جاري جلب محتوى المسار (${folderPath || "/"}) من Storage...`;
       storageBody.innerHTML = "";
       try {
         const { path, files, prefixes } = await loadStorageFolder(folderPath);
@@ -494,7 +553,7 @@
 
         storageMsg.textContent = `المسار (${path || "/"}): ${prefixes.length} مجلد فرعي و ${files.length} ملف.`;
       } catch (err) {
-        storageMsg.textContent = `تعذر جلب ملفات Storage [${err.code || "error"}]: ${err.message}`;
+        storageMsg.textContent = `تعذر جلب ملفات Storage [${err.code || "error"}] (bucket: ${storage.app.options.storageBucket}): ${err.message}`;
       }
     }
 
@@ -639,8 +698,8 @@
       for (let i = 0; i < targets.length; i += chunkSize) {
         const batch = writeBatch(db);
         for (const item of targets.slice(i, i + chunkSize)) {
-          const ref = doc(db, "parent_cards", item.id);
-          batch.update(ref, suspend
+          const refDoc = doc(db, "parent_cards", item.id);
+          batch.update(refDoc, suspend
             ? {
                 subscriptionSuspended: true,
                 accountStatus: "suspended_annual_subscription",
@@ -771,7 +830,7 @@
       loginCard.classList.add("hidden");
       dashboard.classList.remove("hidden");
       adminIdentity.textContent = `المسؤول: ${user.email || user.uid}`;
-      await Promise.all([loadCards(), loadFirestoreFiles(), loadAuditLogs(), refreshStorageView()]);
+      await Promise.allSettled([loadCards(), loadFirestoreFiles(true), loadAuditLogs(), refreshStorageView()]);
     });
 
     ["searchSchool", "searchPin", "searchStudent", "filterStatus"].forEach((id) => {
@@ -801,8 +860,14 @@
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("refreshBtn").addEventListener("click", () => Promise.all([loadCards(), loadFirestoreFiles(), loadAuditLogs(), refreshStorageView()]));
-    document.getElementById("refreshFilesBtn").addEventListener("click", loadFirestoreFiles);
+    document.getElementById("refreshBtn").addEventListener("click", () => Promise.allSettled([loadCards(), loadFirestoreFiles(false), loadAuditLogs(), refreshStorageView()]));
+    document.getElementById("refreshFilesBtn").addEventListener("click", () => loadFirestoreFiles(false));
+    document.getElementById("enableFilteredFilesBtn").addEventListener("click", () => setFilteredFilesEnabled(true));
+    document.getElementById("disableFilteredFilesBtn").addEventListener("click", () => setFilteredFilesEnabled(false));
+    document.getElementById("storageRootBtn").addEventListener("click", () => {
+      storageFolderInput.value = "";
+      refreshStorageView();
+    });
     document.getElementById("refreshStorageBtn").addEventListener("click", refreshStorageView);
     document.getElementById("storageUpBtn").addEventListener("click", () => {
       const parts = storageFolderInput.value.trim().split("/").filter(Boolean);
