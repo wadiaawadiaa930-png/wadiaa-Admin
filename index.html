@@ -65,6 +65,18 @@
     }
     .tab-sign { font-size: 18px; line-height: 1; font-weight: 800; color: var(--accent); }
 
+    .info-box {
+      margin-top: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .info-nums { color: var(--accent); font-weight: 700; word-break: break-word; }
+
     input, select, button {
       border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
       background: var(--panel); color: var(--text); font-size: 14px;
@@ -78,6 +90,7 @@
     .btn-ok { background: #15803d; border-color: #15803d; }
     .btn-warn { background: #b45309; border-color: #b45309; }
     .btn-bad { background: #b91c1c; border-color: #b91c1c; }
+    .btn-del { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
 
     .table-wrap {
       overflow-y: auto; overflow-x: auto; max-height: 70vh;
@@ -125,7 +138,7 @@
 
     <!-- لوحة الأدمن -->
     <section id="dashboard" class="hidden">
-      <!-- الشريط العلوي: عدد التلاميذ الكلي -->
+      <!-- الشريط العلوي -->
       <div class="card header-bar">
         <h1 class="header-title">وديعة أدمن</h1>
         <div class="row">
@@ -150,13 +163,14 @@
         </button>
       </div>
 
-      <!-- الخانة الأولى: التلاميذ (المدرسة -> PIN -> رقم التلميذ + تحكم PIN) -->
+      <!-- الخانة الأولى: التلاميذ -->
       <div id="panel1" class="card">
         <div class="row">
           <input id="studentSchoolInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة" />
           <input id="studentPinInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم PIN" />
           <input id="studentNumberInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم التلميذ" />
         </div>
+        <div id="studentStatsBox" class="info-box hidden"></div>
         <div id="pinBatchActions" class="row hidden" style="margin-top:10px;">
           <button type="button" id="activatePinAllBtn" class="btn-ok">تفعيل كل تلاميذ الـ PIN</button>
           <button type="button" id="suspendPinAllBtn" class="btn-bad">إيقاف كل تلاميذ الـ PIN</button>
@@ -164,13 +178,14 @@
         <div id="dashMsg" class="msg"></div>
       </div>
 
-      <!-- الخانة الثانية: كل المدارس (تفعيل/إيقاف جماعي للمدرسة) -->
+      <!-- الخانة الثانية: كل المدارس -->
       <div id="panel2" class="card hidden">
         <div class="row">
           <input id="adminSchoolInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة" />
           <button type="button" id="activateSchoolBtn" class="btn-ok">تفعيل كل المدرسة</button>
           <button type="button" id="suspendSchoolBtn" class="btn-warn">إيقاف كل المدرسة</button>
         </div>
+        <div id="schoolStatsBox" class="info-box hidden"></div>
         <div id="schoolMsg" class="msg"></div>
       </div>
 
@@ -212,7 +227,7 @@
       signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, doc, updateDoc, addDoc,
+      getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, addDoc,
       writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -259,7 +274,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2200);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2400);
     }
 
     function escapeHtml(value) {
@@ -277,6 +292,10 @@
     function getStudentFullName(c) {
       const combined = `${c.firstName || ""} ${c.lastName || ""}`.trim();
       return combined || c.fullName || c.name || "بدون اسم";
+    }
+
+    function getStudentNum(c) {
+      return String(c.studentNumber ?? c.studentNum ?? "").trim();
     }
 
     function isSuspended(data) {
@@ -370,6 +389,54 @@
       }
     }
 
+    async function deleteStudentPermanently(card) {
+      const name = getStudentFullName(card);
+      const email = card.email || card.parentEmail || "";
+      const uid = card.uid || card.userId || card.authUid || "";
+      const confirmMsg = `تحذير: حذف نهائي لحساب "${name}" (رقم: ${getStudentNum(card) || "-"}) وكل معلوماته من قاعدة البيانات${email ? ` (${email})` : ""}؟`;
+      if (!confirm(confirmMsg)) return;
+
+      const typedPassword = prompt("أدخل كلمة السر الخاصة بالأدمن لتأكيد الحذف النهائي:");
+      if (!typedPassword) return;
+      try {
+        await verifyCurrentAdminPassword(typedPassword);
+      } catch (_) {
+        showToast("كلمة السر غير صحيحة");
+        return;
+      }
+
+      try {
+        await deleteDoc(doc(db, activeCardsCollection, card.id));
+        try {
+          await addDoc(collection(db, "deletion_requests"), {
+            profileId: card.id,
+            collection: activeCardsCollection,
+            uid,
+            email,
+            studentNumber: getStudentNum(card),
+            schoolNum: card.schoolNum || card.schoolName || "",
+            teacherPin: card.teacherPin || "",
+            status: "pending_auth_delete",
+            requestedBy: auth.currentUser?.email || "",
+            createdAt: serverTimestamp()
+          });
+        } catch (_) {}
+
+        allCards = allCards.filter((c) => c.id !== card.id);
+        $("totalStudentsBadge").textContent = `إجمالي التلاميذ: ${allCards.length}`;
+        await writeAuditLog({
+          action: "delete_permanent",
+          scope: "student_single",
+          targetCount: 1,
+          targetLabel: `${name} (${card.id}) ${email}`
+        });
+        refreshCurrentList();
+        showToast("تم حذف الحساب والمعلومات نهائياً");
+      } catch (err) {
+        dashMsg.textContent = err.message;
+      }
+    }
+
     async function applyBatchStatus(targets, suspend, label, scope, requirePassword = false, messageTarget = gearMsg) {
       messageTarget.textContent = "";
       if (!targets.length) { messageTarget.textContent = "لا توجد حسابات مطابقة."; return; }
@@ -398,7 +465,7 @@
         const susp = isSuspended(c);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(c.studentNumber ?? c.studentNum ?? "-")}</strong></td>
+          <td><strong>${escapeHtml(getStudentNum(c) || "-")}</strong></td>
           <td><strong>${escapeHtml(getStudentFullName(c))}</strong></td>
           <td>${escapeHtml(c.schoolNum || c.schoolName || "-")}</td>
           <td>${escapeHtml(c.teacherPin ?? "-")}</td>
@@ -407,11 +474,13 @@
             <div class="action-cell">
               <button type="button" class="btn-sm btn-ok act-btn">تفعيل</button>
               <button type="button" class="btn-sm btn-bad susp-btn">إيقاف</button>
+              <button type="button" class="btn-sm btn-del del-btn">حذف نهائي</button>
             </div>
           </td>
         `;
         tr.querySelector(".act-btn").addEventListener("click", () => setSingleStudentStatus(c, false));
         tr.querySelector(".susp-btn").addEventListener("click", () => setSingleStudentStatus(c, true));
+        tr.querySelector(".del-btn").addEventListener("click", () => deleteStudentPermanently(c));
         tbody.appendChild(tr);
       });
       resultsCard.classList.toggle("hidden", list.length === 0);
@@ -419,8 +488,12 @@
 
     function sortByStudentNum(list) {
       return [...list].sort((a, b) =>
-        parseInt(a.studentNumber ?? a.studentNum ?? "999999", 10) - parseInt(b.studentNumber ?? b.studentNum ?? "999999", 10)
+        parseInt(getStudentNum(a) || "999999", 10) - parseInt(getStudentNum(b) || "999999", 10)
       );
+    }
+
+    function matchSchool(card, schoolQuery) {
+      return normalizeText(card.schoolNum).includes(schoolQuery) || normalizeText(card.schoolName).includes(schoolQuery);
     }
 
     function refreshCurrentList() {
@@ -433,18 +506,33 @@
 
         if (!school) {
           filteredCards = [];
+          $("studentStatsBox").classList.add("hidden");
           resultsCard.classList.add("hidden");
           return;
         }
 
-        filteredCards = sortByStudentNum(
-          allCards.filter((c) => {
-            const sMatch = normalizeText(c.schoolNum).includes(school) || normalizeText(c.schoolName).includes(school);
-            const pMatch = !pin || normalizeText(c.teacherPin).includes(pin);
-            const nMatch = !studentNum || String(c.studentNumber ?? c.studentNum ?? "") === studentNum;
-            return sMatch && pMatch && nMatch;
-          })
-        );
+        const schoolStudents = sortByStudentNum(allCards.filter((c) => matchSchool(c, school)));
+        const schoolNums = schoolStudents.map((c) => getStudentNum(c)).filter(Boolean);
+        const pinStudents = pin
+          ? schoolStudents.filter((c) => normalizeText(c.teacherPin).includes(pin))
+          : [];
+
+        let statsHtml = `<div>عدد تلاميذ المدرسة: <strong>${schoolStudents.length}</strong></div>`;
+        if (schoolNums.length) {
+          statsHtml += `<div class="info-nums">أرقام التلاميذ في المدرسة: ${escapeHtml(schoolNums.join(" - "))}</div>`;
+        }
+        if (pin) {
+          statsHtml += `<div>عدد التلاميذ لدى المعلم (PIN): <strong>${pinStudents.length}</strong></div>`;
+        }
+        $("studentStatsBox").innerHTML = statsHtml;
+        $("studentStatsBox").classList.remove("hidden");
+
+        filteredCards = schoolStudents.filter((c) => {
+          const pMatch = !pin || normalizeText(c.teacherPin).includes(pin);
+          const nMatch = !studentNum || getStudentNum(c) === studentNum;
+          return pMatch && nMatch;
+        });
+
         renderTable(filteredCards);
         return;
       }
@@ -452,12 +540,13 @@
       if (activePanel === "panel2") {
         const school = normalizeText(adminSchoolInput.value);
         if (!school) {
+          $("schoolStatsBox").classList.add("hidden");
           resultsCard.classList.add("hidden");
           return;
         }
-        const schoolList = sortByStudentNum(
-          allCards.filter((c) => normalizeText(c.schoolNum).includes(school) || normalizeText(c.schoolName).includes(school))
-        );
+        const schoolList = sortByStudentNum(allCards.filter((c) => matchSchool(c, school)));
+        $("schoolStatsBox").innerHTML = `<div>عدد التلاميذ في هذه المدرسة: <strong>${schoolList.length}</strong></div>`;
+        $("schoolStatsBox").classList.remove("hidden");
         renderTable(schoolList);
         return;
       }
@@ -475,7 +564,7 @@
     function getSchoolTargets() {
       const s = normalizeText(adminSchoolInput.value);
       if (!s) return [];
-      return allCards.filter((c) => normalizeText(c.schoolNum).includes(s) || normalizeText(c.schoolName).includes(s));
+      return allCards.filter((c) => matchSchool(c, s));
     }
 
     $("activateSchoolBtn").addEventListener("click", () =>
