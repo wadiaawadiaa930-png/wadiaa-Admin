@@ -22,29 +22,36 @@
     .container { max-width: 1200px; margin: 0 auto; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .stats-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
     .stat {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; text-align: center; flex: 1 1 200px; max-width: 240px;
+      padding: 14px 20px; text-align: center; width: 190px;
     }
-    .stat .num { font-size: 30px; font-weight: 800; color: var(--accent); margin-top: 6px; }
+    .stat .num { font-size: 28px; font-weight: 800; color: var(--accent); margin-top: 4px; }
     input, select, button {
       border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
       background: var(--panel); color: var(--text); font-size: 14px;
     }
-    input { min-width: 150px; }
-    button { cursor: pointer; font-weight: 700; transition: opacity .15s; }
+    input { min-width: 140px; flex: 1 1 140px; }
+    button { cursor: pointer; font-weight: 700; transition: opacity .15s; white-space: nowrap; }
     button:hover:not(:disabled) { opacity: .9; }
     button:disabled { opacity: .5; cursor: not-allowed; }
     .btn-primary { background: #0284c7; border-color: #0284c7; }
     .btn-ok { background: #15803d; border-color: #15803d; }
     .btn-warn { background: #b45309; border-color: #b45309; }
     .btn-bad { background: #b91c1c; border-color: #b91c1c; }
-    .logout-wrap { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .sections-row { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 900px) { .sections-row { grid-template-columns: 1fr; } }
+    .gear-box { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .gear-panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; min-width: 240px;
+    }
+    .sections-row {
+      display: flex; flex-direction: row; gap: 12px; margin-bottom: 16px;
+      overflow-x: auto; padding-bottom: 4px;
+    }
     details.box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; flex: 1 1 320px; min-width: 300px;
     }
     details.box > summary {
       list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 800; font-size: 15px;
@@ -81,21 +88,31 @@
 
     <section id="dashboard" class="hidden">
       <div class="card">
-        <div class="stats-row">
-          <div class="stat">
-            <div style="color:var(--muted);font-weight:700;">عدد المدارس</div>
-            <div id="statSchools" class="num">0</div>
-          </div>
+        <div class="top-bar">
           <div class="stat">
             <div style="color:var(--muted);font-weight:700;">عدد التلاميذ</div>
             <div id="statTotal" class="num">0</div>
           </div>
-        </div>
-        <div class="logout-wrap">
-          <small id="adminIdentity" style="color:var(--muted);"></small>
-          <div class="row">
-            <button id="refreshBtn" class="btn-primary">تحديث</button>
-            <button id="logoutBtn" class="btn-bad">خروج</button>
+
+          <div class="gear-box">
+            <div class="row">
+              <button type="button" id="refreshBtn" class="btn-primary">تحديث</button>
+              <button type="button" id="gearBtn" title="الإعدادات">⚙</button>
+            </div>
+            <div id="gearPanel" class="gear-panel hidden">
+              <div id="gearAuthBox" class="row">
+                <input id="gearPasswordInput" type="password" placeholder="كلمة السر لفتح الترس" />
+                <button type="button" id="unlockGearBtn" class="btn-primary">فتح</button>
+              </div>
+              <div id="gearContent" class="hidden">
+                <div id="adminIdentity" style="color:var(--muted);font-size:13px;margin-bottom:10px;word-break:break-all;"></div>
+                <div class="row">
+                  <button type="button" id="logoutBtn" class="btn-bad">خروج</button>
+                  <button type="button" id="lockGearBtn">إغلاق</button>
+                </div>
+              </div>
+              <div id="gearMsg" class="msg"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -172,6 +189,8 @@
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       sendEmailVerification,
+      EmailAuthProvider,
+      reauthenticateWithCredential,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -209,11 +228,21 @@
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
 
+    const gearBtn = document.getElementById("gearBtn");
+    const gearPanel = document.getElementById("gearPanel");
+    const gearAuthBox = document.getElementById("gearAuthBox");
+    const gearContent = document.getElementById("gearContent");
+    const gearPasswordInput = document.getElementById("gearPasswordInput");
+    const unlockGearBtn = document.getElementById("unlockGearBtn");
+    const lockGearBtn = document.getElementById("lockGearBtn");
+    const gearMsg = document.getElementById("gearMsg");
+
     const pageSize = 50;
     let allCards = [];
     let activeCardsCollection = "profiles";
     let currentPage = 1;
     let blockNextAuthRedirect = false;
+    let gearUnlocked = false;
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -250,8 +279,22 @@
         || data.status === "suspended";
     }
 
-    function getSchoolKey(c) {
-      return String(c.schoolName || c.schoolNum || "").trim();
+    function resetGearLock() {
+      gearUnlocked = false;
+      gearPanel.classList.add("hidden");
+      gearAuthBox.classList.remove("hidden");
+      gearContent.classList.add("hidden");
+      gearPasswordInput.value = "";
+      gearMsg.textContent = "";
+    }
+
+    async function verifyCurrentAdminPassword(password) {
+      const user = auth.currentUser;
+      if (!user || !user.email) return false;
+      if (!password) return false;
+      const credential = EmailAuthProvider.credential(user.email, password);
+      await reauthenticateWithCredential(user, credential);
+      return true;
     }
 
     async function writeAuditLog({ action, scope, targetCount, targetLabel = "" }) {
@@ -294,8 +337,6 @@
     }
 
     function renderStats() {
-      const schools = new Set(allCards.map(getSchoolKey).filter(Boolean));
-      document.getElementById("statSchools").textContent = schools.size;
       document.getElementById("statTotal").textContent = allCards.length;
     }
 
@@ -343,15 +384,22 @@
       });
     }
 
-    async function applyBatchStatus(targets, suspend, label, scope, confirmPhrase = "") {
+    async function applyBatchStatus(targets, suspend, label, scope, requirePassword = false) {
       if (!targets.length) {
         dashMsg.textContent = "لا توجد بطاقات مطابقة.";
         return;
       }
       if (!confirm(`تأكيد ${label} على ${targets.length} بطاقة؟`)) return;
-      if (confirmPhrase) {
-        const typed = prompt(`اكتب العبارة للتأكيد: ${confirmPhrase}`);
-        if (typed !== confirmPhrase) return;
+
+      if (requirePassword) {
+        const typedPassword = prompt("أدخل كلمة السر للتأكيد:");
+        if (!typedPassword) return;
+        try {
+          await verifyCurrentAdminPassword(typedPassword);
+        } catch (_) {
+          dashMsg.textContent = "كلمة السر غير صحيحة.";
+          return;
+        }
       }
 
       const chunkSize = 400;
@@ -426,6 +474,34 @@
       });
     }
 
+    gearBtn.addEventListener("click", () => {
+      gearPanel.classList.toggle("hidden");
+      gearMsg.textContent = "";
+      if (!gearUnlocked) {
+        gearAuthBox.classList.remove("hidden");
+        gearContent.classList.add("hidden");
+        gearPasswordInput.focus();
+      }
+    });
+
+    unlockGearBtn.addEventListener("click", async () => {
+      gearMsg.textContent = "";
+      unlockGearBtn.disabled = true;
+      try {
+        await verifyCurrentAdminPassword(gearPasswordInput.value);
+        gearUnlocked = true;
+        gearPasswordInput.value = "";
+        gearAuthBox.classList.add("hidden");
+        gearContent.classList.remove("hidden");
+      } catch (_) {
+        gearMsg.textContent = "كلمة السر غير صحيحة.";
+      } finally {
+        unlockGearBtn.disabled = false;
+      }
+    });
+
+    lockGearBtn.addEventListener("click", resetGearLock);
+
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       loginMsg.textContent = "";
@@ -471,6 +547,7 @@
         return;
       }
       if (!user) {
+        resetGearLock();
         dashboard.classList.add("hidden");
         loginCard.classList.remove("hidden");
         return;
@@ -509,10 +586,10 @@
     );
 
     document.getElementById("suspendAllBtn").addEventListener("click", () =>
-      applyBatchStatus(allCards, true, "إيقاف الكل", "all", "إيقاف الكل")
+      applyBatchStatus(allCards, true, "إيقاف الكل", "all", true)
     );
     document.getElementById("activateAllBtn").addEventListener("click", () =>
-      applyBatchStatus(allCards, false, "تفعيل الكل", "all", "تفعيل الكل")
+      applyBatchStatus(allCards, false, "تفعيل الكل", "all", false)
     );
 
     prevPageBtn.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderTable(); } });
