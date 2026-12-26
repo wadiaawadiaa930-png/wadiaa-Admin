@@ -68,7 +68,7 @@
     <section id="loginCard" class="card">
       <h2 style="margin:0 0 8px;">دخول Wadiaa Admin</h2>
       <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
-        الدخول مخصص للإيميلات المعتمدة من مجلد <code>admins</code> (وداعة أدمن) في مشروع <code>wadiaa-files-bbc17</code>.
+        الدخول مخصص للإيميلات المعتمدة من مجلد <code>admins</code> في مشروع <code>wadiaa-files-bbc17</code>.
       </p>
       <form id="loginForm" class="row">
         <input id="emailInput" type="email" placeholder="البريد الإلكتروني المعتمد" required />
@@ -293,32 +293,18 @@
     async function isApprovedWadiaaAdmin(user) {
       if (!user) return false;
       const emailLower = String(user.email || "").toLowerCase().trim();
-      const hasAdminTag = /wadiaa[-_]?admin/.test(emailLower);
-
       const docIds = [user.uid, emailLower].filter(Boolean);
+
       for (const id of docIds) {
         try {
           const snap = await getDoc(doc(db, "admins", id));
           if (snap.exists()) {
             const data = snap.data() || {};
-            if (data.active === false) return false;
-            return true;
+            return data.active !== false;
           }
         } catch (_) {}
       }
-
-      try {
-        const allAdminsSnap = await getDocs(collection(db, "admins"));
-        for (const d of allAdminsSnap.docs) {
-          const data = d.data() || {};
-          const docEmail = String(data.email || d.id || "").toLowerCase().trim();
-          if (docEmail && docEmail === emailLower && data.active !== false) {
-            return true;
-          }
-        }
-      } catch (_) {}
-
-      return hasAdminTag && user.emailVerified === true;
+      return false;
     }
 
     async function writeAuditLog({ action, scope, targetCount, reason, targetLabel = "" }) {
@@ -555,7 +541,11 @@
     function getSchoolBulkTargets() {
       const school = normalizeText(document.getElementById("schoolBulkInput").value);
       if (!school) return [];
-      return allCards.filter((c) => normalizeText(c.schoolNum) === school || normalizeText(c.schoolName) === school);
+      return allCards.filter((c) => {
+        const num = normalizeText(c.schoolNum);
+        const name = normalizeText(c.schoolName);
+        return num === school || name === school || (num && num.includes(school));
+      });
     }
 
     loginForm.addEventListener("submit", async (e) => {
