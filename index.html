@@ -75,7 +75,6 @@
       line-height: 1.7;
       color: var(--text);
     }
-    .info-nums { color: var(--accent); font-weight: 700; word-break: break-word; }
 
     input, select, button {
       border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
@@ -512,17 +511,16 @@
         }
 
         const schoolStudents = sortByStudentNum(allCards.filter((c) => matchSchool(c, school)));
-        const schoolNums = schoolStudents.map((c) => getStudentNum(c)).filter(Boolean);
         const pinStudents = pin
           ? schoolStudents.filter((c) => normalizeText(c.teacherPin).includes(pin))
           : [];
 
         let statsHtml = `<div>عدد تلاميذ المدرسة: <strong>${schoolStudents.length}</strong></div>`;
-        if (schoolNums.length) {
-          statsHtml += `<div class="info-nums">أرقام التلاميذ في المدرسة: ${escapeHtml(schoolNums.join(" - "))}</div>`;
-        }
         if (pin) {
           statsHtml += `<div>عدد التلاميذ لدى المعلم (PIN): <strong>${pinStudents.length}</strong></div>`;
+        }
+        if (studentNum) {
+          statsHtml += `<div>رقم التلميذ المحدد: <strong>${escapeHtml(studentNum)}</strong></div>`;
         }
         $("studentStatsBox").innerHTML = statsHtml;
         $("studentStatsBox").classList.remove("hidden");
