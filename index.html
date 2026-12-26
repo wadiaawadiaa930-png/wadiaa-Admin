@@ -216,9 +216,24 @@
         <h2 class="text-lg font-extrabold" style="color: var(--navy);">بوابة الأدمن</h2>
         <p class="text-xs font-bold text-slate-500">تسجيل الدخول أو إنشاء حساب admin مع تفعيل الإيميل</p>
       </div>
-      <button id="back-to-pass-btn" type="button" class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg border bg-slate-50 text-slate-700 cursor-pointer" style="border-color: var(--border);">
-        قفل
-      </button>
+      <div class="flex items-center gap-1.5">
+        <div id="gate-settings-wrap" class="relative hidden">
+          <button id="gate-gear-btn" type="button" aria-label="خيارات الحساب" aria-expanded="false"
+            class="w-8 h-8 rounded-lg border bg-slate-50 text-[#0c3559] flex items-center justify-center text-sm cursor-pointer hover:bg-slate-100"
+            style="border-color: var(--border);">⚙️</button>
+          <div id="gate-settings-menu" class="hidden absolute left-0 mt-2 w-48 rounded-xl border bg-white shadow-lg p-1.5 z-50 space-y-1" style="border-color: var(--border);">
+            <button id="gate-logout-btn" type="button" class="w-full text-right px-3 py-2 rounded-lg text-xs font-extrabold text-[#0c3559] hover:bg-slate-50 cursor-pointer">
+              تسجيل الخروج
+            </button>
+            <button id="gate-delete-account-btn" type="button" class="w-full text-right px-3 py-2 rounded-lg text-xs font-extrabold text-rose-700 hover:bg-rose-50 cursor-pointer">
+              حذف الحساب نهائياً
+            </button>
+          </div>
+        </div>
+        <button id="back-to-pass-btn" type="button" class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg border bg-slate-50 text-slate-700 cursor-pointer" style="border-color: var(--border);">
+          قفل
+        </button>
+      </div>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
@@ -261,8 +276,11 @@
             class="w-9 h-9 rounded-lg border bg-slate-50 text-[#0c3559] flex items-center justify-center text-base cursor-pointer hover:bg-slate-100"
             style="border-color: var(--border);">⚙️</button>
           <div id="settings-menu" class="hidden absolute left-0 mt-2 w-52 rounded-xl border bg-white shadow-lg p-2 z-50 space-y-1" style="border-color: var(--border);">
-            <button id="logout-btn" type="button" class="w-full text-right px-3 py-2 rounded-lg text-xs font-extrabold text-rose-700 hover:bg-rose-50 cursor-pointer">
+            <button id="logout-btn" type="button" class="w-full text-right px-3 py-2 rounded-lg text-xs font-extrabold text-[#0c3559] hover:bg-slate-50 cursor-pointer">
               تسجيل الخروج وقفل التطبيق
+            </button>
+            <button id="delete-account-btn" type="button" class="w-full text-right px-3 py-2 rounded-lg text-xs font-extrabold text-rose-700 hover:bg-rose-50 cursor-pointer">
+              حذف الحساب نهائياً
             </button>
           </div>
         </div>
@@ -358,10 +376,10 @@
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-      sendEmailVerification, signInAnonymously, signOut
+      sendEmailVerification, signInAnonymously, signOut, deleteUser
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, setDoc, query, where, getDocs, limit
+      getFirestore, collection, doc, getDoc, setDoc, deleteDoc, query, where, getDocs, limit
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -379,7 +397,6 @@
     const NUMERIC_HEADER = "9";
     const APP_GATE_PASSWORD = "Wadiaa..002231";
     const APP_GATE_SESSION_KEY = "wadiaa_qr_pass_ok";
-    const ROOT_ADMIN_EMAIL = "wadiaawadiaa930@gmail.com";
 
     const app = getApps().find((a) => a.name === "wadiaa-hierarchy") || initializeApp(firebaseConfig, "wadiaa-hierarchy");
     const auth = getAuth(app);
@@ -396,7 +413,13 @@
     const isCardSuspended = (data) => Boolean(data?.subscriptionSuspended) || data?.accountStatus === "suspended_annual_subscription" || Boolean(data?.emailActivationLocked);
     const safeFileName = (name) => String(name || "student").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_") || "student";
 
-    const params = new URLSearchParams(window.location.search);
+    const rawSearch = (() => {
+      try {
+        if (window.parent && window.parent !== window && window.parent.location.search) return window.parent.location.search;
+      } catch (_) {}
+      return window.location.search || "";
+    })();
+    const params = new URLSearchParams(rawSearch);
     const isTeacherReaderMode = params.get("qr") === "1" || Boolean(params.get("cipher"));
 
     let qrAuthMode = "login";
@@ -428,6 +451,11 @@
       $("settings-gear-btn").setAttribute("aria-expanded", "false");
     }
 
+    function closeGateSettingsMenu() {
+      $("gate-settings-menu").classList.add("hidden");
+      $("gate-gear-btn").setAttribute("aria-expanded", "false");
+    }
+
     function syncScreens() {
       if (isTeacherReaderMode) {
         $("teacher-reader-gate").classList.remove("hidden");
@@ -437,11 +465,13 @@
         return;
       }
       const user = auth.currentUser;
-      const canEnter = Boolean(user) && !user.isAnonymous && isAuthorizedAdmin;
+      const hasAccount = Boolean(user) && !user.isAnonymous;
+      const canEnter = hasAccount && isAuthorizedAdmin;
       $("teacher-reader-gate").classList.add("hidden");
       $("auth-gate").classList.toggle("hidden", passUnlocked);
       $("account-gate").classList.toggle("hidden", !passUnlocked || canEnter);
       $("app-main").classList.toggle("hidden", !passUnlocked || !canEnter);
+      $("gate-settings-wrap").classList.toggle("hidden", !hasAccount);
     }
 
     function setQrAuthMode(nextMode) {
@@ -467,6 +497,36 @@
         setDoc(doc(db, "admins", user.uid), payload, { merge: true }),
         setDoc(doc(db, "admins", emailLower), payload, { merge: true })
       ]);
+    }
+
+    async function handleDeleteCurrentAccount() {
+      closeSettingsMenu();
+      closeGateSettingsMenu();
+      const user = auth.currentUser;
+      if (!user || user.isAnonymous) return;
+      const confirmed = window.confirm("هل أنت متأكد من حذف هذا الحساب نهائياً؟ لا يمكن التراجع عن هذه العملية.");
+      if (!confirmed) return;
+      const emailLower = normalizeEmail(user.email);
+      try {
+        await Promise.allSettled([
+          deleteDoc(doc(db, "admins", user.uid)),
+          ...(emailLower ? [deleteDoc(doc(db, "admins", emailLower))] : [])
+        ]);
+        await deleteUser(user);
+        isAuthorizedAdmin = false;
+        passUnlocked = false;
+        try { sessionStorage.removeItem(APP_GATE_SESSION_KEY); } catch (_) {}
+        $("qr-verify-actions").classList.add("hidden");
+        $("account-status").textContent = "";
+        syncScreens();
+        showToast("تم حذف الحساب نهائياً");
+      } catch (err) {
+        const msg = err?.code === "auth/requires-recent-login"
+          ? "لحذف الحساب نهائياً، سجّل الخروج ثم ادخل مجدداً وحاول الحذف."
+          : (err?.message || "تعذر حذف الحساب.");
+        $("account-status").textContent = msg;
+        showToast(msg);
+      }
     }
 
     function bytesToDigits(bytes) { let out = NUMERIC_HEADER; for (let i = 0; i < bytes.length; i++) out += String(bytes[i]).padStart(3, "0"); return out; }
@@ -576,7 +636,6 @@
       const emailLower = normalizeEmail(user.email);
       try { const tokenRes = await user.getIdTokenResult(); if (tokenRes?.claims?.admin === true) return true; } catch (_) {}
       if (!user.emailVerified) return false;
-      if (emailLower === ROOT_ADMIN_EMAIL) return true;
       for (const ref of [doc(db, "admins", user.uid), ...(emailLower ? [doc(db, "admins", emailLower)] : [])]) {
         try {
           const snap = await getDoc(ref);
@@ -609,6 +668,7 @@
     });
 
     $("back-to-pass-btn").addEventListener("click", () => {
+      closeGateSettingsMenu();
       passUnlocked = false; try { sessionStorage.removeItem(APP_GATE_SESSION_KEY); } catch (_) {} syncScreens();
     });
 
@@ -627,7 +687,7 @@
       await registerAdminDoc(user);
       isAuthorizedAdmin = await verifyAdminAccount(user);
       if (isAuthorizedAdmin) { $("qr-verify-actions").classList.add("hidden"); syncScreens(); showToast("تم التفعيل والدخول"); }
-      else { $("account-status").textContent = "هذا الحساب غير معتمد كأدمن في قاعدة البيانات."; }
+      else { $("account-status").textContent = "تعذر تسجيل الحساب كأدمن. تأكد من نشر قواعد Firestore المحدثة."; }
     });
 
     $("admin-login-form").addEventListener("submit", async (e) => {
@@ -641,6 +701,7 @@
           await sendEmailVerification(cred.user);
           $("qr-verify-actions").classList.remove("hidden");
           $("account-status").textContent = "تم إنشاء حساب admin. فعّله عبر الرابط المرسل لإيميلك ثم اضغط «تحققت من الرابط».";
+          syncScreens();
           return;
         }
         const cred = await signInWithEmailAndPassword(auth, email, password);
@@ -648,14 +709,15 @@
         if (!cred.user.emailVerified) {
           $("qr-verify-actions").classList.remove("hidden");
           $("account-status").textContent = "يجب تفعيل البريد الإلكتروني أولاً.";
+          syncScreens();
           return;
         }
+        await registerAdminDoc(cred.user);
         const ok = await verifyAdminAccount(cred.user);
         if (!ok) {
           isAuthorizedAdmin = false; await signOut(auth).catch(() => null);
           $("account-status").textContent = "هذا الحساب غير مخوّل كأدمن."; syncScreens(); return;
         }
-        await registerAdminDoc(cred.user);
         isAuthorizedAdmin = true; $("qr-verify-actions").classList.add("hidden"); syncScreens(); showToast("تم الدخول");
         if (cleanDigits($("school-input").value || $("batch-school-input").value)) runStudentSearch();
       } catch (err) { $("account-status").textContent = err?.message || "تعذر إتمام العملية."; }
@@ -668,10 +730,10 @@
         const seq = ++authCheckSeq;
         if (!user || user.isAnonymous) { isAuthorizedAdmin = false; syncScreens(); return; }
         if (!user.emailVerified) { isAuthorizedAdmin = false; $("qr-verify-actions").classList.remove("hidden"); syncScreens(); return; }
+        await registerAdminDoc(user);
         const ok = await verifyAdminAccount(user);
         if (seq !== authCheckSeq) return;
-        if (!ok) { isAuthorizedAdmin = false; await signOut(auth).catch(() => null); $("account-status").textContent = "الدخول مقتصر على حساب الأدمن فقط."; syncScreens(); return; }
-        await registerAdminDoc(user);
+        if (!ok) { isAuthorizedAdmin = false; syncScreens(); return; }
         isAuthorizedAdmin = true; syncScreens();
         if (cleanDigits($("school-input").value || $("batch-school-input").value)) runStudentSearch();
       });
@@ -683,12 +745,28 @@
       const menu = $("settings-menu"), isOpen = !menu.classList.contains("hidden");
       menu.classList.toggle("hidden", isOpen); $("settings-gear-btn").setAttribute("aria-expanded", String(!isOpen));
     });
-    document.addEventListener("click", (e) => { if (!e.target.closest("#settings-menu") && !e.target.closest("#settings-gear-btn")) closeSettingsMenu(); });
-    $("logout-btn").addEventListener("click", async () => {
-      closeSettingsMenu(); isAuthorizedAdmin = false; passUnlocked = false; batchDirHandle = null;
+    $("gate-gear-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = $("gate-settings-menu"), isOpen = !menu.classList.contains("hidden");
+      menu.classList.toggle("hidden", isOpen); $("gate-gear-btn").setAttribute("aria-expanded", String(!isOpen));
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#settings-menu") && !e.target.closest("#settings-gear-btn")) closeSettingsMenu();
+      if (!e.target.closest("#gate-settings-menu") && !e.target.closest("#gate-gear-btn")) closeGateSettingsMenu();
+    });
+
+    async function doLogout() {
+      closeSettingsMenu(); closeGateSettingsMenu();
+      isAuthorizedAdmin = false; passUnlocked = false; batchDirHandle = null;
+      $("qr-verify-actions").classList.add("hidden");
       try { sessionStorage.removeItem(APP_GATE_SESSION_KEY); } catch (_) {}
       await signOut(auth).catch(() => null); syncScreens(); showToast("تم تسجيل الخروج");
-    });
+    }
+
+    $("logout-btn").addEventListener("click", doLogout);
+    $("gate-logout-btn").addEventListener("click", doLogout);
+    $("delete-account-btn").addEventListener("click", handleDeleteCurrentAccount);
+    $("gate-delete-account-btn").addEventListener("click", handleDeleteCurrentAccount);
 
     function syncSharedFilters(sourceMode) {
       if (sourceMode === "individual") { $("batch-school-input").value = $("school-input").value; $("batch-pin-input").value = $("pin-input").value; $("batch-class-input").value = $("class-input").value; }
