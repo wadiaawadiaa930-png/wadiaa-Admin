@@ -22,9 +22,9 @@
     }
     * { box-sizing: border-box; font-family: 'Tajawal', 'Inter', system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
     .container { max-width: 1120px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .row-nowrap { display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; overflow-x: auto; }
 
@@ -38,19 +38,38 @@
       border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 800; color: var(--accent);
     }
 
-    .accordion-header {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer;
+    .tabs-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .accordion-sign { font-size: 20px; line-height: 1; font-weight: 800; color: var(--accent); }
-    .accordion-body { margin-top: 12px; }
+    .tab-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: var(--panel);
+    }
+    .tab-sign { font-size: 18px; line-height: 1; font-weight: 800; color: var(--accent); }
 
     input, select, button {
       border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
       background: var(--panel); color: var(--text); font-size: 14px;
     }
-    input { min-width: 150px; flex: 1 1 180px; }
+    input { min-width: 140px; flex: 1 1 170px; }
     button { cursor: pointer; font-weight: 700; transition: opacity .15s; white-space: nowrap; }
     button:hover:not(:disabled) { opacity: .9; }
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -82,6 +101,10 @@
       font-weight: 800; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 9999;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) {
+      .tab-btn { padding: 10px 8px; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -102,7 +125,7 @@
 
     <!-- لوحة الأدمن -->
     <section id="dashboard" class="hidden">
-      <!-- الشريط العلوي: عدد التلاميذ الكلي فقط -->
+      <!-- الشريط العلوي: عدد التلاميذ الكلي -->
       <div class="card header-bar">
         <h1 class="header-title">وديعة أدمن</h1>
         <div class="row">
@@ -111,71 +134,71 @@
         </div>
       </div>
 
-      <!-- الخانة الأولى: بحث التلاميذ والتحكم بالـ PIN + لائحة التلاميذ -->
-      <div class="card">
-        <button type="button" class="accordion-header" data-panel="panel1">
-          <span>1. بحث التلاميذ والتحكم بالـ PIN</span>
-          <span id="sign1" class="accordion-sign">−</span>
+      <!-- الخانات الثلاث في صف واحد -->
+      <div class="tabs-row">
+        <button type="button" class="tab-btn active" data-panel="panel1">
+          <span>التلاميذ</span>
+          <span class="tab-sign">−</span>
         </button>
-        <div id="panel1" class="accordion-body">
-          <div class="row">
-            <input id="studentSchoolInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة" />
-            <input id="studentPinInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم PIN" />
-            <input id="studentNumberInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم التلميذ" />
-          </div>
-          <div id="pinBatchActions" class="row hidden" style="margin-top:10px;">
-            <button type="button" id="activatePinAllBtn" class="btn-ok">تفعيل كل تلاميذ الـ PIN</button>
-            <button type="button" id="suspendPinAllBtn" class="btn-bad">إيقاف كل تلاميذ الـ PIN</button>
-          </div>
-          <div id="dashMsg" class="msg"></div>
-
-          <!-- لائحة واحدة للتلاميذ (تمرير طبيعي بالإصبع بدون صفحات) -->
-          <div id="resultsCard" class="table-wrap hidden">
-            <table>
-              <thead>
-                <tr>
-                  <th>رقم التلميذ</th>
-                  <th>الاسم واللقب</th>
-                  <th>المدرسة</th>
-                  <th>PIN</th>
-                  <th>الحالة</th>
-                  <th>الإجراء</th>
-                </tr>
-              </thead>
-              <tbody id="cardsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
+        <button type="button" class="tab-btn" data-panel="panel2">
+          <span>كل المدارس</span>
+          <span class="tab-sign">−</span>
+        </button>
+        <button type="button" class="tab-btn" data-panel="panel3">
+          <span>كل الحسابات</span>
+          <span class="tab-sign">−</span>
+        </button>
       </div>
 
-      <!-- الخانة الثانية: تفعيل وإيقاف كل المدرسة -->
-      <div class="card">
-        <button type="button" class="accordion-header" data-panel="panel2">
-          <span>2. تفعيل وإيقاف كل المدرسة</span>
-          <span id="sign2" class="accordion-sign">−</span>
-        </button>
-        <div id="panel2" class="accordion-body hidden">
-          <div class="row">
-            <input id="adminSchoolInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة" />
-            <button type="button" id="activateSchoolBtn" class="btn-ok">تفعيل كل المدرسة</button>
-            <button type="button" id="suspendSchoolBtn" class="btn-warn">إيقاف كل المدرسة</button>
-          </div>
-          <div id="schoolMsg" class="msg"></div>
+      <!-- الخانة الأولى: التلاميذ (المدرسة -> PIN -> رقم التلميذ + تحكم PIN) -->
+      <div id="panel1" class="card">
+        <div class="row">
+          <input id="studentSchoolInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة" />
+          <input id="studentPinInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم PIN" />
+          <input id="studentNumberInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم التلميذ" />
         </div>
+        <div id="pinBatchActions" class="row hidden" style="margin-top:10px;">
+          <button type="button" id="activatePinAllBtn" class="btn-ok">تفعيل كل تلاميذ الـ PIN</button>
+          <button type="button" id="suspendPinAllBtn" class="btn-bad">إيقاف كل تلاميذ الـ PIN</button>
+        </div>
+        <div id="dashMsg" class="msg"></div>
       </div>
 
-      <!-- الخانة الثالثة: تفعيل وإيقاف / تجميد كل الحسابات في سطر واحد -->
-      <div class="card">
-        <button type="button" class="accordion-header" data-panel="panel3">
-          <span>3. تفعيل وإيقاف كل الحسابات</span>
-          <span id="sign3" class="accordion-sign">−</span>
-        </button>
-        <div id="panel3" class="accordion-body hidden">
-          <div class="row-nowrap">
-            <button type="button" id="activateAllBtn" class="btn-ok">تفعيل كل الحسابات</button>
-            <button type="button" id="suspendAllBtn" class="btn-bad">إيقاف / تجميد كل الحسابات</button>
-          </div>
-          <div id="gearMsg" class="msg"></div>
+      <!-- الخانة الثانية: كل المدارس (تفعيل/إيقاف جماعي للمدرسة) -->
+      <div id="panel2" class="card hidden">
+        <div class="row">
+          <input id="adminSchoolInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة" />
+          <button type="button" id="activateSchoolBtn" class="btn-ok">تفعيل كل المدرسة</button>
+          <button type="button" id="suspendSchoolBtn" class="btn-warn">إيقاف كل المدرسة</button>
+        </div>
+        <div id="schoolMsg" class="msg"></div>
+      </div>
+
+      <!-- الخانة الثالثة: كل الحسابات في سطر واحد -->
+      <div id="panel3" class="card hidden">
+        <div class="row-nowrap">
+          <button type="button" id="activateAllBtn" class="btn-ok">تفعيل كل الحسابات</button>
+          <button type="button" id="suspendAllBtn" class="btn-bad">إيقاف / تجميد كل الحسابات</button>
+        </div>
+        <div id="gearMsg" class="msg"></div>
+      </div>
+
+      <!-- لائحة واحدة للتلاميذ (تمرير طبيعي بالإصبع بدون صفحات) -->
+      <div id="resultsCard" class="card hidden">
+        <div id="tableWrap" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم التلميذ</th>
+                <th>الاسم واللقب</th>
+                <th>المدرسة</th>
+                <th>PIN</th>
+                <th>الحالة</th>
+                <th>الإجراء</th>
+              </tr>
+            </thead>
+            <tbody id="cardsTableBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -227,6 +250,7 @@
 
     let allCards = [];
     let filteredCards = [];
+    let activePanel = "panel1";
     let activeCardsCollection = "profiles";
     let blockNextAuthRedirect = false;
 
@@ -263,19 +287,19 @@
         || data.status === "disabled" || data.status === "suspended";
     }
 
-    function toggleAccordion(panelId) {
-      ["panel1", "panel2", "panel3"].forEach((id, idx) => {
-        const el = $(id);
-        const sign = $("sign" + (idx + 1));
-        const isTarget = id === panelId;
-        const willOpen = isTarget ? el.classList.contains("hidden") : false;
-        el.classList.toggle("hidden", !willOpen);
-        sign.textContent = "−";
+    function selectPanel(panelId) {
+      activePanel = panelId;
+      ["panel1", "panel2", "panel3"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== panelId);
       });
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.panel === panelId);
+      });
+      refreshCurrentList();
     }
 
-    document.querySelectorAll(".accordion-header").forEach((btn) => {
-      btn.addEventListener("click", () => toggleAccordion(btn.dataset.panel));
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectPanel(btn.dataset.panel));
     });
 
     async function verifyCurrentAdminPassword(password) {
@@ -313,7 +337,7 @@
         }
         allCards = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         $("totalStudentsBadge").textContent = `إجمالي التلاميذ: ${allCards.length}`;
-        applySearchFilters();
+        refreshCurrentList();
       } catch (err) {
         allCards = [];
         $("totalStudentsBadge").textContent = "إجمالي التلاميذ: 0";
@@ -339,7 +363,7 @@
           targetCount: 1,
           targetLabel: `${getStudentFullName(card)} (${card.id})`
         });
-        applySearchFilters();
+        refreshCurrentList();
         showToast(suspend ? "تم إيقاف الحساب" : "تم تفعيل الحساب");
       } catch (err) {
         dashMsg.textContent = err.message;
@@ -368,30 +392,9 @@
       showToast("تم التحديث");
     }
 
-    function applySearchFilters() {
-      const school = normalizeText(studentSchoolInput.value);
-      const pin = normalizeText(studentPinInput.value);
-      const studentNum = studentNumberInput.value.trim();
-
-      $("pinBatchActions").classList.toggle("hidden", !(school && pin));
-
-      if (!school) {
-        filteredCards = [];
-        resultsCard.classList.add("hidden");
-        return;
-      }
-
-      filteredCards = allCards
-        .filter((c) => {
-          const sMatch = normalizeText(c.schoolNum).includes(school) || normalizeText(c.schoolName).includes(school);
-          const pMatch = !pin || normalizeText(c.teacherPin).includes(pin);
-          const nMatch = !studentNum || String(c.studentNumber ?? c.studentNum ?? "") === studentNum;
-          return sMatch && pMatch && nMatch;
-        })
-        .sort((a, b) => parseInt(a.studentNumber ?? a.studentNum ?? "999999", 10) - parseInt(b.studentNumber ?? b.studentNum ?? "999999", 10));
-
+    function renderTable(list) {
       tbody.innerHTML = "";
-      filteredCards.forEach((c) => {
+      list.forEach((c) => {
         const susp = isSuspended(c);
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -411,8 +414,55 @@
         tr.querySelector(".susp-btn").addEventListener("click", () => setSingleStudentStatus(c, true));
         tbody.appendChild(tr);
       });
+      resultsCard.classList.toggle("hidden", list.length === 0);
+    }
 
-      resultsCard.classList.toggle("hidden", filteredCards.length === 0);
+    function sortByStudentNum(list) {
+      return [...list].sort((a, b) =>
+        parseInt(a.studentNumber ?? a.studentNum ?? "999999", 10) - parseInt(b.studentNumber ?? b.studentNum ?? "999999", 10)
+      );
+    }
+
+    function refreshCurrentList() {
+      if (activePanel === "panel1") {
+        const school = normalizeText(studentSchoolInput.value);
+        const pin = normalizeText(studentPinInput.value);
+        const studentNum = studentNumberInput.value.trim();
+
+        $("pinBatchActions").classList.toggle("hidden", !(school && pin));
+
+        if (!school) {
+          filteredCards = [];
+          resultsCard.classList.add("hidden");
+          return;
+        }
+
+        filteredCards = sortByStudentNum(
+          allCards.filter((c) => {
+            const sMatch = normalizeText(c.schoolNum).includes(school) || normalizeText(c.schoolName).includes(school);
+            const pMatch = !pin || normalizeText(c.teacherPin).includes(pin);
+            const nMatch = !studentNum || String(c.studentNumber ?? c.studentNum ?? "") === studentNum;
+            return sMatch && pMatch && nMatch;
+          })
+        );
+        renderTable(filteredCards);
+        return;
+      }
+
+      if (activePanel === "panel2") {
+        const school = normalizeText(adminSchoolInput.value);
+        if (!school) {
+          resultsCard.classList.add("hidden");
+          return;
+        }
+        const schoolList = sortByStudentNum(
+          allCards.filter((c) => normalizeText(c.schoolNum).includes(school) || normalizeText(c.schoolName).includes(school))
+        );
+        renderTable(schoolList);
+        return;
+      }
+
+      resultsCard.classList.add("hidden");
     }
 
     $("activatePinAllBtn").addEventListener("click", () =>
@@ -425,7 +475,7 @@
     function getSchoolTargets() {
       const s = normalizeText(adminSchoolInput.value);
       if (!s) return [];
-      return allCards.filter((c) => normalizeText(c.schoolNum) === s || normalizeText(c.schoolName) === s);
+      return allCards.filter((c) => normalizeText(c.schoolNum).includes(s) || normalizeText(c.schoolName).includes(s));
     }
 
     $("activateSchoolBtn").addEventListener("click", () =>
@@ -473,8 +523,8 @@
       await loadCards();
     });
 
-    [studentSchoolInput, studentPinInput, studentNumberInput].forEach((input) => {
-      input.addEventListener("input", applySearchFilters);
+    [studentSchoolInput, studentPinInput, studentNumberInput, adminSchoolInput].forEach((input) => {
+      input.addEventListener("input", refreshCurrentList);
     });
 
     $("logoutBtn").addEventListener("click", () => signOut(auth));
