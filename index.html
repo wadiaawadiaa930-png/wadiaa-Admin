@@ -183,6 +183,15 @@
     let allCards = [];
     let currentPage = 1;
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
     function isSuspended(data) {
       return data.subscriptionSuspended === true
         || data.accountStatus === "suspended_annual_subscription"
@@ -256,12 +265,20 @@
       await updateDoc(doc(db, "parent_cards", cardId), payload);
     }
 
-    async function applyBatchStatus(targets, suspend, label) {
+    async function applyBatchStatus(targets, suspend, label, confirmPhrase = "") {
       if (!targets.length) {
         dashMsg.textContent = "لا توجد بطاقات مطابقة للتنفيذ.";
         return;
       }
       if (!confirm(`تأكيد ${label} على ${targets.length} بطاقة؟`)) return;
+
+      if (confirmPhrase) {
+        const typed = prompt(`تحذير خطير: هذا الإجراء سيؤثر على جميع البطاقات (${targets.length}).\nاكتب العبارة التالية للتأكيد: ${confirmPhrase}`);
+        if (typed !== confirmPhrase) {
+          dashMsg.textContent = "تم إلغاء العملية لأن عبارة التأكيد غير مطابقة.";
+          return;
+        }
+      }
 
       const reason = document.getElementById("reasonInput").value.trim();
       const chunkSize = 400;
@@ -304,14 +321,14 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${start + idx + 1}</td>
-          <td><code>${c.id}</code></td>
-          <td>${c.schoolNum ?? "-"}</td>
-          <td>${c.teacherPin ?? "-"}</td>
-          <td>${c.studentNumber ?? "-"}</td>
+          <td><code>${escapeHtml(c.id)}</code></td>
+          <td>${escapeHtml(c.schoolNum ?? "-")}</td>
+          <td>${escapeHtml(c.teacherPin ?? "-")}</td>
+          <td>${escapeHtml(c.studentNumber ?? "-")}</td>
           <td><span class="badge ${susp ? "badge-bad" : "badge-ok"}">${susp ? "معلّق" : "نشط"}</span></td>
-          <td>${c.suspensionReason || "-"}</td>
+          <td>${escapeHtml(c.suspensionReason || "-")}</td>
           <td>
-            <button class="${susp ? "btn-ok" : "btn-warn"}" data-id="${c.id}" data-suspend="${!susp}">
+            <button class="${susp ? "btn-ok" : "btn-warn"}" data-id="${escapeHtml(c.id)}" data-suspend="${!susp}">
               ${susp ? "تفعيل" : "تعليق"}
             </button>
           </td>
@@ -419,8 +436,8 @@
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
     document.getElementById("suspendGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), true, "التعليق الجماعي"));
     document.getElementById("activateGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), false, "التفعيل الجماعي"));
-    document.getElementById("suspendAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "التعليق الكلي"));
-    document.getElementById("activateAllBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "التفعيل الكلي"));
+    document.getElementById("suspendAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "التعليق الكلي", "تعليق الكل"));
+    document.getElementById("activateAllBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "التفعيل الكلي", "تفعيل الكل"));
   </script>
 </body>
 </html>
