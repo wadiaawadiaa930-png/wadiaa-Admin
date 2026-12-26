@@ -86,6 +86,10 @@
 
       <div class="card">
         <div class="row">
+          <select id="cardsCollectionSelect">
+            <option value="profiles" selected>المصدر: profiles (الأساسي)</option>
+            <option value="parent_cards">المصدر: parent_cards</option>
+          </select>
           <input id="searchSchool" type="text" placeholder="رقم المدرسة (schoolNum)" />
           <input id="searchPin" type="text" placeholder="رمز PIN (teacherPin)" />
           <input id="searchStudent" type="text" placeholder="رقم التلميذ (studentNumber)" />
@@ -142,10 +146,10 @@
         <div class="row" style="justify-content:space-between;">
           <div>
             <h3 style="margin:0;">إدارة مجلدات وملفات Wadiaa Files (Firestore)</h3>
-            <small id="filesCollectionLabel" style="color:var(--muted);">المجموعة النشطة: <code>files</code></small>
+            <small id="filesCollectionLabel" style="color:var(--muted);">المجموعة النشطة: <code>profiles</code></small>
           </div>
           <div class="row">
-            <input id="filesCollectionInput" type="text" value="files" placeholder="اسم المجموعة (مثال: files)" style="min-width:130px;" />
+            <input id="filesCollectionInput" type="text" value="profiles" placeholder="اسم المجموعة (profiles أو files)" style="min-width:140px;" />
             <input id="searchFileFolder" type="text" placeholder="فلترة باسم المجلد أو المالك" />
             <select id="filterFileStatus">
               <option value="all">كل الحالات</option>
@@ -182,7 +186,7 @@
             <small id="storageBucketLabel" style="color:var(--muted);">Bucket: wadiaa-files-bbc17.firebasestorage.app</small>
           </div>
           <div class="row">
-            <input id="storageFolderInput" type="text" value="" placeholder="اتركه فارغاً للجذر أو اكتب students" />
+            <input id="storageFolderInput" type="text" value="" placeholder="اتركه فارغاً للجذر أو اكتب files" />
             <button id="storageRootBtn">الجذر (/)</button>
             <button id="storageUpBtn" class="btn-primary">مجلد أعلى</button>
             <button id="refreshStorageBtn" class="btn-primary">جلب الملفات</button>
@@ -274,6 +278,7 @@
     const loginMsg = document.getElementById("loginMsg");
     const dashMsg = document.getElementById("dashMsg");
     const filesMsg = document.getElementById("filesMsg");
+    const cardsCollectionSelect = document.getElementById("cardsCollectionSelect");
     const filesCollectionInput = document.getElementById("filesCollectionInput");
     const filesCollectionLabel = document.getElementById("filesCollectionLabel");
     const storageMsg = document.getElementById("storageMsg");
@@ -291,7 +296,8 @@
 
     let allCards = [];
     let allFiles = [];
-    let activeFilesCollection = "files";
+    let activeCardsCollection = "profiles";
+    let activeFilesCollection = "profiles";
     let currentPage = 1;
 
     function escapeHtml(value) {
@@ -317,6 +323,7 @@
     }
 
     function isFileEnabled(data) {
+      if (isSuspended(data)) return false;
       if (typeof data.enabled === "boolean") return data.enabled;
       if (typeof data.isActive === "boolean") return data.isActive;
       return data.status !== "disabled" && data.status !== "suspended";
@@ -333,8 +340,8 @@
       const filterText = document.getElementById("searchFileFolder").value.trim().toLowerCase();
       const filterStatus = document.getElementById("filterFileStatus").value;
       return allFiles.filter((f) => {
-        const label = String(f.folder || f.folderName || f.name || f.path || f.id || "").toLowerCase();
-        const owner = String(f.ownerId || f.userId || "").toLowerCase();
+        const label = String(f.storageFolder || f.folder || f.folderName || f.name || f.path || f.id || "").toLowerCase();
+        const owner = String(f.ownerId || f.uid || f.userId || "").toLowerCase();
         const textMatch = !filterText || label.includes(filterText) || owner.includes(filterText);
         const enabled = isFileEnabled(f);
         const statusMatch = filterStatus === "all"
@@ -345,9 +352,9 @@
     }
 
     async function loadFirestoreFiles(autoFallback = true) {
-      const requested = (filesCollectionInput.value || "files").trim() || "files";
-      const candidates = autoFallback && requested === "files"
-        ? ["files", "wadiaa_files", "folders", "documents"]
+      const requested = (filesCollectionInput.value || "profiles").trim() || "profiles";
+      const candidates = autoFallback && requested === "profiles"
+        ? ["profiles", "files", "wadiaa_files", "folders"]
         : [requested];
 
       filesMsg.textContent = `جاري جلب ملفات ومجلدات (${requested}) من Firestore...`;
@@ -382,13 +389,14 @@
       filesBody.innerHTML = "";
       filtered.forEach((f, idx) => {
         const enabled = isFileEnabled(f);
-        const name = f.folder || f.folderName || f.name || f.path || f.id;
+        const name = f.storageFolder || f.folder || f.folderName || f.name || f.path || f.id;
+        const owner = f.ownerId || f.uid || f.userId || "-";
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${idx + 1}</td>
           <td><code>${escapeHtml(f.id)}</code></td>
           <td><code>${escapeHtml(name)}</code></td>
-          <td><code>${escapeHtml(f.ownerId || f.userId || "-")}</code></td>
+          <td><code>${escapeHtml(owner)}</code></td>
           <td><span class="badge ${enabled ? "badge-ok" : "badge-bad"}">${enabled ? "مفعّل" : "موقوف"}</span></td>
           <td>
             <button class="${enabled ? "btn-warn" : "btn-ok"}" data-id="${escapeHtml(f.id)}" data-enable="${!enabled}">
@@ -402,12 +410,22 @@
           const nextEnabled = btn.dataset.enable === "true";
           btn.disabled = true;
           try {
-            await updateDoc(doc(db, activeFilesCollection, id), {
-              enabled: nextEnabled,
-              isActive: nextEnabled,
-              status: nextEnabled ? "active" : "disabled",
-              updatedAt: serverTimestamp()
-            });
+            const patch = activeFilesCollection === "profiles"
+              ? {
+                  enabled: nextEnabled,
+                  isActive: nextEnabled,
+                  status: nextEnabled ? "active" : "disabled",
+                  subscriptionSuspended: !nextEnabled,
+                  accountStatus: nextEnabled ? "active" : "suspended_annual_subscription",
+                  updatedAt: serverTimestamp()
+                }
+              : {
+                  enabled: nextEnabled,
+                  isActive: nextEnabled,
+                  status: nextEnabled ? "active" : "disabled",
+                  updatedAt: serverTimestamp()
+                };
+            await updateDoc(doc(db, activeFilesCollection, id), patch);
             await writeAuditLog({
               action: nextEnabled ? "activate" : "suspend",
               scope: "file_folder",
@@ -415,7 +433,7 @@
               reason: nextEnabled ? "تفعيل ملف/مجلد" : "إيقاف ملف/مجلد",
               cardId: `${activeFilesCollection}/${id}`
             });
-            await Promise.all([loadFirestoreFiles(false), loadAuditLogs()]);
+            await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
           } catch (err) {
             filesMsg.textContent = "خطأ أثناء تحديث الملف/المجلد: " + err.message;
           } finally {
@@ -438,12 +456,22 @@
       for (let i = 0; i < targets.length; i += chunkSize) {
         const batch = writeBatch(db);
         for (const f of targets.slice(i, i + chunkSize)) {
-          batch.update(doc(db, activeFilesCollection, f.id), {
-            enabled: nextEnabled,
-            isActive: nextEnabled,
-            status: nextEnabled ? "active" : "disabled",
-            updatedAt: serverTimestamp()
-          });
+          const patch = activeFilesCollection === "profiles"
+            ? {
+                enabled: nextEnabled,
+                isActive: nextEnabled,
+                status: nextEnabled ? "active" : "disabled",
+                subscriptionSuspended: !nextEnabled,
+                accountStatus: nextEnabled ? "active" : "suspended_annual_subscription",
+                updatedAt: serverTimestamp()
+              }
+            : {
+                enabled: nextEnabled,
+                isActive: nextEnabled,
+                status: nextEnabled ? "active" : "disabled",
+                updatedAt: serverTimestamp()
+              };
+          batch.update(doc(db, activeFilesCollection, f.id), patch);
         }
         await batch.commit();
       }
@@ -454,7 +482,7 @@
         reason: nextEnabled ? "تفعيل جماعي للملفات/المجلدات" : "إيقاف جماعي للملفات/المجلدات",
         sampleCardIds: targets.slice(0, 20).map((t) => `${activeFilesCollection}/${t.id}`)
       });
-      await Promise.all([loadFirestoreFiles(false), loadAuditLogs()]);
+      await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
     }
 
     async function loadStorageFolder(folderPath = "") {
@@ -546,7 +574,11 @@
 
         storageMsg.textContent = `المسار (${path || "/"}): ${prefixes.length} مجلد فرعي و ${files.length} ملف.`;
       } catch (err) {
-        storageMsg.textContent = `تعذر جلب ملفات Storage [${err.code || "error"}] (bucket: ${storage.app.options.storageBucket}): ${err.message}`;
+        const code = err?.code || "error";
+        const hint = code === "storage/unknown"
+          ? " — تأكد من تفعيل Cloud Storage ونشر قواعده في مشروع wadiaa-files-bbc17 (ملاحظة: تطبيق Wadiaa Files يخزّن المجلدات حالياً في Firestore > profiles)."
+          : "";
+        storageMsg.textContent = `تعذر جلب ملفات Storage [${code}] (bucket: ${storage.app.options.storageBucket}): ${err.message}${hint}`;
       }
     }
 
@@ -603,20 +635,30 @@
     }
 
     async function loadCards() {
-      dashMsg.textContent = "جاري الاتصال بـ Firestore (wadiaa-files-bbc17) وجلب parent_cards...";
+      const selected = cardsCollectionSelect.value || "profiles";
+      dashMsg.textContent = `جاري الاتصال بـ Firestore (wadiaa-files-bbc17) وجلب ${selected}...`;
       try {
-        const snap = await getDocs(collection(db, "parent_cards"));
+        let snap = await getDocs(collection(db, selected));
+        activeCardsCollection = selected;
+        if (snap.size === 0 && selected === "profiles") {
+          const fallbackSnap = await getDocs(collection(db, "parent_cards"));
+          if (fallbackSnap.size > 0) {
+            snap = fallbackSnap;
+            activeCardsCollection = "parent_cards";
+            cardsCollectionSelect.value = "parent_cards";
+          }
+        }
         allCards = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         currentPage = 1;
         renderStats();
         renderTable();
-        dashMsg.textContent = `متصل بـ ${app.options.projectId} — تم تحميل ${allCards.length} بطاقة من parent_cards.`;
+        dashMsg.textContent = `متصل بـ ${app.options.projectId} — تم تحميل ${allCards.length} بطاقة من ${activeCardsCollection}.`;
       } catch (err) {
         console.error("loadCards error:", err);
         allCards = [];
         renderStats();
         renderTable();
-        dashMsg.textContent = `خطأ في جلب parent_cards [${err.code || "unknown"}]: ${err.message}`;
+        dashMsg.textContent = `خطأ في جلب ${selected} [${err.code || "unknown"}]: ${err.message}`;
       }
     }
 
@@ -652,21 +694,27 @@
         ? {
             subscriptionSuspended: true,
             accountStatus: "suspended_annual_subscription",
+            enabled: false,
+            isActive: false,
+            status: "suspended",
             suspensionReason: finalReason,
             suspendedAt: serverTimestamp()
           }
         : {
             subscriptionSuspended: false,
             accountStatus: "active",
+            enabled: true,
+            isActive: true,
+            status: "active",
             suspensionReason: finalReason
           };
-      await updateDoc(doc(db, "parent_cards", cardId), payload);
+      await updateDoc(doc(db, activeCardsCollection, cardId), payload);
       await writeAuditLog({
         action: suspend ? "suspend" : "activate",
         scope: "single",
         targetCount: 1,
         reason: finalReason,
-        cardId
+        cardId: `${activeCardsCollection}/${cardId}`
       });
     }
 
@@ -691,17 +739,23 @@
       for (let i = 0; i < targets.length; i += chunkSize) {
         const batch = writeBatch(db);
         for (const item of targets.slice(i, i + chunkSize)) {
-          const refDoc = doc(db, "parent_cards", item.id);
+          const refDoc = doc(db, activeCardsCollection, item.id);
           batch.update(refDoc, suspend
             ? {
                 subscriptionSuspended: true,
                 accountStatus: "suspended_annual_subscription",
+                enabled: false,
+                isActive: false,
+                status: "suspended",
                 suspensionReason: finalReason,
                 suspendedAt: serverTimestamp()
               }
             : {
                 subscriptionSuspended: false,
                 accountStatus: "active",
+                enabled: true,
+                isActive: true,
+                status: "active",
                 suspensionReason: finalReason
               }
           );
@@ -714,11 +768,11 @@
         scope,
         targetCount: targets.length,
         reason: finalReason,
-        sampleCardIds: targets.slice(0, 20).map((t) => t.id)
+        sampleCardIds: targets.slice(0, 20).map((t) => `${activeCardsCollection}/${t.id}`)
       });
 
-      await Promise.all([loadCards(), loadAuditLogs()]);
-      dashMsg.textContent = `تم تنفيذ ${label} على ${targets.length} بطاقة وتسجيل العملية في audit_logs.`;
+      await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
+      dashMsg.textContent = `تم تنفيذ ${label} على ${targets.length} بطاقة في ${activeCardsCollection} وتسجيل العملية في audit_logs.`;
     }
 
     function renderTable() {
@@ -755,7 +809,7 @@
           btn.disabled = true;
           try {
             await setCardStatus(id, nextSuspend);
-            await Promise.all([loadCards(), loadAuditLogs()]);
+            await Promise.all([loadCards(), loadFirestoreFiles(false), loadAuditLogs()]);
           } catch (err) {
             dashMsg.textContent = "خطأ أثناء التحديث: " + err.message;
           } finally {
@@ -825,6 +879,8 @@
       adminIdentity.textContent = `المسؤول: ${user.email || user.uid}`;
       await Promise.allSettled([loadCards(), loadFirestoreFiles(true), loadAuditLogs(), refreshStorageView()]);
     });
+
+    cardsCollectionSelect.addEventListener("change", () => loadCards());
 
     ["searchSchool", "searchPin", "searchStudent", "filterStatus"].forEach((id) => {
       const el = document.getElementById(id);
