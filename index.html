@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wadiaa Admin — لوحة إدارة المدارس والتلاميذ</title>
+  <title>وديع أدمن</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -22,14 +22,17 @@
     .container { max-width: 1200px; margin: 0 auto; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 12px; }
-    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .stat {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; text-align: center; flex: 1 1 200px; max-width: 240px;
+    }
     .stat .num { font-size: 30px; font-weight: 800; color: var(--accent); margin-top: 6px; }
     input, select, button {
       border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
       background: var(--panel); color: var(--text); font-size: 14px;
     }
-    input { min-width: 170px; }
+    input { min-width: 150px; }
     button { cursor: pointer; font-weight: 700; transition: opacity .15s; }
     button:hover:not(:disabled) { opacity: .9; }
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -38,20 +41,21 @@
     .btn-warn { background: #b45309; border-color: #b45309; }
     .btn-bad { background: #b91c1c; border-color: #b91c1c; }
     .logout-wrap { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .sections-row { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .sections-row { grid-template-columns: 1fr; } }
     details.box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      margin-bottom: 12px; overflow: hidden;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
     }
     details.box > summary {
-      list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800; font-size: 15px;
+      list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 800; font-size: 15px;
       background: #162033; display: flex; justify-content: space-between; align-items: center;
       user-select: none;
     }
     details.box > summary::-webkit-details-marker { display: none; }
     details.box > summary::after { content: "▾"; color: var(--accent); font-size: 16px; }
     details.box[open] > summary::after { content: "▴"; }
-    details.box .box-body { padding: 16px 18px; border-top: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    details.box .box-body { padding: 14px 16px; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
     th { color: var(--muted); font-weight: 700; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
@@ -60,28 +64,24 @@
     .msg { margin-top: 10px; font-size: 13px; color: var(--warn); min-height: 20px; word-break: break-word; }
     .hidden { display: none; }
     .pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; }
-    .divider { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
   </style>
 </head>
 <body>
   <div class="container">
     <section id="loginCard" class="card">
-      <h2 style="margin:0 0 8px;">دخول أو إنشاء حساب Wadiaa Admin</h2>
-      <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
-        أي حساب تسجّل دخوله أو تنشئه في <code>wadiaa-files-bbc17</code> يدخل مباشرة بصلاحيات الأدمن.
-      </p>
+      <h2 style="margin:0 0 14px;">وديع أدمن</h2>
       <form id="loginForm" class="row">
         <input id="emailInput" type="email" placeholder="البريد الإلكتروني" required />
-        <input id="passwordInput" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)" minlength="6" required />
+        <input id="passwordInput" type="password" placeholder="كلمة السر" minlength="6" required />
         <button type="submit" class="btn-primary">تسجيل الدخول</button>
-        <button type="button" id="signupBtn" class="btn-ok">إنشاء حساب أدمن</button>
+        <button type="button" id="signupBtn" class="btn-ok">إنشاء حساب</button>
       </form>
       <div id="loginMsg" class="msg"></div>
     </section>
 
     <section id="dashboard" class="hidden">
       <div class="card">
-        <div class="grid-2">
+        <div class="stats-row">
           <div class="stat">
             <div style="color:var(--muted);font-weight:700;">عدد المدارس</div>
             <div id="statSchools" class="num">0</div>
@@ -95,87 +95,45 @@
           <small id="adminIdentity" style="color:var(--muted);"></small>
           <div class="row">
             <button id="refreshBtn" class="btn-primary">تحديث</button>
-            <button id="logoutBtn" class="btn-bad">خروج من الإيميل</button>
+            <button id="logoutBtn" class="btn-bad">خروج</button>
           </div>
         </div>
       </div>
 
-      <details class="box" open>
-        <summary>1. البحث بالاسم واللقب (بدون UID)</summary>
-        <div class="box-body">
-          <div class="row">
-            <input id="searchFullName" type="text" placeholder="اكتب الاسم واللقب..." style="min-width:260px;" />
-            <button id="clearNameBtn">مسح الاسم</button>
+      <div class="sections-row">
+        <details class="box" open>
+          <summary>التلاميذ</summary>
+          <div class="box-body">
+            <div class="row">
+              <input id="studentSchoolInput" type="text" placeholder="رقم المدرسة" />
+              <input id="studentPinInput" type="text" placeholder="رمز PIN" />
+              <input id="studentNumberInput" type="text" placeholder="رقم التلميذ" />
+              <button type="button" id="clearStudentFilterBtn">مسح</button>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
 
-      <details class="box">
-        <summary>2. تلاميذ المدرسة والـ PIN (فردي وجماعي)</summary>
-        <div class="box-body">
-          <div class="row">
-            <input id="quickSchoolInput" type="text" placeholder="رقم المدرسة (schoolNum)" />
-            <input id="quickPinInput" type="text" placeholder="رمز PIN (teacherPin)" />
-            <button id="applyQuickGroupBtn" class="btn-primary">عرض التلاميذ</button>
-            <button id="suspendQuickGroupBtn" class="btn-warn">إيقاف المجموعة</button>
-            <button id="activateQuickGroupBtn" class="btn-ok">تفعيل المجموعة</button>
+        <details class="box" open>
+          <summary>المدارس</summary>
+          <div class="box-body">
+            <div class="row">
+              <input id="schoolBulkInput" type="text" placeholder="رقم المدرسة" />
+              <button type="button" id="suspendSchoolAllBtn" class="btn-warn">إيقاف المدرسة</button>
+              <button type="button" id="activateSchoolAllBtn" class="btn-ok">تفعيل المدرسة</button>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
 
-      <details class="box">
-        <summary>3. إيقاف كل تلاميذ مدرسة / إيقاف كل المدارس</summary>
-        <div class="box-body">
-          <div class="row">
-            <input id="schoolBulkInput" type="text" placeholder="رقم المدرسة لإيقاف أو تفعيل كل تلاميذها" style="min-width:260px;" />
-            <button id="suspendSchoolAllBtn" class="btn-warn">إيقاف كل تلاميذ المدرسة</button>
-            <button id="activateSchoolAllBtn" class="btn-ok">تفعيل كل تلاميذ المدرسة</button>
+        <details class="box" open>
+          <summary>كل البطاقات</summary>
+          <div class="box-body">
+            <div class="row">
+              <button type="button" id="suspendAllBtn" class="btn-bad">إيقاف الكل</button>
+              <button type="button" id="activateAllBtn" class="btn-ok">تفعيل الكل</button>
+            </div>
           </div>
-          <hr class="divider" />
-          <div class="row">
-            <button id="suspendAllBtn" class="btn-bad">إيقاف كل المدارس</button>
-            <button id="activateAllBtn" class="btn-ok">تفعيل كل المدارس</button>
-          </div>
-        </div>
-      </details>
-
-      <details class="box">
-        <summary>4. الفلاتر والعمليات المتقدمة (المصدر، السبب، BaridiMob، التصدير)</summary>
-        <div class="box-body">
-          <div class="row">
-            <select id="cardsCollectionSelect">
-              <option value="profiles" selected>المصدر: profiles (الأساسي)</option>
-              <option value="parent_cards">المصدر: parent_cards</option>
-            </select>
-            <input id="searchSchool" type="text" placeholder="رقم المدرسة" />
-            <input id="searchPin" type="text" placeholder="رمز PIN" />
-            <input id="searchStudent" type="text" placeholder="رقم التلميذ" />
-            <select id="filterStatus">
-              <option value="all">كل الحالات</option>
-              <option value="active">نشط فقط</option>
-              <option value="suspended">معلّق فقط</option>
-            </select>
-            <select id="pageSizeSelect">
-              <option value="25">25 سطر / صفحة</option>
-              <option value="50" selected>50 سطر / صفحة</option>
-              <option value="100">100 سطر / صفحة</option>
-            </select>
-            <button id="clearFiltersBtn">مسح الفلتر</button>
-            <button id="exportCsvBtn" class="btn-primary">تصدير CSV</button>
-          </div>
-
-          <hr class="divider" />
-
-          <div class="row">
-            <input id="reasonInput" type="text" placeholder="سبب التعليق أو مراجعة اتصال BaridiMob" style="min-width:290px;" />
-            <button id="suspendGroupBtn" class="btn-warn">تعليق المجموعة</button>
-            <button id="activateGroupBtn" class="btn-ok">تفعيل مجموعة مطابقة</button>
-            <button id="disableAllBtn" class="btn-bad">تعطيل الكل</button>
-            <button id="suspendAllAltBtn" class="btn-bad">تعليق الكل</button>
-            <button id="activateAllAltBtn" class="btn-ok">تفعيل الكل</button>
-          </div>
-        </div>
-      </details>
+        </details>
+      </div>
 
       <div class="card">
         <div id="dashMsg" class="msg"></div>
@@ -189,8 +147,7 @@
                 <th>PIN</th>
                 <th>رقم التلميذ</th>
                 <th>الحالة</th>
-                <th>السبب / BaridiMob</th>
-                <th>إجراء فردي</th>
+                <th>إجراء</th>
               </tr>
             </thead>
             <tbody id="cardsTableBody"></tbody>
@@ -200,8 +157,8 @@
         <div class="pager">
           <div id="pageInfo" style="color:var(--muted);font-size:13px;"></div>
           <div class="row">
-            <button id="prevPageBtn">السابق</button>
-            <button id="nextPageBtn">التالي</button>
+            <button type="button" id="prevPageBtn">السابق</button>
+            <button type="button" id="nextPageBtn">التالي</button>
           </div>
         </div>
       </div>
@@ -214,11 +171,12 @@
       getAuth,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
+      sendEmailVerification,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, doc, setDoc, updateDoc, addDoc,
+      getFirestore, collection, getDocs, doc, updateDoc, addDoc,
       writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -246,16 +204,16 @@
     const loginMsg = document.getElementById("loginMsg");
     const dashMsg = document.getElementById("dashMsg");
     const adminIdentity = document.getElementById("adminIdentity");
-    const cardsCollectionSelect = document.getElementById("cardsCollectionSelect");
     const tbody = document.getElementById("cardsTableBody");
     const pageInfo = document.getElementById("pageInfo");
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
-    const pageSizeSelect = document.getElementById("pageSizeSelect");
 
+    const pageSize = 50;
     let allCards = [];
     let activeCardsCollection = "profiles";
     let currentPage = 1;
+    let blockNextAuthRedirect = false;
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -296,32 +254,7 @@
       return String(c.schoolName || c.schoolNum || "").trim();
     }
 
-    async function registerAdminProfileBestEffort(user) {
-      if (!user) return;
-      const emailLower = String(user.email || "").toLowerCase().trim();
-      const payload = {
-        uid: user.uid,
-        email: emailLower,
-        role: "admin",
-        active: true,
-        autoPromoted: true,
-        updatedAt: serverTimestamp()
-      };
-      try {
-        await setDoc(doc(db, "admins", user.uid), payload, { merge: true });
-      } catch (_) {}
-      if (emailLower) {
-        try {
-          await setDoc(doc(db, "admins", emailLower), payload, { merge: true });
-        } catch (_) {}
-      }
-    }
-
-    async function isApprovedWadiaaAdmin(user) {
-      return Boolean(user);
-    }
-
-    async function writeAuditLog({ action, scope, targetCount, reason, targetLabel = "" }) {
+    async function writeAuditLog({ action, scope, targetCount, targetLabel = "" }) {
       const currentUser = auth.currentUser;
       try {
         await addDoc(collection(db, "audit_logs"), {
@@ -329,7 +262,6 @@
           scope,
           targetCount,
           targetLabel,
-          reason: reason || "",
           adminUid: currentUser?.uid || "",
           adminEmail: currentUser?.email || "",
           createdAt: serverTimestamp()
@@ -338,29 +270,26 @@
     }
 
     async function loadCards() {
-      const selected = cardsCollectionSelect.value || "profiles";
-      dashMsg.textContent = `جاري تحميل البيانات من ${selected}...`;
+      dashMsg.textContent = "";
       try {
-        let snap = await getDocs(collection(db, selected));
-        activeCardsCollection = selected;
-        if (snap.size === 0 && selected === "profiles") {
+        let snap = await getDocs(collection(db, "profiles"));
+        activeCardsCollection = "profiles";
+        if (snap.size === 0) {
           const fallbackSnap = await getDocs(collection(db, "parent_cards"));
           if (fallbackSnap.size > 0) {
             snap = fallbackSnap;
             activeCardsCollection = "parent_cards";
-            cardsCollectionSelect.value = "parent_cards";
           }
         }
         allCards = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         currentPage = 1;
         renderStats();
         renderTable();
-        dashMsg.textContent = `تم تحميل ${allCards.length} تلميذ من ${activeCardsCollection}.`;
       } catch (err) {
         allCards = [];
         renderStats();
         renderTable();
-        dashMsg.textContent = `خطأ في التحميل [${err.code || "error"}]: ${err.message}`;
+        dashMsg.textContent = err.message;
       }
     }
 
@@ -371,33 +300,21 @@
     }
 
     function getFilteredCards() {
-      const nameQuery = normalizeText(document.getElementById("searchFullName").value);
-      const school = normalizeText(document.getElementById("searchSchool").value);
-      const pin = normalizeText(document.getElementById("searchPin").value);
-      const student = document.getElementById("searchStudent").value.trim();
-      const status = document.getElementById("filterStatus").value;
+      const school = normalizeText(document.getElementById("studentSchoolInput").value);
+      const pin = normalizeText(document.getElementById("studentPinInput").value);
+      const studentNum = document.getElementById("studentNumberInput").value.trim();
 
       return allCards.filter((c) => {
-        const fullNameNorm = normalizeText(getStudentFullName(c));
-        const nameMatch = !nameQuery || fullNameNorm.includes(nameQuery);
-
-        const schoolNumNorm = normalizeText(c.schoolNum);
-        const schoolNameNorm = normalizeText(c.schoolName);
-        const schoolMatch = !school || schoolNumNorm.includes(school) || schoolNameNorm.includes(school);
-
-        const pinMatch = !pin || normalizeText(c.teacherPin).includes(pin);
-        const studentMatch = !student || String(c.studentNumber ?? "") === student;
-
-        const susp = isSuspended(c);
-        const statusMatch = status === "all"
-          || (status === "suspended" && susp)
-          || (status === "active" && !susp);
-
-        return nameMatch && schoolMatch && pinMatch && studentMatch && statusMatch;
+        const sMatch = !school
+          || normalizeText(c.schoolNum).includes(school)
+          || normalizeText(c.schoolName).includes(school);
+        const pMatch = !pin || normalizeText(c.teacherPin).includes(pin);
+        const nMatch = !studentNum || String(c.studentNumber ?? "") === studentNum;
+        return sMatch && pMatch && nMatch;
       });
     }
 
-    function buildStatusPatch(suspend, reason) {
+    function buildStatusPatch(suspend) {
       return suspend
         ? {
             subscriptionSuspended: true,
@@ -405,7 +322,6 @@
             enabled: false,
             isActive: false,
             status: "suspended",
-            suspensionReason: reason,
             suspendedAt: serverTimestamp()
           }
         : {
@@ -413,46 +329,36 @@
             accountStatus: "active",
             enabled: true,
             isActive: true,
-            status: "active",
-            suspensionReason: reason
+            status: "active"
           };
     }
 
     async function setCardStatus(card, suspend) {
-      const reasonInput = document.getElementById("reasonInput").value.trim();
-      const finalReason = suspend ? (reasonInput || "تعليق اشتراك سنوي") : reasonInput;
-      await updateDoc(doc(db, activeCardsCollection, card.id), buildStatusPatch(suspend, finalReason));
+      await updateDoc(doc(db, activeCardsCollection, card.id), buildStatusPatch(suspend));
       await writeAuditLog({
         action: suspend ? "suspend" : "activate",
         scope: "single",
         targetCount: 1,
-        reason: finalReason,
         targetLabel: getStudentFullName(card)
       });
     }
 
     async function applyBatchStatus(targets, suspend, label, scope, confirmPhrase = "") {
       if (!targets.length) {
-        dashMsg.textContent = "لا توجد عناصر مطابقة للتنفيذ.";
+        dashMsg.textContent = "لا توجد بطاقات مطابقة.";
         return;
       }
-      if (!confirm(`تأكيد ${label} على ${targets.length} تلميذ؟`)) return;
+      if (!confirm(`تأكيد ${label} على ${targets.length} بطاقة؟`)) return;
       if (confirmPhrase) {
-        const typed = prompt(`اكتب العبارة التالية للتأكيد: ${confirmPhrase}`);
-        if (typed !== confirmPhrase) {
-          dashMsg.textContent = "تم إلغاء العملية.";
-          return;
-        }
+        const typed = prompt(`اكتب العبارة للتأكيد: ${confirmPhrase}`);
+        if (typed !== confirmPhrase) return;
       }
 
-      const reasonInput = document.getElementById("reasonInput").value.trim();
-      const finalReason = suspend ? (reasonInput || "تعليق جماعي للاشتراك") : reasonInput;
       const chunkSize = 400;
-
       for (let i = 0; i < targets.length; i += chunkSize) {
         const batch = writeBatch(db);
         for (const item of targets.slice(i, i + chunkSize)) {
-          batch.update(doc(db, activeCardsCollection, item.id), buildStatusPatch(suspend, finalReason));
+          batch.update(doc(db, activeCardsCollection, item.id), buildStatusPatch(suspend));
         }
         await batch.commit();
       }
@@ -461,17 +367,14 @@
         action: suspend ? "suspend" : "activate",
         scope,
         targetCount: targets.length,
-        reason: finalReason,
         targetLabel: `${activeCardsCollection} (${targets.length})`
       });
 
       await loadCards();
-      dashMsg.textContent = `تم تنفيذ ${label} على ${targets.length} تلميذ.`;
     }
 
     function renderTable() {
       const filtered = getFilteredCards();
-      const pageSize = Number(pageSizeSelect.value) || 50;
       const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
       if (currentPage > totalPages) currentPage = totalPages;
 
@@ -489,22 +392,18 @@
           <td>${escapeHtml(c.teacherPin ?? "-")}</td>
           <td>${escapeHtml(c.studentNumber ?? "-")}</td>
           <td><span class="badge ${susp ? "badge-bad" : "badge-ok"}">${susp ? "معلّق" : "نشط"}</span></td>
-          <td>${escapeHtml(c.suspensionReason || "-")}</td>
           <td>
-            <button class="${susp ? "btn-ok" : "btn-warn"}" data-id="${escapeHtml(c.id)}" data-suspend="${!susp}">
-              ${susp ? "تفعيل" : "إيقاف"}
-            </button>
+            <button type="button" class="${susp ? "btn-ok" : "btn-warn"}">${susp ? "تفعيل" : "إيقاف"}</button>
           </td>
         `;
         tr.querySelector("button").addEventListener("click", async (e) => {
           const btn = e.currentTarget;
-          const nextSuspend = btn.dataset.suspend === "true";
           btn.disabled = true;
           try {
-            await setCardStatus(c, nextSuspend);
+            await setCardStatus(c, !susp);
             await loadCards();
           } catch (err) {
-            dashMsg.textContent = "خطأ أثناء التحديث: " + err.message;
+            dashMsg.textContent = err.message;
           } finally {
             btn.disabled = false;
           }
@@ -512,44 +411,9 @@
         tbody.appendChild(tr);
       });
 
-      pageInfo.textContent = `عرض ${rows.length} من ${filtered.length} — صفحة ${currentPage} من ${totalPages}`;
+      pageInfo.textContent = `${rows.length} / ${filtered.length} — صفحة ${currentPage} من ${totalPages}`;
       prevPageBtn.disabled = currentPage <= 1;
       nextPageBtn.disabled = currentPage >= totalPages;
-    }
-
-    function exportCsv() {
-      const rows = getFilteredCards();
-      const headers = ["fullName", "schoolNum", "schoolName", "teacherPin", "studentNumber", "status", "suspensionReason"];
-      const esc = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
-      const lines = [
-        headers.join(","),
-        ...rows.map((c) => [
-          getStudentFullName(c),
-          c.schoolNum ?? "",
-          c.schoolName ?? "",
-          c.teacherPin ?? "",
-          c.studentNumber ?? "",
-          isSuspended(c) ? "suspended" : "active",
-          c.suspensionReason ?? ""
-        ].map(esc).join(","))
-      ];
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `wadiaa-students-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function getQuickGroupTargets() {
-      const school = normalizeText(document.getElementById("quickSchoolInput").value);
-      const pin = normalizeText(document.getElementById("quickPinInput").value);
-      return allCards.filter((c) => {
-        const sOk = !school || normalizeText(c.schoolNum).includes(school) || normalizeText(c.schoolName).includes(school);
-        const pOk = !pin || normalizeText(c.teacherPin).includes(pin);
-        return sOk && pOk;
-      });
     }
 
     function getSchoolBulkTargets() {
@@ -564,16 +428,20 @@
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      loginMsg.textContent = "جاري تسجيل الدخول...";
+      loginMsg.textContent = "";
       try {
         const cred = await signInWithEmailAndPassword(
           auth,
           document.getElementById("emailInput").value.trim(),
           document.getElementById("passwordInput").value
         );
-        await registerAdminProfileBestEffort(cred.user);
+        if (!cred.user.emailVerified) {
+          blockNextAuthRedirect = true;
+          await signOut(auth);
+          loginMsg.textContent = "يرجى تفعيل الحساب عبر الرسالة المرسلة إلى بريدك الإلكتروني أولاً.";
+        }
       } catch (err) {
-        loginMsg.textContent = "فشل الدخول: " + err.message;
+        loginMsg.textContent = err.message;
       }
     });
 
@@ -581,87 +449,76 @@
       const email = document.getElementById("emailInput").value.trim();
       const password = document.getElementById("passwordInput").value;
       if (!email || password.length < 6) {
-        loginMsg.textContent = "أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";
+        loginMsg.textContent = "أدخل بريداً إلكترونياً صحيحاً وكلمة سر من 6 أحرف فأكثر.";
         return;
       }
-      loginMsg.textContent = "جاري إنشاء حساب الأدمن...";
+      loginMsg.textContent = "";
       try {
+        blockNextAuthRedirect = true;
         const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await registerAdminProfileBestEffort(cred.user);
+        await sendEmailVerification(cred.user);
+        await signOut(auth);
+        loginMsg.textContent = "تم إنشاء الحساب. تم إرسال رسالة تفعيل إلى بريدك الإلكتروني.";
       } catch (err) {
-        loginMsg.textContent = "فشل إنشاء الحساب: " + err.message;
+        blockNextAuthRedirect = false;
+        loginMsg.textContent = err.message;
       }
     });
 
     onAuthStateChanged(auth, async (user) => {
+      if (blockNextAuthRedirect) {
+        if (!user) blockNextAuthRedirect = false;
+        return;
+      }
       if (!user) {
         dashboard.classList.add("hidden");
         loginCard.classList.remove("hidden");
         return;
       }
-      const allowed = await isApprovedWadiaaAdmin(user);
-      if (!allowed) {
-        loginMsg.textContent = "تعذر التحقق من الجلسة.";
+      if (!user.emailVerified) {
+        loginMsg.textContent = "يرجى تفعيل الحساب عبر الرسالة المرسلة إلى بريدك الإلكتروني أولاً.";
         await signOut(auth);
         return;
       }
       loginCard.classList.add("hidden");
       dashboard.classList.remove("hidden");
-      adminIdentity.textContent = `أدمن نشط: ${user.email || user.uid}`;
+      adminIdentity.textContent = user.email || user.uid;
       await loadCards();
     });
 
-    ["searchFullName", "searchSchool", "searchPin", "searchStudent", "filterStatus"].forEach((id) => {
-      const el = document.getElementById(id);
-      const handler = () => { currentPage = 1; renderTable(); };
-      el.addEventListener("input", handler);
-      el.addEventListener("change", handler);
+    ["studentSchoolInput", "studentPinInput", "studentNumberInput"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        currentPage = 1;
+        renderTable();
+      });
     });
 
-    document.getElementById("clearNameBtn").addEventListener("click", () => {
-      document.getElementById("searchFullName").value = "";
-      currentPage = 1;
-      renderTable();
-    });
-
-    document.getElementById("applyQuickGroupBtn").addEventListener("click", () => {
-      document.getElementById("searchSchool").value = document.getElementById("quickSchoolInput").value.trim();
-      document.getElementById("searchPin").value = document.getElementById("quickPinInput").value.trim();
-      currentPage = 1;
-      renderTable();
-    });
-
-    document.getElementById("suspendQuickGroupBtn").addEventListener("click", () => applyBatchStatus(getQuickGroupTargets(), true, "إيقاف المجموعة", "school_pin"));
-    document.getElementById("activateQuickGroupBtn").addEventListener("click", () => applyBatchStatus(getQuickGroupTargets(), false, "تفعيل المجموعة", "school_pin"));
-
-    document.getElementById("suspendSchoolAllBtn").addEventListener("click", () => applyBatchStatus(getSchoolBulkTargets(), true, "إيقاف كل تلاميذ المدرسة", "school_all"));
-    document.getElementById("activateSchoolAllBtn").addEventListener("click", () => applyBatchStatus(getSchoolBulkTargets(), false, "تفعيل كل تلاميذ المدرسة", "school_all"));
-
-    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
-      ["searchFullName", "searchSchool", "searchPin", "searchStudent", "quickSchoolInput", "quickPinInput", "schoolBulkInput"].forEach((id) => {
+    document.getElementById("clearStudentFilterBtn").addEventListener("click", () => {
+      ["studentSchoolInput", "studentPinInput", "studentNumberInput"].forEach((id) => {
         document.getElementById(id).value = "";
       });
-      document.getElementById("filterStatus").value = "all";
       currentPage = 1;
       renderTable();
     });
 
-    cardsCollectionSelect.addEventListener("change", loadCards);
-    pageSizeSelect.addEventListener("change", () => { currentPage = 1; renderTable(); });
+    document.getElementById("suspendSchoolAllBtn").addEventListener("click", () =>
+      applyBatchStatus(getSchoolBulkTargets(), true, "إيقاف المدرسة", "school_all")
+    );
+    document.getElementById("activateSchoolAllBtn").addEventListener("click", () =>
+      applyBatchStatus(getSchoolBulkTargets(), false, "تفعيل المدرسة", "school_all")
+    );
+
+    document.getElementById("suspendAllBtn").addEventListener("click", () =>
+      applyBatchStatus(allCards, true, "إيقاف الكل", "all", "إيقاف الكل")
+    );
+    document.getElementById("activateAllBtn").addEventListener("click", () =>
+      applyBatchStatus(allCards, false, "تفعيل الكل", "all", "تفعيل الكل")
+    );
+
     prevPageBtn.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderTable(); } });
     nextPageBtn.addEventListener("click", () => { currentPage++; renderTable(); });
-
     document.getElementById("refreshBtn").addEventListener("click", loadCards);
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-
-    document.getElementById("suspendGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), true, "تعليق المجموعة", "group"));
-    document.getElementById("activateGroupBtn").addEventListener("click", () => applyBatchStatus(getFilteredCards(), false, "تفعيل مجموعة مطابقة", "group"));
-    document.getElementById("disableAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "تعطيل الكل", "all", "تعطيل الكل"));
-    document.getElementById("suspendAllBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "إيقاف كل المدارس", "all", "إيقاف كل المدارس"));
-    document.getElementById("suspendAllAltBtn").addEventListener("click", () => applyBatchStatus(allCards, true, "تعليق الكل", "all", "تعليق الكل"));
-    document.getElementById("activateAllBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "تفعيل كل المدارس", "all", "تفعيل كل المدارس"));
-    document.getElementById("activateAllAltBtn").addEventListener("click", () => applyBatchStatus(allCards, false, "تفعيل الكل", "all", "تفعيل الكل"));
   </script>
 </body>
 </html>
