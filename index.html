@@ -928,8 +928,379 @@
 </body>
 </html></template>
 
-  <!-- ==================== 2. التطبيق المركزي ==================== -->
-  <template id="tpl-central"><!-- الصق هنا كود التطبيق المركزي كاملاً من <!DOCTYPE html> إلى </html> --></template>
+  <!-- ==================== 2. وديعة — التطبيق المركزي ==================== -->
+  <template id="tpl-central"><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WADIAA | وديعة — التطبيق المركزي</title>
+  <meta name="theme-color" content="#0c3559" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --navy: #0c3559; --teal: #0b8a74; --bg: #f4f7fa; --border: #d9e2ec; }
+    body { margin: 0; min-height: 100vh; font-family: 'Tajawal', system-ui, sans-serif; background: var(--bg); color: #102030; }
+    .tab-btn.active { background: var(--navy); color: #fff; }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-12px);
+      background: var(--navy); color: #fff; border: 1.5px solid var(--teal); border-radius: 12px;
+      padding: 9px 16px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="p-4 sm:p-6">
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- بوابة دخول التطبيق المركزي -->
+  <section id="central-auth" class="max-w-md mx-auto mt-6 bg-white border rounded-2xl p-6 space-y-4 shadow-sm" style="border-color: var(--border);">
+    <div class="flex items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border);">
+      <div>
+        <h1 class="text-lg font-extrabold" style="color: var(--navy);">وديعة — التطبيق المركزي</h1>
+        <p class="text-xs font-bold text-slate-500">دخول أو تسجيل حساب admin مفعّل بالبريد</p>
+      </div>
+      <div class="relative">
+        <button id="c-gear-btn" type="button" aria-label="خيارات الحساب" aria-expanded="false"
+          class="w-8 h-8 rounded-lg border bg-slate-50 text-[#0c3559] flex items-center justify-center text-sm cursor-pointer"
+          style="border-color: var(--border);">⚙️</button>
+        <div id="c-gear-menu" class="hidden absolute left-0 mt-2 w-48 rounded-xl border bg-white shadow-lg p-1.5 z-50 space-y-1" style="border-color: var(--border);">
+          <button id="c-logout-btn" type="button" class="w-full text-right px-3 py-2 rounded-lg text-xs font-extrabold text-[#0c3559] hover:bg-slate-50 cursor-pointer">تسجيل الخروج</button>
+          <button id="c-delete-btn" type="button" class="w-full text-right px-3 py-2 rounded-lg text-xs font-extrabold text-rose-700 hover:bg-rose-50 cursor-pointer">حذف الحساب نهائياً</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <button id="c-mode-login" type="button" class="py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer" style="background: var(--navy);">تسجيل دخول admin</button>
+      <button id="c-mode-reg" type="button" class="py-2 rounded-xl text-xs font-extrabold border bg-white text-[#0c3559] cursor-pointer" style="border-color: var(--border);">إنشاء حساب admin</button>
+    </div>
+
+    <form id="c-auth-form" class="space-y-3" autocomplete="off">
+      <div>
+        <label class="block text-xs font-extrabold text-[#0c3559] mb-1">البريد الإلكتروني</label>
+        <input id="c-email" type="email" dir="ltr" required placeholder="admin@example.com"
+          class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border outline-none" style="border-color: var(--border);" />
+      </div>
+      <div>
+        <label class="block text-xs font-extrabold text-[#0c3559] mb-1">كلمة المرور</label>
+        <input id="c-pass" type="password" dir="ltr" required placeholder="••••••••"
+          class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border outline-none" style="border-color: var(--border);" />
+      </div>
+      <button id="c-submit" type="submit" class="w-full py-2.5 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--navy);">دخول كـ admin</button>
+      <div id="c-verify-box" class="hidden grid grid-cols-2 gap-2">
+        <button id="c-resend" type="button" class="py-2 rounded-xl border bg-white text-[#0c3559] text-xs font-extrabold cursor-pointer" style="border-color: var(--border);">إعادة إرسال الرابط</button>
+        <button id="c-check" type="button" class="py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer" style="background: var(--teal);">تحققت من الرابط</button>
+      </div>
+    </form>
+    <div id="c-status" class="text-xs font-bold text-rose-600 min-h-[18px]"></div>
+  </section>
+
+  <!-- لوحة التحكم المركزية -->
+  <main id="central-app" class="hidden max-w-6xl mx-auto space-y-5">
+    <header class="bg-white border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm" style="border-color: var(--border);">
+      <div>
+        <h1 class="text-xl font-extrabold" style="color: var(--navy);">وديعة — التطبيق المركزي</h1>
+        <p id="c-admin-badge" class="text-xs font-bold text-[#0b8a74]">حساب admin نشط</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="c-refresh-btn" type="button" class="px-3 py-2 rounded-xl border bg-slate-50 text-[#0c3559] text-xs font-extrabold cursor-pointer" style="border-color: var(--border);">تحديث البيانات</button>
+        <button id="c-app-logout" type="button" class="px-3 py-2 rounded-xl border bg-slate-50 text-[#0c3559] text-xs font-extrabold cursor-pointer" style="border-color: var(--border);">تسجيل الخروج</button>
+        <button id="c-app-delete" type="button" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">حذف الحساب نهائياً</button>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white border rounded-2xl p-4" style="border-color: var(--border);">
+        <div class="text-xs font-bold text-slate-500">حسابات الأدمن</div>
+        <div id="stat-admins" class="text-2xl font-extrabold text-[#0c3559] mt-1">0</div>
+      </div>
+      <div class="bg-white border rounded-2xl p-4" style="border-color: var(--border);">
+        <div class="text-xs font-bold text-slate-500">بطاقات أولياء الأمور</div>
+        <div id="stat-cards" class="text-2xl font-extrabold text-[#0c3559] mt-1">0</div>
+      </div>
+      <div class="bg-white border rounded-2xl p-4" style="border-color: var(--border);">
+        <div class="text-xs font-bold text-slate-500">المعلمون</div>
+        <div id="stat-teachers" class="text-2xl font-extrabold text-[#0c3559] mt-1">0</div>
+      </div>
+      <div class="bg-white border rounded-2xl p-4" style="border-color: var(--border);">
+        <div class="text-xs font-bold text-slate-500">المديرون</div>
+        <div id="stat-directors" class="text-2xl font-extrabold text-[#0c3559] mt-1">0</div>
+      </div>
+    </section>
+
+    <nav class="flex flex-wrap gap-2 bg-white border rounded-2xl p-2" style="border-color: var(--border);">
+      <button data-tab="admins" type="button" class="tab-btn active px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">سجل الأدمن</button>
+      <button data-tab="cards" type="button" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold text-[#0c3559] cursor-pointer">البطاقات</button>
+      <button data-tab="teachers" type="button" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold text-[#0c3559] cursor-pointer">المعلمون</button>
+      <button data-tab="directors" type="button" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold text-[#0c3559] cursor-pointer">المديرون</button>
+    </nav>
+
+    <section class="bg-white border rounded-2xl p-4 space-y-3" style="border-color: var(--border);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input id="c-search" type="search" placeholder="بحث سريع..." class="px-3 py-2 text-xs font-bold rounded-xl border outline-none w-full sm:w-72" style="border-color: var(--border);" />
+        <span id="c-tab-count" class="text-xs font-extrabold text-slate-500">0 عنصر</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-xs border-collapse">
+          <thead>
+            <tr class="border-b text-[#0c3559] bg-slate-50" style="border-color: var(--border);">
+              <th class="p-2.5 font-extrabold">المعرّف</th>
+              <th class="p-2.5 font-extrabold">البيانات</th>
+              <th class="p-2.5 font-extrabold">الحالة</th>
+              <th class="p-2.5 font-extrabold">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="c-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      sendEmailVerification, signOut, deleteUser
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, deleteDoc, updateDoc, getDocs, limit, query
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
+      authDomain: "wadiaa-cloud.firebaseapp.com",
+      projectId: "wadiaa-cloud",
+      storageBucket: "wadiaa-cloud.firebasestorage.app",
+      messagingSenderId: "824172552990",
+      appId: "1:824172552990:web:4f410db4c5135b8aa89f0f",
+      measurementId: "G-S61JVLKNH1"
+    };
+
+    const app = getApps().find((a) => a.name === "wadiaa-central") || initializeApp(firebaseConfig, "wadiaa-central");
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+    const normEmail = (v) => String(v || "").trim().toLowerCase();
+
+    let authMode = "login";
+    let currentTab = "admins";
+    let cache = { admins: [], cards: [], teachers: [], directors: [] };
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    async function ensureAdmin(user) {
+      if (!user || user.isAnonymous || !user.emailVerified) return false;
+      const email = normEmail(user.email);
+      const payload = { uid: user.uid, email, role: "admin", active: true, verifiedAt: Date.now() };
+      await Promise.allSettled([
+        setDoc(doc(db, "admins", user.uid), payload, { merge: true }),
+        ...(email ? [setDoc(doc(db, "admins", email), payload, { merge: true })] : [])
+      ]);
+      const snap = await getDoc(doc(db, "admins", user.uid)).catch(() => null);
+      return Boolean(snap?.exists());
+    }
+
+    function setAuthMode(m) {
+      authMode = m;
+      const isReg = m === "register";
+      $("c-mode-login").style.background = isReg ? "#fff" : "var(--navy)";
+      $("c-mode-login").style.color = isReg ? "var(--navy)" : "#fff";
+      $("c-mode-reg").style.background = isReg ? "var(--teal)" : "#fff";
+      $("c-mode-reg").style.color = isReg ? "#fff" : "var(--navy)";
+      $("c-submit").textContent = isReg ? "إنشاء حساب admin" : "دخول كـ admin";
+    }
+
+    $("c-mode-login").addEventListener("click", () => setAuthMode("login"));
+    $("c-mode-reg").addEventListener("click", () => setAuthMode("register"));
+
+    $("c-gear-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !$("c-gear-menu").classList.contains("hidden");
+      $("c-gear-menu").classList.toggle("hidden", open);
+      $("c-gear-btn").setAttribute("aria-expanded", String(!open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#c-gear-menu") && !e.target.closest("#c-gear-btn")) $("c-gear-menu").classList.add("hidden");
+    });
+
+    async function logoutAll() {
+      $("c-gear-menu").classList.add("hidden");
+      await signOut(auth).catch(() => null);
+      toast("تم تسجيل الخروج");
+    }
+
+    async function deleteAccountFinal() {
+      $("c-gear-menu").classList.add("hidden");
+      const user = auth.currentUser;
+      if (!user) return;
+      if (!window.confirm("تأكيد حذف هذا الحساب نهائياً؟")) return;
+      const email = normEmail(user.email);
+      try {
+        await Promise.allSettled([
+          deleteDoc(doc(db, "admins", user.uid)),
+          ...(email ? [deleteDoc(doc(db, "admins", email))] : [])
+        ]);
+        await deleteUser(user);
+        toast("تم حذف الحساب نهائياً");
+      } catch (err) {
+        $("c-status").textContent = err?.code === "auth/requires-recent-login"
+          ? "سجّل الخروج ثم ادخل مجدداً لتأكيد حذف الحساب."
+          : (err?.message || "تعذر حذف الحساب.");
+      }
+    }
+
+    $("c-logout-btn").addEventListener("click", logoutAll);
+    $("c-app-logout").addEventListener("click", logoutAll);
+    $("c-delete-btn").addEventListener("click", deleteAccountFinal);
+    $("c-app-delete").addEventListener("click", deleteAccountFinal);
+
+    $("c-auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("c-status").textContent = "";
+      const email = normEmail($("c-email").value);
+      const pass = String($("c-pass").value || "");
+      try {
+        if (authMode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await sendEmailVerification(cred.user);
+          $("c-verify-box").classList.remove("hidden");
+          $("c-status").textContent = "تم إنشاء الحساب. فعّله عبر الرابط المرسل لإيميلك.";
+          return;
+        }
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        await cred.user.reload();
+        if (!cred.user.emailVerified) {
+          $("c-verify-box").classList.remove("hidden");
+          $("c-status").textContent = "يرجى تفعيل البريد الإلكتروني أولاً.";
+          return;
+        }
+        await ensureAdmin(cred.user);
+        toast("تم الدخول");
+      } catch (err) {
+        $("c-status").textContent = err?.message || "خطأ في المصادقة.";
+      }
+    });
+
+    $("c-resend").addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      await sendEmailVerification(auth.currentUser);
+      $("c-status").textContent = "تم إعادة إرسال رابط التفعيل.";
+    });
+
+    $("c-check").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      await user.reload();
+      if (!user.emailVerified) { $("c-status").textContent = "لم يتم التفعيل بعد."; return; }
+      await ensureAdmin(user);
+      $("central-auth").classList.add("hidden");
+      $("central-app").classList.remove("hidden");
+      $("c-admin-badge").textContent = `admin: ${user.email}`;
+      await loadAllData();
+    });
+
+    async function fetchCol(name) {
+      const snap = await getDocs(query(collection(db, name), limit(200))).catch(() => null);
+      return snap ? snap.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+    }
+
+    async function loadAllData() {
+      const [admins, cards, teachers, directors] = await Promise.all([
+        fetchCol("admins"),
+        fetchCol("parent_cards"),
+        fetchCol("school_teachers"),
+        fetchCol("school_directors")
+      ]);
+      cache = { admins, cards, teachers, directors };
+      $("stat-admins").textContent = String(admins.length);
+      $("stat-cards").textContent = String(cards.length);
+      $("stat-teachers").textContent = String(teachers.length);
+      $("stat-directors").textContent = String(directors.length);
+      renderTable();
+    }
+
+    function renderTable() {
+      const qText = String($("c-search").value || "").trim().toLowerCase();
+      const rows = (cache[currentTab] || []).filter((r) => JSON.stringify(r).toLowerCase().includes(qText));
+      $("c-tab-count").textContent = `${rows.length} عنصر`;
+      const tbody = $("c-table-body");
+      tbody.innerHTML = "";
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.className = "border-b";
+        tr.style.borderColor = "var(--border)";
+        const suspended = Boolean(r.subscriptionSuspended) || r.accountStatus === "suspended_annual_subscription";
+        const info = r.email || r.fullName || r.schoolNum || "—";
+        tr.innerHTML = `
+          <td class="p-2.5 font-mono text-[11px]">${r.id}</td>
+          <td class="p-2.5 font-bold text-[#0c3559]">${info}</td>
+          <td class="p-2.5">${currentTab === "cards" ? (suspended ? "موقوف" : "نشط") : "مفعّل"}</td>
+          <td class="p-2.5 flex gap-1.5"></td>
+        `;
+        const actions = tr.lastElementChild;
+        if (currentTab === "cards") {
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "px-2.5 py-1 rounded-lg border text-[11px] font-extrabold cursor-pointer";
+          toggleBtn.textContent = suspended ? "تفعيل" : "إيقاف";
+          toggleBtn.addEventListener("click", async () => {
+            await updateDoc(doc(db, "parent_cards", r.id), { subscriptionSuspended: !suspended });
+            toast("تم التحديث");
+            await loadAllData();
+          });
+          actions.appendChild(toggleBtn);
+        }
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-extrabold cursor-pointer";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", async () => {
+          const colMap = { admins: "admins", cards: "parent_cards", teachers: "school_teachers", directors: "school_directors" };
+          await deleteDoc(doc(db, colMap[currentTab], r.id));
+          toast("تم الحذف");
+          await loadAllData();
+        });
+        actions.appendChild(delBtn);
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        renderTable();
+      });
+    });
+
+    $("c-search").addEventListener("input", renderTable);
+    $("c-refresh-btn").addEventListener("click", loadAllData);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || user.isAnonymous || !user.emailVerified) {
+        $("central-auth").classList.remove("hidden");
+        $("central-app").classList.add("hidden");
+        return;
+      }
+      const ok = await ensureAdmin(user);
+      if (!ok) return;
+      $("central-auth").classList.add("hidden");
+      $("central-app").classList.remove("hidden");
+      $("c-admin-badge").textContent = `admin: ${user.email}`;
+      await loadAllData();
+    });
+  </script>
+</body>
+</html></template>
 
   <script>
     const btnQr = document.getElementById("btn-qr");
