@@ -229,6 +229,9 @@
       getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, addDoc,
       writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import {
+      getFunctions, httpsCallable
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-functions.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCIUnZakFSFIBM9AG_vW2gRBOKt8nzgKCs",
@@ -241,11 +244,14 @@
     };
 
     const APP_NAME = "wadiaa-admin";
+    const FUNCTIONS_REGION = "us-central1";
     const app = getApps().some((a) => a.name === APP_NAME)
       ? getApp(APP_NAME)
       : initializeApp(firebaseConfig, APP_NAME);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const functions = getFunctions(app, FUNCTIONS_REGION);
+    const deleteUserPermanentlyFn = httpsCallable(functions, "deleteUserPermanently");
 
     const $ = (id) => document.getElementById(id);
 
@@ -400,7 +406,7 @@
     async function deleteStudentPermanently(card, rowEl) {
       const name = getStudentFullName(card);
       const email = card.email || card.parentEmail || "";
-      const uid = card.uid || card.userId || card.authUid || "";
+      const uid = String(card.uid || card.userId || card.authUid || "").trim();
       const publicCardId = card.publicCardId || card.cardId || "";
       const confirmMsg = `تحذير: حذف نهائي لحساب "${name}" (رقم: ${getStudentNum(card) || "-"}) وكل معلوماته من قاعدة البيانات${email ? ` (${email})` : ""}؟`;
       if (!confirm(confirmMsg)) return;
@@ -418,7 +424,20 @@
       try {
         await deleteDoc(doc(db, activeCardsCollection, card.id));
 
-        let reqStatusText = "تم حذف البيانات (تعذّر تسجيل طلب Auth)";
+        let authStatusText = " (لا يوجد uid في المستند لحذف Auth)";
+        let deletionStatus = "pending_auth_delete";
+        let requestIdShort = "";
+
+        if (uid) {
+          try {
+            await deleteUserPermanentlyFn({ uid });
+            authStatusText = " + تم حذف حساب Auth نهائياً";
+            deletionStatus = "auth_deleted";
+          } catch (fnErr) {
+            authStatusText = ` (تنبيه Auth: ${fnErr.message})`;
+          }
+        }
+
         try {
           const reqRef = await addDoc(collection(db, "deletion_requests"), {
             profileId: card.id,
@@ -429,12 +448,14 @@
             studentNumber: getStudentNum(card),
             schoolNum: card.schoolNum || card.schoolName || "",
             teacherPin: card.teacherPin || "",
-            status: "pending_auth_delete",
+            status: deletionStatus,
             requestedBy: auth.currentUser?.email || "",
             createdAt: serverTimestamp()
           });
-          reqStatusText = `تم الحذف وإرسال طلب Auth (${reqRef.id.slice(0, 6)})`;
+          requestIdShort = reqRef.id.slice(0, 6);
         } catch (_) {}
+
+        const summaryText = `تم الحذف${requestIdShort ? ` (${requestIdShort})` : ""}${authStatusText}`;
 
         allCards = allCards.filter((c) => c.id !== card.id);
         $("totalStudentsBadge").textContent = `إجمالي التلاميذ: ${allCards.length}`;
@@ -444,9 +465,9 @@
           targetCount: 1,
           targetLabel: `${name} (${card.id}) ${email}`
         });
-        dashMsg.textContent = reqStatusText;
+        dashMsg.textContent = summaryText;
         refreshCurrentList();
-        showToast(reqStatusText);
+        showToast(summaryText);
       } catch (err) {
         dashMsg.textContent = err.message;
         setRowButtonsDisabled(rowEl, false);
