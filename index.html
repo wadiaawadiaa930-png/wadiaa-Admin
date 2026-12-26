@@ -142,6 +142,41 @@
         </div>
       </div>
 
+      <!-- إدارة ملفات ومجلدات Wadiaa Files (Firestore: files) -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h3 style="margin:0;">إدارة مجلدات وملفات Wadiaa Files (Firestore)</h3>
+            <small style="color:var(--muted);">عرض الملفات/المجلدات المخزنة في مجموعة <code>files</code> وتفعيلها أو إيقافها.</small>
+          </div>
+          <div class="row">
+            <input id="searchFileFolder" type="text" placeholder="فلترة باسم المجلد أو المالك" />
+            <select id="filterFileStatus">
+              <option value="all">كل الحالات</option>
+              <option value="active">مفعّل</option>
+              <option value="disabled">موقوف</option>
+            </select>
+            <button id="refreshFilesBtn" class="btn-primary">تحديث الملفات</button>
+          </div>
+        </div>
+        <div id="filesMsg" class="msg"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المعرّف</th>
+                <th>الاسم / المجلد</th>
+                <th>المالك (ownerId)</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="filesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- ملفات مجلد Firebase Storage -->
       <div class="card">
         <div class="row" style="justify-content:space-between;">
@@ -241,10 +276,12 @@
     const loginForm = document.getElementById("loginForm");
     const loginMsg = document.getElementById("loginMsg");
     const dashMsg = document.getElementById("dashMsg");
+    const filesMsg = document.getElementById("filesMsg");
     const storageMsg = document.getElementById("storageMsg");
     const auditMsg = document.getElementById("auditMsg");
     const adminIdentity = document.getElementById("adminIdentity");
     const tbody = document.getElementById("cardsTableBody");
+    const filesBody = document.getElementById("filesTableBody");
     const storageBody = document.getElementById("storageTableBody");
     const storageFolderInput = document.getElementById("storageFolderInput");
     const auditBody = document.getElementById("auditTableBody");
@@ -254,6 +291,7 @@
     const pageSizeSelect = document.getElementById("pageSizeSelect");
 
     let allCards = [];
+    let allFiles = [];
     let currentPage = 1;
 
     function escapeHtml(value) {
@@ -278,11 +316,93 @@
         || data.emailActivationLocked === true;
     }
 
+    function isFileEnabled(data) {
+      if (typeof data.enabled === "boolean") return data.enabled;
+      if (typeof data.isActive === "boolean") return data.isActive;
+      return data.status !== "disabled" && data.status !== "suspended";
+    }
+
     function formatTimestamp(ts) {
       if (!ts) return "-";
       const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
       if (Number.isNaN(date.getTime())) return "-";
       return date.toLocaleString("ar-DZ", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    async function loadFirestoreFiles() {
+      filesMsg.textContent = "جاري جلب ملفات ومجلدات Wadiaa Files من Firestore...";
+      try {
+        const snap = await getDocs(collection(db, "files"));
+        allFiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderFilesTable();
+        filesMsg.textContent = `تم تحميل ${allFiles.length} عنصر من مجموعة files.`;
+      } catch (err) {
+        allFiles = [];
+        renderFilesTable();
+        filesMsg.textContent = `تعذر جلب مجموعة files [${err.code || "error"}]: ${err.message}`;
+      }
+    }
+
+    function renderFilesTable() {
+      const filterText = document.getElementById("searchFileFolder").value.trim().toLowerCase();
+      const filterStatus = document.getElementById("filterFileStatus").value;
+
+      const filtered = allFiles.filter((f) => {
+        const label = String(f.folder || f.folderName || f.name || f.path || f.id || "").toLowerCase();
+        const owner = String(f.ownerId || f.userId || "").toLowerCase();
+        const textMatch = !filterText || label.includes(filterText) || owner.includes(filterText);
+        const enabled = isFileEnabled(f);
+        const statusMatch = filterStatus === "all"
+          || (filterStatus === "active" && enabled)
+          || (filterStatus === "disabled" && !enabled);
+        return textMatch && statusMatch;
+      });
+
+      filesBody.innerHTML = "";
+      filtered.forEach((f, idx) => {
+        const enabled = isFileEnabled(f);
+        const name = f.folder || f.folderName || f.name || f.path || f.id;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><code>${escapeHtml(f.id)}</code></td>
+          <td><code>${escapeHtml(name)}</code></td>
+          <td><code>${escapeHtml(f.ownerId || f.userId || "-")}</code></td>
+          <td><span class="badge ${enabled ? "badge-ok" : "badge-bad"}">${enabled ? "مفعّل" : "موقوف"}</span></td>
+          <td>
+            <button class="${enabled ? "btn-warn" : "btn-ok"}" data-id="${escapeHtml(f.id)}" data-enable="${!enabled}">
+              ${enabled ? "إيقاف" : "تفعيل"}
+            </button>
+          </td>
+        `;
+        tr.querySelector("button").addEventListener("click", async (e) => {
+          const btn = e.currentTarget;
+          const id = btn.dataset.id;
+          const nextEnabled = btn.dataset.enable === "true";
+          btn.disabled = true;
+          try {
+            await updateDoc(doc(db, "files", id), {
+              enabled: nextEnabled,
+              isActive: nextEnabled,
+              status: nextEnabled ? "active" : "disabled",
+              updatedAt: serverTimestamp()
+            });
+            await writeAuditLog({
+              action: nextEnabled ? "activate" : "suspend",
+              scope: "file_folder",
+              targetCount: 1,
+              reason: nextEnabled ? "تفعيل ملف/مجلد" : "إيقاف ملف/مجلد",
+              cardId: id
+            });
+            await Promise.all([loadFirestoreFiles(), loadAuditLogs()]);
+          } catch (err) {
+            filesMsg.textContent = "خطأ أثناء تحديث الملف/المجلد: " + err.message;
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        filesBody.appendChild(tr);
+      });
     }
 
     async function loadStorageFolder(folderPath = "students") {
@@ -426,7 +546,6 @@
       }
     }
 
-    // السماح لأي حساب مسجّل في Authentication بالدخول
     async function verifyAdminAccess(user) {
       return Boolean(user);
     }
@@ -652,7 +771,7 @@
       loginCard.classList.add("hidden");
       dashboard.classList.remove("hidden");
       adminIdentity.textContent = `المسؤول: ${user.email || user.uid}`;
-      await Promise.all([loadCards(), loadAuditLogs(), refreshStorageView()]);
+      await Promise.all([loadCards(), loadFirestoreFiles(), loadAuditLogs(), refreshStorageView()]);
     });
 
     ["searchSchool", "searchPin", "searchStudent", "filterStatus"].forEach((id) => {
@@ -660,6 +779,12 @@
       const handler = () => { currentPage = 1; renderTable(); };
       el.addEventListener("input", handler);
       el.addEventListener("change", handler);
+    });
+
+    ["searchFileFolder", "filterFileStatus"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", renderFilesTable);
+      el.addEventListener("change", renderFilesTable);
     });
 
     pageSizeSelect.addEventListener("change", () => { currentPage = 1; renderTable(); });
@@ -676,7 +801,8 @@
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("refreshBtn").addEventListener("click", () => Promise.all([loadCards(), loadAuditLogs(), refreshStorageView()]));
+    document.getElementById("refreshBtn").addEventListener("click", () => Promise.all([loadCards(), loadFirestoreFiles(), loadAuditLogs(), refreshStorageView()]));
+    document.getElementById("refreshFilesBtn").addEventListener("click", loadFirestoreFiles);
     document.getElementById("refreshStorageBtn").addEventListener("click", refreshStorageView);
     document.getElementById("storageUpBtn").addEventListener("click", () => {
       const parts = storageFolderInput.value.trim().split("/").filter(Boolean);
