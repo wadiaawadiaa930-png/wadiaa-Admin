@@ -273,7 +273,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2400);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     function escapeHtml(value) {
@@ -369,7 +369,15 @@
         : { subscriptionSuspended: false, accountStatus: "active", enabled: true, isActive: true, status: "active" };
     }
 
-    async function setSingleStudentStatus(card, suspend) {
+    function setRowButtonsDisabled(row, disabled) {
+      if (!row) return;
+      row.querySelectorAll("button").forEach((btn) => {
+        btn.disabled = disabled;
+      });
+    }
+
+    async function setSingleStudentStatus(card, suspend, rowEl) {
+      setRowButtonsDisabled(rowEl, true);
       try {
         const patch = buildStatusPatch(suspend);
         await updateDoc(doc(db, activeCardsCollection, card.id), patch);
@@ -385,13 +393,15 @@
         showToast(suspend ? "تم إيقاف الحساب" : "تم تفعيل الحساب");
       } catch (err) {
         dashMsg.textContent = err.message;
+        setRowButtonsDisabled(rowEl, false);
       }
     }
 
-    async function deleteStudentPermanently(card) {
+    async function deleteStudentPermanently(card, rowEl) {
       const name = getStudentFullName(card);
       const email = card.email || card.parentEmail || "";
       const uid = card.uid || card.userId || card.authUid || "";
+      const publicCardId = card.publicCardId || card.cardId || "";
       const confirmMsg = `تحذير: حذف نهائي لحساب "${name}" (رقم: ${getStudentNum(card) || "-"}) وكل معلوماته من قاعدة البيانات${email ? ` (${email})` : ""}؟`;
       if (!confirm(confirmMsg)) return;
 
@@ -404,11 +414,15 @@
         return;
       }
 
+      setRowButtonsDisabled(rowEl, true);
       try {
         await deleteDoc(doc(db, activeCardsCollection, card.id));
+
+        let reqStatusText = "تم حذف البيانات (تعذّر تسجيل طلب Auth)";
         try {
-          await addDoc(collection(db, "deletion_requests"), {
+          const reqRef = await addDoc(collection(db, "deletion_requests"), {
             profileId: card.id,
+            publicCardId,
             collection: activeCardsCollection,
             uid,
             email,
@@ -419,6 +433,7 @@
             requestedBy: auth.currentUser?.email || "",
             createdAt: serverTimestamp()
           });
+          reqStatusText = `تم الحذف وإرسال طلب Auth (${reqRef.id.slice(0, 6)})`;
         } catch (_) {}
 
         allCards = allCards.filter((c) => c.id !== card.id);
@@ -429,10 +444,12 @@
           targetCount: 1,
           targetLabel: `${name} (${card.id}) ${email}`
         });
+        dashMsg.textContent = reqStatusText;
         refreshCurrentList();
-        showToast("تم حذف الحساب والمعلومات نهائياً");
+        showToast(reqStatusText);
       } catch (err) {
         dashMsg.textContent = err.message;
+        setRowButtonsDisabled(rowEl, false);
       }
     }
 
@@ -477,9 +494,9 @@
             </div>
           </td>
         `;
-        tr.querySelector(".act-btn").addEventListener("click", () => setSingleStudentStatus(c, false));
-        tr.querySelector(".susp-btn").addEventListener("click", () => setSingleStudentStatus(c, true));
-        tr.querySelector(".del-btn").addEventListener("click", () => deleteStudentPermanently(c));
+        tr.querySelector(".act-btn").addEventListener("click", () => setSingleStudentStatus(c, false, tr));
+        tr.querySelector(".susp-btn").addEventListener("click", () => setSingleStudentStatus(c, true, tr));
+        tr.querySelector(".del-btn").addEventListener("click", () => deleteStudentPermanently(c, tr));
         tbody.appendChild(tr);
       });
       resultsCard.classList.toggle("hidden", list.length === 0);
