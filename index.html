@@ -89,6 +89,7 @@
     .btn-ok { background: #15803d; border-color: #15803d; }
     .btn-warn { background: #b45309; border-color: #b45309; }
     .btn-bad { background: #b91c1c; border-color: #b91c1c; }
+    .btn-muted { background: #334155; border-color: #475569; }
     .btn-del { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
 
     .table-wrap {
@@ -164,6 +165,10 @@
 
       <!-- الخانة الأولى: التلاميذ -->
       <div id="panel1" class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <input id="studentNameInput" type="text" placeholder="بحث عن التلميذ بالاسم واللقب" />
+          <button type="button" id="clearFiltersBtn" class="btn-muted">مسح سريع</button>
+        </div>
         <div class="row">
           <input id="studentSchoolInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المدرسة" />
           <input id="studentPinInput" type="text" inputmode="numeric" dir="ltr" placeholder="رقم PIN" />
@@ -263,6 +268,7 @@
     const schoolMsg = $("schoolMsg");
     const gearMsg = $("gearMsg");
 
+    const studentNameInput = $("studentNameInput");
     const studentSchoolInput = $("studentSchoolInput");
     const studentPinInput = $("studentPinInput");
     const studentNumberInput = $("studentNumberInput");
@@ -290,7 +296,7 @@
 
     function normalizeText(value) {
       return String(value ?? "").toLowerCase()
-        .replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآ]/g, "ا")
+        .replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا")
         .replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
     }
 
@@ -533,27 +539,50 @@
       return normalizeText(card.schoolNum).includes(schoolQuery) || normalizeText(card.schoolName).includes(schoolQuery);
     }
 
+    function matchStudentName(card, nameQuery) {
+      if (!nameQuery) return true;
+      const hay = normalizeText(`${getStudentFullName(card)} ${card.firstName || ""} ${card.lastName || ""} ${card.fullName || ""} ${card.name || ""}`);
+      return hay.includes(nameQuery);
+    }
+
     function refreshCurrentList() {
       if (activePanel === "panel1") {
+        const nameQuery = normalizeText(studentNameInput.value);
         const school = normalizeText(studentSchoolInput.value);
         const pin = normalizeText(studentPinInput.value);
         const studentNum = studentNumberInput.value.trim();
 
         $("pinBatchActions").classList.toggle("hidden", !(school && pin));
 
-        if (!school) {
+        if (!nameQuery && !school && !pin && !studentNum) {
           filteredCards = [];
           $("studentStatsBox").classList.add("hidden");
           resultsCard.classList.add("hidden");
           return;
         }
 
-        const schoolStudents = sortByStudentNum(allCards.filter((c) => matchSchool(c, school)));
+        const basePool = school
+          ? allCards.filter((c) => matchSchool(c, school))
+          : allCards;
+
+        const schoolStudents = sortByStudentNum(basePool);
         const pinStudents = pin
           ? schoolStudents.filter((c) => normalizeText(c.teacherPin).includes(pin))
           : [];
 
-        let statsHtml = `<div>عدد تلاميذ المدرسة: <strong>${schoolStudents.length}</strong></div>`;
+        filteredCards = sortByStudentNum(
+          basePool.filter((c) => {
+            const nameMatch = matchStudentName(c, nameQuery);
+            const pinMatch = !pin || normalizeText(c.teacherPin).includes(pin);
+            const numMatch = !studentNum || getStudentNum(c) === studentNum;
+            return nameMatch && pinMatch && numMatch;
+          })
+        );
+
+        let statsHtml = `<div>عدد النتائج المطابقة: <strong>${filteredCards.length}</strong></div>`;
+        if (school) {
+          statsHtml += `<div>عدد تلاميذ المدرسة: <strong>${schoolStudents.length}</strong></div>`;
+        }
         if (pin) {
           statsHtml += `<div>عدد التلاميذ لدى المعلم (PIN): <strong>${pinStudents.length}</strong></div>`;
         }
@@ -562,12 +591,6 @@
         }
         $("studentStatsBox").innerHTML = statsHtml;
         $("studentStatsBox").classList.remove("hidden");
-
-        filteredCards = schoolStudents.filter((c) => {
-          const pMatch = !pin || normalizeText(c.teacherPin).includes(pin);
-          const nMatch = !studentNum || getStudentNum(c) === studentNum;
-          return pMatch && nMatch;
-        });
 
         renderTable(filteredCards);
         return;
@@ -589,6 +612,16 @@
 
       resultsCard.classList.add("hidden");
     }
+
+    $("clearFiltersBtn").addEventListener("click", () => {
+      studentNameInput.value = "";
+      studentSchoolInput.value = "";
+      studentPinInput.value = "";
+      studentNumberInput.value = "";
+      dashMsg.textContent = "";
+      refreshCurrentList();
+      showToast("تم مسح خانات البحث");
+    });
 
     $("activatePinAllBtn").addEventListener("click", () =>
       applyBatchStatus(filteredCards, false, "تفعيل كل تلاميذ الـ PIN", "pin_batch", false, dashMsg)
@@ -648,7 +681,7 @@
       await loadCards();
     });
 
-    [studentSchoolInput, studentPinInput, studentNumberInput, adminSchoolInput].forEach((input) => {
+    [studentNameInput, studentSchoolInput, studentPinInput, studentNumberInput, adminSchoolInput].forEach((input) => {
       input.addEventListener("input", refreshCurrentList);
     });
 
